@@ -40,6 +40,22 @@ class RecordingStudioAdminTest < Minitest::Test
     end
   end
 
+  def test_dummy_lockfile_closes_current_gem_advisories
+    lockfile = File.read(File.expand_path("../test/dummy/Gemfile.lock", __dir__))
+    specs = lockfile.split(/^PLATFORMS$/, 2).first
+
+    {
+      "puma" => "8.0.4",
+      "net-ssh" => "7.3.10",
+      "brakeman" => "8.1.1"
+    }.each do |gem_name, version|
+      assert_equal version, specs[/^    #{Regexp.escape(gem_name)} \(([^)]+)\)$/, 1], gem_name
+    end
+
+    ruby_version = File.read(File.expand_path("../test/dummy/.ruby-version", __dir__)).strip
+    assert_equal "3.3.14", ruby_version
+  end
+
   def test_engine_exists
     assert_kind_of Class, ::RecordingStudioAdmin::Engine
   end

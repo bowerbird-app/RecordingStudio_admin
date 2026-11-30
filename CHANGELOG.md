@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- Dummy lockfile `puma` is `8.0.4` (was `8.0.3`) and `net-ssh` is `7.3.10` (was `7.3.8`) so Bundler Audit is clean for the current puma and net-ssh advisories. Dummy `brakeman` is `8.1.1` so `bin/brakeman --ensure-latest` matches the current release. Dummy `.ruby-version` is `3.3.14` so Brakeman's Ruby2Shell check stays quiet.
+
 ## 2.20.0 - 2026-11-19
 
 ### Changed
