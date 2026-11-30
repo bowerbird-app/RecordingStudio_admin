@@ -69,6 +69,32 @@ class UpgradeNotesTest < Minitest::Test
     assert changelog.index("## 2.25.0") < changelog.index("## 2.24.0")
   end
 
+  def test_docs_cover_the_2_25_0_filter_skip_if
+    upgrading = File.read(File.join(ROOT, "docs/UPGRADING.md"))
+    changelog = File.read(File.join(ROOT, "CHANGELOG.md"))
+    readme = File.read(File.join(ROOT, "README.md"))
+    version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
+    filter_definition = File.read(File.join(ROOT, "lib/recording_studio_admin/definitions/filter_definition.rb"))
+    section = upgrading.split("## Upgrading to 2.25.0", 2).last.split("## Upgrading to 2.24.0", 2).first
+    release_notes = changelog.split("## 2.24.0", 2).first
+
+    assert_includes version, 'VERSION = "2.25.0"'
+    assert_includes filter_definition, "options[:skip_if]"
+    assert_includes section, "skip_if:"
+    assert_includes section, "filter_value"
+    assert_includes section, "previous-period"
+    assert_includes section, "DateRangeFilter#apply"
+    assert_includes readme, "docs/UPGRADING.md#upgrading-to-2250"
+    assert_includes readme, "skip_if:"
+    assert_includes release_notes, "## 2.25.0"
+    assert_includes release_notes, "### Added"
+    assert_includes release_notes, "### Upgrade notes"
+    assert_includes release_notes, "docs/UPGRADING.md#upgrading-to-2250"
+    assert_includes changelog, "compare/v2.24.0...v2.25.0"
+    assert_includes changelog, "compare/v2.25.0...HEAD"
+    assert changelog.index("## 2.25.0") < changelog.index("## 2.24.0")
+  end
+
   def test_docs_cover_the_2_24_0_compact_count_chart_ticks
     upgrading = File.read(File.join(ROOT, "docs/UPGRADING.md"))
     changelog = File.read(File.join(ROOT, "CHANGELOG.md"))

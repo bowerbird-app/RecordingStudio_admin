@@ -17,6 +17,8 @@ module RecordingStudioAdmin
       end
 
       def apply(relation, value, context)
+        predicate = options[:skip_if]
+        return relation if predicate.respond_to?(:call) && Callable.resolve(predicate, context)
         return relation unless applies_to_relation?(relation)
 
         filter.apply(relation, value, context)

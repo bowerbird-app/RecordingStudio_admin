@@ -7,6 +7,7 @@
 ### Added
 
 - A section can set `access_avatars false`. The section page then skips Accessible avatars and + Access. The default is true, so other sections keep both.
+- `skip_if:` on a screen filter. The lambda receives the screen context. `filter_value` is the normalized value of any filter on that screen, so the lambda can see that another filter is on. A true result leaves this filter out of the table, the summary, the previous-period comparison, and async widget frames. The control still renders. Every filter type accepts it.
 
 ### Changed
 
@@ -17,6 +18,7 @@
 
 - Declare `view_variant: :card` on a screen widget that should render as a full card. A copied `screens/show` that still passes `variant: :compact` keeps every widget compact. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2250).
 - Set `access_avatars false` on the section that should hide them. A copied `sections/show` still renders them until it checks `@section.access_avatars`. A helper prepend that blanks avatars on every admin section can be deleted. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2250).
+- Pass `skip_if:` instead of prepending `DateRangeFilter#apply`. `:last_4_weeks` already covers today and the previous 27 days. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2250).
 
 ## 2.24.0 - 2026-11-30
 
