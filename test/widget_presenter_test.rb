@@ -563,6 +563,36 @@ class WidgetPresenterTest < Minitest::Test
     refute geo_presenter.mini_chart_integer_ticks?
   end
 
+  def test_compact_ticks_follow_count_charts
+    integer_series = [{ name: "Counts", data: [1200, 2400] }]
+    fractional_series = [{ name: "Rates", data: [1.5, 2.25] }]
+
+    assert RecordingStudioAdmin::Widgets::Presenter.compact_ticks?(:line, series: integer_series)
+    assert RecordingStudioAdmin::Widgets::Presenter.compact_ticks?(:column, series: integer_series)
+    assert RecordingStudioAdmin::Widgets::Presenter.compact_ticks?(:bar, series: integer_series)
+    assert RecordingStudioAdmin::Widgets::Presenter.compact_ticks?(:area, series: integer_series)
+    refute RecordingStudioAdmin::Widgets::Presenter.compact_ticks?(:line, series: fractional_series)
+    refute RecordingStudioAdmin::Widgets::Presenter.compact_ticks?(:line, series: nil)
+    refute RecordingStudioAdmin::Widgets::Presenter.compact_ticks?(:geochart, series: integer_series)
+    refute RecordingStudioAdmin::Widgets::Presenter.compact_ticks?(:gauge, series: integer_series)
+    refute RecordingStudioAdmin::Widgets::Presenter.compact_ticks?(:pie, series: integer_series)
+    refute RecordingStudioAdmin::Widgets::Presenter.compact_ticks?(
+      :column,
+      series: integer_series,
+      chart_options: { integer_ticks: false }
+    )
+
+    count_presenter = RecordingStudioAdmin::Widgets::Presenter.new(
+      resolved_widget(chart_type: :line, series: integer_series)
+    )
+    assert count_presenter.compact_ticks?
+
+    fractional_presenter = RecordingStudioAdmin::Widgets::Presenter.new(
+      resolved_widget(chart_type: :line, series: fractional_series)
+    )
+    refute fractional_presenter.compact_ticks?
+  end
+
   def test_maps_legacy_geo_chart_type_to_flat_pack_geochart
     presenter = RecordingStudioAdmin::Widgets::Presenter.new(
       resolved_widget(chart_type: :geo)

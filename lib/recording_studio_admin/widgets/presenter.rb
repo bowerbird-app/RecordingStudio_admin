@@ -36,6 +36,10 @@ module RecordingStudioAdmin
         integer_y_values?(series)
       end
 
+      def self.compact_ticks?(type, series: nil, default: :line, chart_options: nil)
+        integer_ticks?(type, series: series, default: default, chart_options: chart_options)
+      end
+
       def self.marker_options_for_sparse_line(type, series)
         chart_type = renderable_chart_type(type, default: :line)
         return {} unless %i[line area].include?(chart_type)
@@ -512,6 +516,10 @@ module RecordingStudioAdmin
 
       def integer_ticks?
         self.class.integer_ticks?(chart_type, series: widget.series, chart_options: widget.chart_options)
+      end
+
+      def compact_ticks?
+        self.class.compact_ticks?(chart_type, series: widget.series, chart_options: widget.chart_options)
       end
 
       def mini_chart_integer_ticks?

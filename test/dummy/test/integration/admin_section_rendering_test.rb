@@ -802,6 +802,31 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_equal true, compact_options.dig("grid", "show")
   end
 
+  test "screen count charts use compact ticks and other screen charts do not" do
+    count_html = render_admin_screen_chart(
+      type: :line,
+      series: [{ name: "Counts", data: [1200, 2400, 800] }],
+      options: {}
+    )
+    fractional_html = render_admin_screen_chart(
+      type: :line,
+      series: [{ name: "Rates", data: [1.5, 2.25] }],
+      options: {}
+    )
+    opted_out_html = render_admin_screen_chart(
+      type: :column,
+      series: [{ name: "Counts", data: [1200, 2400] }],
+      options: { integer_ticks: false }
+    )
+
+    count_html = CGI.unescapeHTML(count_html)
+    assert_includes count_html, 'data-flat-pack--chart-integer-ticks-value="true"'
+    assert_includes count_html, 'data-flat-pack--chart-compact-ticks-value="true"'
+    refute_includes CGI.unescapeHTML(fractional_html), "data-flat-pack--chart-compact-ticks-value"
+    refute_includes CGI.unescapeHTML(opted_out_html), "data-flat-pack--chart-compact-ticks-value"
+    refute_includes CGI.unescapeHTML(opted_out_html), 'data-flat-pack--chart-integer-ticks-value="true"'
+  end
+
   test "chart widgets set integer ticks for integer series and omit them for fractional series" do
     integer_html = render_admin_chart_widget(series: [{ name: "Counts", data: [1, 2, 3] }])
     fractional_html = render_admin_chart_widget(series: [{ name: "Rates", data: [1.5, 2.25] }])

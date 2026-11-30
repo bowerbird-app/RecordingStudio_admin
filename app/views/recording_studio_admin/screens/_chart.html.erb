@@ -75,6 +75,11 @@
             screen_chart_type,
             series: screen_chart_series,
             chart_options: screen_chart_options
+          ),
+          compact_ticks: RecordingStudioAdmin::Widgets::Presenter.compact_ticks?(
+            screen_chart_type,
+            series: screen_chart_series,
+            chart_options: screen_chart_options
           )
         ) %>
       <% end %>

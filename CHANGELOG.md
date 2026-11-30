@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 2.24.0 - 2026-11-30
+
+### Changed
+
+- Screen count charts pass `compact_ticks: true` to `FlatPack::Chart::Component`. A count chart is one that already uses whole-number ticks. Value-axis labels and tooltips use the compact form (`2.4K`, `1.2M`). Charts that are not counts stay the same.
+- Gemspec Flatpack is `>= 0.2.4`. Development and dummy pins use tag `v0.2.4`.
+
+### Upgrade notes
+
+- Hosts need Flatpack `>= 0.2.4`. A copied screen chart partial needs `compact_ticks:` to show compact labels. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2240).
+
 ## 2.23.0 - 2026-11-30
 
 ### Added
@@ -749,7 +760,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.23.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.24.0...HEAD
+[2.24.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.23.0...v2.24.0
 [2.23.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.22.0...v2.23.0
 [2.22.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.1...v2.22.0
 [2.21.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.0...v2.21.1

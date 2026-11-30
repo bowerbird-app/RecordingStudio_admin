@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.24.0` uses compact value-axis labels on screen count charts (`2.4K`, `1.2M`). The tooltip uses the same short form. Charts that are not counts, and widget charts, stay as they are. The gemspec requires Flatpack `>= 0.2.4`. Development and dummy pins use tag `v0.2.4`. A copied screen chart partial needs `compact_ticks:` to show the short labels. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2240).
+
 Admin `2.23.0` makes `/admin` an admin home. Register shortcuts with `RecordingStudioAdmin.register_link`. With no query the home lists links, then sections, in one list. A query hides that list and ranks matching sections, screens, and links. `group` is searchable and is not a heading. `visible_if` only hides a link. It does not protect the page that path opens. `GET /admin/sections` renders the same home. Copy moved from `recording_studio.admin.sections.index` to `recording_studio.admin.home`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2230).
 
 Admin `2.22.0` adds `metadata[:unit_prefix]` for numeric widget metrics. Compact `3432.5` with `$` shows as `$3.4K`, and the tooltip shows `$3,432.5`. A negative sign stays in front of the prefix. A string value is left as written. A full-size card shows the prefix on the value and shows `unit_label` as muted text beside it. Widgets that omit the prefix keep the same number. A copied `_widget` partial needs the same update. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2220).
@@ -282,7 +284,7 @@ Runtime (gemspec):
 - RecordingStudioAccessible `>= 0.43.1, < 2.0`
 - RecordingStudioLogs `>= 0.4.1, < 2.0`
 - RecordingStudioTrashable `>= 0.16.1, < 2.0`
-- FlatPack `>= 0.1.341`
+- FlatPack `>= 0.2.4`
 - view_component `>= 4.14, < 5`
 
 Development Gemfile pins:
@@ -292,7 +294,7 @@ Development Gemfile pins:
 - Logs `v0.9.0` (`~> 0.9`)
 - Trashable `v1.3.0` (`~> 1.3`, `require: false`)
 - Metrics `v0.10.0` (`~> 0.10`, `require: false`)
-- Flatpack tag `v0.2.0` (`~> 0.2`)
+- Flatpack tag `v0.2.4` (`~> 0.2`)
 - `view_component` `~> 4.20`
 
 Dummy Gemfile pins:
@@ -303,7 +305,7 @@ Dummy Gemfile pins:
 - Logs `v0.9.0` (`~> 0.9`)
 - Trashable `v1.3.0` (`~> 1.3`, `require: false`)
 - Metrics `v0.10.0` (`~> 0.10`)
-- Flatpack tag `v0.2.0` (`~> 0.2`)
+- Flatpack tag `v0.2.4` (`~> 0.2`)
 - Root Switchable `v0.17.0` (`~> 0.17`) with Cache `v0.8.0` (`~> 0.8`)
 - `view_component` `~> 4.20`
 - `simplecov` `~> 1.1`
@@ -922,7 +924,7 @@ The dummy app mounts `RecordingStudioAdmin::Engine` at `/admin`, registers a roo
 
 Seed data supports date filters, group-by charts, sorting, pagination, and summary widgets.
 
-The dummy pins RecordingStudio `v7.8.0` (`~> 7.8`), Flatpack `v0.2.0` (`~> 0.2`), Accessible `v0.58.0` (`~> 0.58`), Logs `v0.9.0` (`~> 0.9`), Metrics `v0.10.0` (`~> 0.10`), Trashable `v1.3.0` (`~> 1.3`), and Exportable `v0.8.0` (`~> 0.8`). Root switchable is `v0.17.0` (`~> 0.17`) with Cache `v0.8.0` (`~> 0.8`). Access `role` is a string (`view`, `edit`, `admin`). Seeds and tests grant through `RecordingStudioAccessible.bootstrap_owner_access!` and `grant_access`; they do not write `RecordingStudio::Access` rows directly.
+The dummy pins RecordingStudio `v7.8.0` (`~> 7.8`), Flatpack `v0.2.4` (`~> 0.2`), Accessible `v0.58.0` (`~> 0.58`), Logs `v0.9.0` (`~> 0.9`), Metrics `v0.10.0` (`~> 0.10`), Trashable `v1.3.0` (`~> 1.3`), and Exportable `v0.8.0` (`~> 0.8`). Root switchable is `v0.17.0` (`~> 0.17`) with Cache `v0.8.0` (`~> 0.8`). Access `role` is a string (`view`, `edit`, `admin`). Seeds and tests grant through `RecordingStudioAccessible.bootstrap_owner_access!` and `grant_access`; they do not write `RecordingStudio::Access` rows directly.
 
 ## Cloud Agent boot
 
