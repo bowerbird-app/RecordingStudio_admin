@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.21.1` replaces a full widget's secondary "More" link with an icon-only ghost button (`arrow-up-right`, `size: :xs`). The tooltip and the accessible name stay `Open %{label}`. Compact widgets, titles, and values stay the same. `recording_studio.admin.widgets.more` is no longer rendered. A copied `_widget` partial keeps "More" until it is updated. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2211).
+
 Admin `2.21.0` makes the sections search page the admin home. `GET /admin` and `GET /admin/sections` both render that page. A section opens at `GET /admin/sections/:key`. The `root_section` surface option is gone. Delete it from `recording_studio_admin_for` and from `config.surface`. A section that used to be the home stays on the search list. Page nav back and close still follow the anchor, and a missing anchor falls back to the search page. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2210).
 
 Admin `2.20.1` renders sections index group headings with Flatpack Heading, and item subtitles plus the empty search and empty list messages with Flatpack Text. Search, filters, and i18n keys stay the same. A copied sections index view keeps its own markup. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2201).

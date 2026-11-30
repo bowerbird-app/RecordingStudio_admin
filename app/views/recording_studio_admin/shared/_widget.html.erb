@@ -183,9 +183,17 @@
               <% end %>
 
               <% if widget_href.present? %>
+                <% open_label = t("recording_studio.admin.widgets.open", label: widget_link_label, default: "Open %{label}") %>
                 <div class="shrink-0">
-                  <%= render FlatPack::Tooltip::Component.new(text: t("recording_studio.admin.widgets.open", label: widget_link_label, default: "Open %{label}")) do %>
-                    <%= render FlatPack::Button::Component.new(text: t("recording_studio.admin.widgets.more", default: "More"), href: widget_href, style: :secondary, size: :sm) %>
+                  <%= render FlatPack::Tooltip::Component.new(text: open_label) do %>
+                    <%= render FlatPack::Button::Component.new(
+                          icon: "arrow-up-right",
+                          icon_only: true,
+                          href: widget_href,
+                          style: :ghost,
+                          size: :xs,
+                          aria: { label: open_label }
+                        ) %>
                   <% end %>
                 </div>
               <% end %>

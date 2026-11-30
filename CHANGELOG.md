@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 2.21.1 - 2026-11-30
+
+### Changed
+
+- A full widget link is an icon-only ghost button (`arrow-up-right`, `size: :xs`) instead of a secondary "More" button. The tooltip and the accessible name stay `Open %{label}`.
+
+### Upgrade notes
+
+- A copied `_widget` partial still shows "More" until it is updated. `recording_studio.admin.widgets.more` is no longer rendered. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2211).
+
 ## 2.21.0 - 2026-11-30
 
 ### Changed
@@ -710,7 +720,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.1...HEAD
+[2.21.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.0...v2.21.1
 [2.21.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.20.1...v2.21.0
 [2.20.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.20.0...v2.20.1
 [2.20.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.19.1...v2.20.0
