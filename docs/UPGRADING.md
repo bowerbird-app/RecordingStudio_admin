@@ -15,6 +15,20 @@ The async widget frame sends `widget_render_variant` as `card` or `compact`. `Sc
 
 A copied `app/views/recording_studio_admin/screens/show.html.erb` that still passes `variant: :compact` for every widget keeps every screen widget compact until that copy is updated. There is no compatibility shim.
 
+Admin `2.25.0` adds `access_avatars` on a section.
+
+```ruby
+class TermsSection < RecordingStudioAdmin::Section
+  key "terms"
+  title "Terms"
+  access_avatars false
+end
+```
+
+The default is true. A section page puts Accessible avatars and + Access in the page nav. `false` skips both on that section. Other sections stay the same.
+
+A copied `app/views/recording_studio_admin/sections/show.html.erb` still renders them until it checks `@section.access_avatars`. A helper prepend that blanks `recording_studio_accessible_avatars` on every admin section can be deleted. Set `access_avatars false` on the one section that should hide them. There is no compatibility shim.
+
 ## Upgrading to 2.24.0
 
 Admin `2.24.0` uses compact value-axis labels on screen count charts.

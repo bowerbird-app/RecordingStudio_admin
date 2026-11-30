@@ -7,6 +7,7 @@ module AdminScreens
     title "Jobs"
     subtitle "Monitor background job throughput and failures"
     blast_radius :site
+    access_avatars false
 
     link :background_jobs,
          text: "View background jobs",

@@ -4,6 +4,10 @@
 
 ## 2.25.0 - 2026-11-30
 
+### Added
+
+- A section can set `access_avatars false`. The section page then skips Accessible avatars and + Access. The default is true, so other sections keep both.
+
 ### Changed
 
 - A screen widget renders with its declared `view_variant`. Omit it and the widget stays compact. `:card` renders the full card, in its own grid beside the compact widgets.
@@ -12,6 +16,7 @@
 ### Upgrade notes
 
 - Declare `view_variant: :card` on a screen widget that should render as a full card. A copied `screens/show` that still passes `variant: :compact` keeps every widget compact. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2250).
+- Set `access_avatars false` on the section that should hide them. A copied `sections/show` still renders them until it checks `@section.access_avatars`. A helper prepend that blanks avatars on every admin section can be deleted. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2250).
 
 ## 2.24.0 - 2026-11-30
 
