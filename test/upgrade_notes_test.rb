@@ -177,6 +177,9 @@ class UpgradeNotesTest < Minitest::Test
     home_show = File.read(
       File.join(ROOT, "app/views/recording_studio_admin/home/show.html.erb")
     )
+    home_row = File.read(
+      File.join(ROOT, "app/views/recording_studio_admin/home/_row.html.erb")
+    )
     section = upgrading.split("## Upgrading to 2.20.1", 2).last.split("## Upgrading to 2.20.0", 2).first
     release_notes = changelog.split("## 2.20.0", 2).first
 
@@ -195,8 +198,10 @@ class UpgradeNotesTest < Minitest::Test
     assert_includes changelog, "compare/v2.20.0...v2.20.1"
     assert_includes changelog, "compare/v2.20.1...v2.21.0"
     assert changelog.index("## 2.20.1") < changelog.index("## 2.20.0")
-    assert_includes home_show, "FlatPack::Heading::Component.new"
+    assert_includes home_row, "FlatPack::Badge::Component.new"
     assert_includes home_show, "FlatPack::Text::Component.new"
+    refute_includes home_show, "FlatPack::Heading::Component.new"
+    refute_includes home_row, "FlatPack::Heading::Component.new"
     assert_includes home_show, "recording_studio.admin.home.empty_search"
     assert_includes home_show, "recording_studio.admin.home.empty_sections"
     refute_includes home_show, "uppercase tracking-wide"

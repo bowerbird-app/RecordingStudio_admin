@@ -17,12 +17,6 @@ en:
         badge_link: "Link"
         empty_search: "Nothing matches that search."
         empty_sections: "No sections yet."
-        ungrouped_links: "Links"
-        search_groups:
-          sections: "Sections"
-          screens: "Screens"
-          links: "Links"
-          in_section: "In %{title}"
       sections:
         show:
           more: "More"

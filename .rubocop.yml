@@ -22,7 +22,6 @@ Metrics/ClassLength:
   Exclude:
     - 'test/**/*'
     - 'lib/generators/**/*'
-    - 'app/controllers/recording_studio_admin/home_controller.rb'
     - 'lib/recording_studio_admin.rb'
     - 'lib/recording_studio_admin/admin_activity_logs_screen.rb'
     - 'lib/recording_studio_admin/resolvers/**/*'
@@ -43,7 +42,6 @@ Metrics/MethodLength:
     - 'lib/generators/**/*'
     - 'app/controllers/recording_studio_admin/screens_controller.rb'
     - 'app/controllers/recording_studio_admin/sections_controller.rb'
-    - 'app/controllers/recording_studio_admin/home_controller.rb'
     - 'app/helpers/recording_studio_admin/geo_chart_helper.rb'
     - 'lib/recording_studio_admin.rb'
     - 'lib/recording_studio_admin/admin_action_audit.rb'
@@ -67,7 +65,6 @@ Metrics/AbcSize:
     - 'test/**/*'
     - 'app/controllers/recording_studio_admin/screens_controller.rb'
     - 'app/controllers/recording_studio_admin/sections_controller.rb'
-    - 'app/controllers/recording_studio_admin/home_controller.rb'
     - 'app/helpers/recording_studio_admin/geo_chart_helper.rb'
     - 'lib/generators/**/*'
     - 'lib/recording_studio_admin/admin_action_audit.rb'
@@ -97,7 +94,6 @@ Naming/VariableNumber:
 Metrics/CyclomaticComplexity:
   Exclude:
     - 'test/**/*'
-    - 'app/controllers/recording_studio_admin/home_controller.rb'
     - 'app/controllers/recording_studio_admin/sections_controller.rb'
     - 'app/helpers/recording_studio_admin/geo_chart_helper.rb'
     - 'lib/generators/**/*'
@@ -111,7 +107,6 @@ Metrics/CyclomaticComplexity:
 Metrics/PerceivedComplexity:
   Exclude:
     - 'test/**/*'
-    - 'app/controllers/recording_studio_admin/home_controller.rb'
     - 'app/controllers/recording_studio_admin/sections_controller.rb'
     - 'app/helpers/recording_studio_admin/geo_chart_helper.rb'
     - 'lib/generators/**/*'

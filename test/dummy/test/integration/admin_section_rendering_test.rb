@@ -488,11 +488,10 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'href="/admin/sections?anchor_url=http%3A%2F%2Fwww.example.com%2F&amp;q=user&amp;type=screens"'
     assert_includes response.body, 'data-turbo-frame="admin-home"'
     assert_includes response.body, "Sections"
-    assert_includes response.body, "In Users"
-    assert_match(%r{<h3[^>]*class="[^"]*fp-heading[^"]*"[^>]*>Sections</h3>}, response.body)
-    assert_match(%r{<h3[^>]*class="[^"]*fp-heading[^"]*"[^>]*>In Users</h3>}, response.body)
-    assert_includes response.body, "fp-heading--sm"
-    assert_includes response.body, "fp-type-heading"
+    assert_includes response.body, "Users"
+    refute_includes response.body, "In Users"
+    refute_includes response.body, "Jobs"
+    refute_match(%r{<h3[^>]*class="[^"]*fp-heading}, response.body)
     assert_match(
       %r{<span class="[^"]*fp-text[^"]*fp-type-body--sm[^"]*"[^>]*>Manage users and review access activity</span>},
       response.body
@@ -534,7 +533,9 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'value="user"'
     assert_includes response.body, 'name="type"'
     assert_includes response.body, 'value="screens"'
-    assert_includes response.body, "In Users"
+    assert_includes response.body, "Users"
+    refute_includes response.body, "In Users"
+    refute_includes response.body, "Jobs"
     assert_includes response.body, "User sign-ins"
     assert_includes response.body, "User reviews"
     assert_includes response.body, "User invitations"

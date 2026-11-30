@@ -53,56 +53,39 @@ class HomeControllerTest < Minitest::Test
     assert_equal "screens", controller.instance_variable_get(:@search_type)
     assert_same items, controller.instance_variable_get(:@admin_items)
     assert_equal %w[user_sign_ins], controller.instance_variable_get(:@matching_admin_items).map(&:key)
-    assert_empty controller.instance_variable_get(:@link_groups)
-    assert_equal(["In Users"], controller.instance_variable_get(:@search_result_groups).map do |group|
-      group.fetch(:title)
-    end)
+    assert_empty controller.instance_variable_get(:@browse_links)
+    screen = controller.instance_variable_get(:@matching_admin_items).first
+    assert_equal "Users", controller.home_row_subtitle(screen)
   end
 
-  def test_show_groups_search_results_with_a_links_group
-    controller = build_controller(params: ActionController::Parameters.new(q: "api"))
-    sections = [ResolvedSection.new(key: "api", title: "API", subtitle: nil, icon: nil,
-                                    url: "/admin/sections/api")]
+  def test_show_ranks_matches_by_title_before_description
+    controller = build_controller(params: ActionController::Parameters.new(q: "install"))
     items = [
-      ResolvedItem.new(type: :section, key: "api", title: "API", subtitle: "Traffic", icon: nil,
-                       url: "/admin/sections/api", search_text: "section api traffic"),
-      ResolvedItem.new(type: :link, key: "status", title: "API status", subtitle: "Uptime", icon: nil,
-                       url: "/status", search_text: "api status uptime outside", group: "Outside"),
-      ResolvedItem.new(type: :screen, key: "api_requests", title: "API requests", subtitle: "Traffic", icon: nil,
-                       url: "/admin/screens/api_requests", search_text: "screen api requests traffic"),
-      ResolvedItem.new(type: :screen, key: "user_sign_ins", title: "User sign-ins", subtitle: "Access", icon: nil,
-                       url: "/admin/screens/user_sign_ins",
-                       search_text: "screen user sign-ins access",
-                       parent_key: "users")
+      ResolvedItem.new(type: :link, key: "notes", title: "Notes", subtitle: "How to install", icon: nil,
+                       url: "/notes", search_text: "notes how to install", group: "Guides"),
+      ResolvedItem.new(type: :section, key: "reinstall", title: "Reinstall", subtitle: "Again", icon: nil,
+                       url: "/admin/sections/reinstall", search_text: "reinstall again"),
+      ResolvedItem.new(type: :link, key: "guide", title: "Install guide", subtitle: "Mounting", icon: nil,
+                       url: "/docs/install", search_text: "install guide mounting"),
+      ResolvedItem.new(type: :link, key: "exact", title: "Install", subtitle: "Shortcut", icon: nil,
+                       url: "/install", search_text: "install shortcut"),
+      ResolvedItem.new(type: :section, key: "jobs", title: "Jobs", subtitle: "Queues", icon: nil,
+                       url: "/admin/sections/jobs", search_text: "jobs queues")
     ]
     expected_context = Object.new
-    expected_context.define_singleton_method(:available_admin_items) do |include:|
-      raise "unexpected include" unless include == %i[sections screens links]
-
-      items
-    end
+    expected_context.define_singleton_method(:available_admin_items) { |include:| items if include }
     controller.define_singleton_method(:recording_studio_admin_context) { expected_context }
 
-    with_singleton_stub(RecordingStudioAdmin, :resolve_sections, lambda { |context:|
-      assert_same expected_context, context
-      sections
-    }) do
+    with_singleton_stub(RecordingStudioAdmin, :resolve_sections, ->(**) { [] }) do
       controller.show
     end
 
-    titles = controller.instance_variable_get(:@search_result_groups).map { |group| group.fetch(:title) }
-
-    assert_equal %w[Sections Links Screens], titles
-    assert_equal ["status"], controller.instance_variable_get(:@search_result_groups)[1].fetch(:items).map(&:key)
-    assert_equal "Sections",
-                 I18n.t("recording_studio.admin.home.search_groups.sections", default: "Sections")
-    assert_equal "Links",
-                 I18n.t("recording_studio.admin.home.search_groups.links", default: "Links")
-    assert_equal "Screens",
-                 I18n.t("recording_studio.admin.home.search_groups.screens", default: "Screens")
+    assert_equal %w[exact guide reinstall notes],
+                 controller.instance_variable_get(:@matching_admin_items).map(&:key)
+    assert_empty controller.instance_variable_get(:@browse_links)
   end
 
-  def test_show_groups_registered_links_when_there_is_no_query
+  def test_show_lists_links_before_sections_when_there_is_no_query
     controller = build_controller(params: ActionController::Parameters.new)
     items = [
       ResolvedItem.new(type: :link, key: "docs", title: "Docs", subtitle: "Read the guide", icon: :book_open,
@@ -124,11 +107,9 @@ class HomeControllerTest < Minitest::Test
       controller.show
     end
 
-    groups = controller.instance_variable_get(:@link_groups)
-    titles = groups.map { |group| group.fetch(:title) }
-    assert_equal %w[Links Outside], titles
-    assert_equal ["docs"], groups.first.fetch(:items).map(&:key)
-    assert_equal ["status"], groups.last.fetch(:items).map(&:key)
+    links = controller.instance_variable_get(:@browse_links)
+    assert_equal %w[docs status], links.map(&:key)
+    assert_equal "Outside", links.last.group
     assert_empty controller.instance_variable_get(:@matching_admin_items)
   end
 

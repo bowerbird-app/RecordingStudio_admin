@@ -19,7 +19,7 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "How to mount admin in a host app"
     assert_includes response.body, "Public API"
     assert_includes response.body, "Methods a host can call"
-    assert_includes response.body, ">Reference<"
+    refute_includes response.body, ">Reference<"
     assert_includes response.body, 'href="/docs/install'
     assert_includes response.body, 'href="/docs/methods'
     assert_includes response.body, "Admin section"
@@ -35,9 +35,14 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Install guide"
     assert_includes response.body, ">Link<"
-    assert_match(%r{<h3[^>]*class="[^"]*fp-heading[^"]*"[^>]*>Links</h3>}, response.body)
     assert_includes response.body, 'href="/admin/?anchor_url=http%3A%2F%2Fwww.example.com%2F&amp;q=install&amp;type=links"'
+    refute_includes response.body, ">Reference<"
+    refute_includes response.body, "Public API"
+    refute_includes response.body, "Jobs"
+    refute_includes response.body, "Admin section"
+    refute_includes response.body, 'href="/admin/sections/jobs'
     refute_includes response.body, "Hidden billing"
+    refute_match(%r{<h3[^>]*class="[^"]*fp-heading}, response.body)
   end
 
   test "sections path renders the same admin home" do

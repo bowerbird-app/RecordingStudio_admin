@@ -23,11 +23,6 @@ class LocalesTest < Minitest::Test
     "home.badge_link" => "Link",
     "home.empty_search" => "Nothing matches that search.",
     "home.empty_sections" => "No sections yet.",
-    "home.ungrouped_links" => "Links",
-    "home.search_groups.sections" => "Sections",
-    "home.search_groups.screens" => "Screens",
-    "home.search_groups.links" => "Links",
-    "home.search_groups.in_section" => "In %{title}",
     "sections.show.more" => "More",
     "screens.filters.trigger_label" => "Filters",
     "screens.filters.all_placeholder" => "All",
@@ -112,8 +107,6 @@ class LocalesTest < Minitest::Test
                    I18n.t("recording_studio.admin.screens.table.actions_for_email", email: "admin@example.com")
       assert_equal "Open API activity",
                    I18n.t("recording_studio.admin.widgets.open", label: "API activity")
-      assert_equal "In Users",
-                   I18n.t("recording_studio.admin.home.search_groups.in_section", title: "Users")
     end
   end
 
@@ -134,33 +127,16 @@ class LocalesTest < Minitest::Test
     end
   end
 
-  def test_non_english_locale_falls_back_to_english_defaults_for_search_group_headings
+  def test_non_english_locale_falls_back_to_english_defaults_for_home_badges
     previous_locales = I18n.available_locales
     I18n.available_locales = previous_locales | [:fr]
     I18n.with_locale(:fr) do
-      assert_equal "Sections",
-                   I18n.t(
-                     "recording_studio.admin.home.search_groups.sections",
-                     default: "Sections"
-                   )
-      assert_equal "Screens",
-                   I18n.t(
-                     "recording_studio.admin.home.search_groups.screens",
-                     default: "Screens"
-                   )
-      assert_equal "Links",
-                   I18n.t(
-                     "recording_studio.admin.home.search_groups.links",
-                     default: "Links"
-                   )
-      # rubocop:disable Style/FormatStringToken -- I18n interpolation token
-      assert_equal "In Utilisateurs",
-                   I18n.t(
-                     "recording_studio.admin.home.search_groups.in_section",
-                     title: "Utilisateurs",
-                     default: "In %{title}"
-                   )
-      # rubocop:enable Style/FormatStringToken
+      assert_equal "Section",
+                   I18n.t("recording_studio.admin.home.badge_section", default: "Section")
+      assert_equal "Screen",
+                   I18n.t("recording_studio.admin.home.badge_screen", default: "Screen")
+      assert_equal "Link",
+                   I18n.t("recording_studio.admin.home.badge_link", default: "Link")
       assert_equal "Today",
                    I18n.t(
                      "recording_studio.admin.screens.filters.date_presets.today",

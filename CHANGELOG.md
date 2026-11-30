@@ -10,7 +10,7 @@
 
 ### Changed
 
-- `GET /admin` renders `HomeController#show`, titled Admin home. `GET /admin/sections` renders the same page. With no query the page lists registered links, grouped by `group`, then the sections. A query searches sections, screens, and links. Results add a Links group, and the type filter includes Links.
+- `GET /admin` renders `HomeController#show`, titled Admin home. `GET /admin/sections` renders the same page. With no query the page lists registered links, then sections, in one list. A query hides that browse list and ranks matching sections, screens, and links in one list. Each row has a type badge. The type filter includes Links. A link `group` is searchable and is not a heading.
 - Home copy lives under `recording_studio.admin.home`.
 
 ### Upgrade notes

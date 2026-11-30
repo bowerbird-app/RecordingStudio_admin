@@ -30,7 +30,7 @@ RecordingStudioAdmin.register_link(
 
 `available_admin_items` accepts `include: %i[sections screens links]`. A link item has a title, a subtitle (the description), an icon, a group, a resolved url, and search text built from the label, description, and group. Links are not limited to the sections enabled on the current recording. A `parent:` filter leaves them out, because a link is not inside a section. The default `include` is still sections and screens.
 
-With no query, the home shows the search, the links grouped by `group`, then the sections. A query searches sections, screens, and links. Result groups stay Sections, In %{title}, and Screens, and add a Links group. The type filter adds Links.
+With no query, the home shows the search, then one list: registered links first, then sections. There are no group headings. `group` stays on the link and in its search text, and it is not rendered. A query hides that browse list and shows one ranked list, or the empty search message when nothing matches. Rank is an exact title, then a title prefix, then a title that contains the query, then a match in the description or other search text. Each row has a badge for Section, Screen, or Link. A screen row uses its parent section as the subtitle. The type filter is All, Sections, Screens, and Links.
 
 Home copy moved from `recording_studio.admin.sections.index` to `recording_studio.admin.home`. An override of the old keys no longer changes the page. Move it. The engine no longer renders `app/views/recording_studio_admin/sections/index`. A copied copy of that view is unused. There is no compatibility shim.
 

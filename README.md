@@ -11,7 +11,7 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
-Admin `2.23.0` makes `/admin` an admin home. Register shortcuts with `RecordingStudioAdmin.register_link`. The home lists them, grouped by `group`, and search covers sections, screens, and links. `visible_if` only hides a link. It does not protect the page that path opens. `GET /admin/sections` renders the same home. Copy moved from `recording_studio.admin.sections.index` to `recording_studio.admin.home`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2230).
+Admin `2.23.0` makes `/admin` an admin home. Register shortcuts with `RecordingStudioAdmin.register_link`. With no query the home lists links, then sections, in one list. A query hides that list and ranks matching sections, screens, and links. `group` is searchable and is not a heading. `visible_if` only hides a link. It does not protect the page that path opens. `GET /admin/sections` renders the same home. Copy moved from `recording_studio.admin.sections.index` to `recording_studio.admin.home`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2230).
 
 Admin `2.22.0` adds `metadata[:unit_prefix]` for numeric widget metrics. Compact `3432.5` with `$` shows as `$3.4K`, and the tooltip shows `$3,432.5`. A negative sign stays in front of the prefix. A string value is left as written. A full-size card shows the prefix on the value and shows `unit_label` as muted text beside it. Widgets that omit the prefix keep the same number. A copied `_widget` partial needs the same update. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2220).
 
