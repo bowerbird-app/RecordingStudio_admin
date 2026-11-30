@@ -11,7 +11,6 @@ module RecordingStudioAdmin
     def initialize(key, **attributes)
       @key = key.to_s
       @path = nil
-      @root_section_key = nil
       @layout = nil
       merge!(attributes)
     end
@@ -25,8 +24,6 @@ module RecordingStudioAdmin
         case name.to_sym
         when :path, :at
           path(value)
-        when :root_section, :root_section_key
-          root_section(value)
         else
           public_send("#{name}=", value) if respond_to?("#{name}=")
         end
@@ -36,11 +33,6 @@ module RecordingStudioAdmin
     def path(value = UNSET)
       @path = normalize_path(value) unless value.equal?(UNSET)
       @path
-    end
-
-    def root_section(value = UNSET)
-      @root_section_key = value.to_s unless value.equal?(UNSET)
-      @root_section_key
     end
 
     def matches_request?(request)

@@ -9,7 +9,9 @@ class DummyAppAdminTest < Minitest::Test
     routes = File.read(File.join(ROOT, "test/dummy/config/routes.rb"))
 
     assert_includes routes, 'mount RecordingStudioAccessible::Engine, at: "/admin/access"'
-    assert_includes routes, 'recording_studio_admin_for :admin, at: "/admin", root_section: :root'
+    assert_includes routes, 'recording_studio_admin_for :admin, at: "/admin"'
+    assert_includes routes, 'recording_studio_admin_for :stats, at: "/stats"'
+    refute_includes routes, "root_section"
   end
 
   def test_dummy_app_registers_demo_sections_and_user_focused_screens

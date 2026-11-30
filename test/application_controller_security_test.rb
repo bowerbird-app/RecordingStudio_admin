@@ -262,13 +262,14 @@ class ApplicationControllerSecurityTest < Minitest::Test
   end
 
   def test_context_uses_request_surface
-    RecordingStudioAdmin.configuration.surface(:stats, path: "/stats", root_section: :page_views)
+    RecordingStudioAdmin.configuration.surface(:stats, path: "/stats")
     controller = build_controller(path: "/stats", script_name: "/stats")
 
     context = controller.send(:recording_studio_admin_context)
 
     assert_equal "stats", context.surface.key
-    assert_equal "page_views", context.root_admin_section_key
+    refute_respond_to context, :root_admin_section_key
+    refute_respond_to context.surface, :root_section
   end
 
   def test_page_nav_anchor_url_returns_default_for_blank_or_unsafe_values

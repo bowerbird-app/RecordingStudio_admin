@@ -227,10 +227,6 @@ module RecordingStudioAdmin
       admin_action(resource_key, action_key, record)&.text
     end
 
-    def root_admin_section_key
-      surface.root_section || "root"
-    end
-
     def available_admin_sections(recording: :__recording_studio_admin_default__, placement: :all)
       effective_recording = if recording == :__recording_studio_admin_default__
                               access_recording
