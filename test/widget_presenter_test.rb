@@ -108,6 +108,73 @@ class WidgetPresenterTest < Minitest::Test
     assert_nil presenter.compact_metric_tooltip_text
   end
 
+  def test_unit_prefix_compacts_a_numeric_metric_and_the_exact_tooltip
+    presenter = RecordingStudioAdmin::Widgets::Presenter.new(
+      resolved_widget(value: 3432.5, metadata: { unit_prefix: "$" })
+    )
+
+    assert_equal "$", presenter.unit_prefix
+    assert_equal "$3.4K", presenter.compact_metric_value
+    assert_equal "$3,432.5", presenter.compact_metric_tooltip_text
+    assert_equal "$3432.5", presenter.full_metric_value
+  end
+
+  def test_unit_prefix_reads_a_string_key_and_prefixes_a_small_number
+    presenter = RecordingStudioAdmin::Widgets::Presenter.new(
+      resolved_widget(value: 12, metadata: { "unit_prefix" => "$" })
+    )
+
+    assert_equal "$", presenter.unit_prefix
+    assert_equal "$12", presenter.compact_metric_value
+    assert_nil presenter.compact_metric_tooltip_text
+    assert_equal "$12", presenter.full_metric_value
+  end
+
+  def test_unit_prefix_keeps_a_negative_sign_in_front
+    presenter = RecordingStudioAdmin::Widgets::Presenter.new(
+      resolved_widget(value: -3432.5, metadata: { unit_prefix: "$" })
+    )
+
+    assert_equal "-$3.4K", presenter.compact_metric_value
+    assert_equal "-$3,432.5", presenter.compact_metric_tooltip_text
+    assert_equal "-$3432.5", presenter.full_metric_value
+  end
+
+  def test_unit_prefix_and_unit_label_both_apply
+    presenter = RecordingStudioAdmin::Widgets::Presenter.new(
+      resolved_widget(value: 3432.5, metadata: { unit_prefix: "$", unit_label: "/day" })
+    )
+
+    assert_equal "$3.4K", presenter.compact_metric_value
+    assert_equal "$3,432.5", presenter.compact_metric_tooltip_text
+    assert_equal "$3432.5", presenter.full_metric_value
+    assert_equal "/day", presenter.unit_label
+    assert_equal "/day", presenter.compact_unit_label
+  end
+
+  def test_unit_prefix_ignores_a_string_value
+    presenter = RecordingStudioAdmin::Widgets::Presenter.new(
+      resolved_widget(value: "pending", metadata: { unit_prefix: "$", unit_label: "/day" })
+    )
+
+    assert_equal "pending", presenter.compact_metric_value
+    assert_nil presenter.compact_metric_tooltip_text
+    assert_equal "pending", presenter.full_metric_value
+    assert_equal "/day", presenter.unit_label
+  end
+
+  def test_metric_without_a_prefix_matches_the_previous_display
+    presenter = RecordingStudioAdmin::Widgets::Presenter.new(
+      resolved_widget(value: 23_635.64, metadata: { unit_label: "requests" })
+    )
+
+    assert_nil presenter.unit_prefix
+    assert_equal "23.6K", presenter.compact_metric_value
+    assert_equal "23,635.64", presenter.compact_metric_tooltip_text
+    assert_equal 23_635.64, presenter.full_metric_value
+    assert_equal "requests", presenter.unit_label
+  end
+
   def test_sparse_line_draws_a_marker_and_a_longer_line_does_not
     one_point = [{ name: "Activities", data: [{ x: "Oct 27", y: 1 }] }]
     two_points = [{ name: "Activities", data: [{ x: "Oct 26", y: 2 }, { x: "Oct 27", y: 1 }] }]

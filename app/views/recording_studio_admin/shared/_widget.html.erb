@@ -160,12 +160,14 @@
                   <% end %>
                   <% if widget.show_metric && widget.value.present? %>
                     <p class="flex flex-wrap items-baseline gap-2 leading-none">
+                      <span class="text-5xl font-bold"><%= presenter.full_metric_value %></span>
                       <% if unit_label.present? %>
-                        <%= render FlatPack::Tooltip::Component.new(text: unit_label) do %>
-                          <span class="text-5xl font-bold"><%= widget.value %></span>
-                        <% end %>
-                      <% else %>
-                        <span class="text-5xl font-bold"><%= widget.value %></span>
+                        <%= render FlatPack::Text::Component.new(
+                              text: unit_label,
+                              as: :span,
+                              size: :sm,
+                              style: :muted
+                            ) %>
                       <% end %>
                     </p>
                   <% end %>

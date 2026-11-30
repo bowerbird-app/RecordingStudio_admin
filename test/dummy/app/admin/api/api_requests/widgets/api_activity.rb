@@ -12,7 +12,9 @@ module AdminScreens
           context,
           preset_key: :this_week,
           fallback: "This week"
-        )
+        ),
+        unit_prefix: "$",
+        unit_label: "/day"
       }
     end
     value do |context|

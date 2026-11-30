@@ -1,5 +1,17 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.22.0
+
+Admin `2.22.0` adds `metadata[:unit_prefix]` on widgets.
+
+The key can be a symbol or a string, the same as `unit_label`. The prefix applies only when the metric value is numeric. A string value is rendered as written.
+
+On a compact card, `3432.5` with prefix `$` shows as `$3.4K`. The tooltip shows `$3,432.5`. A negative value keeps the sign in front of the prefix: `-3432.5` shows as `-$3.4K`, and the tooltip shows `-$3,432.5`. Numbers under 1,000 are not abbreviated: `12` shows as `$12`. `unit_label` still sits beside the value, so `$` and `/day` render together.
+
+A full-size card shows the prefix on the value too. `unit_label` is Flatpack Text beside that value (`as: :span`, `size: :sm`, `style: :muted`). It is no longer only a tooltip on the number. A full-size card that already set `unit_label` and omits `unit_prefix` keeps the same digits and now shows the label as that muted text.
+
+Widgets that set neither key render the same value as before. A copied `app/views/recording_studio_admin/shared/_widget.html.erb` does not show the prefix or the full-size unit text until that copy is updated. There is no compatibility shim.
+
 ## Upgrading to 2.21.1
 
 Admin `2.21.1` replaces the full widget "More" link with an icon-only ghost button.

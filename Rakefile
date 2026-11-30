@@ -24,6 +24,7 @@ DUMMY_APP_TEST_FILES = %w[
   test/integration/dummy_access_enforcement_test.rb
   test/integration/exportable_current_actor_test.rb
   test/integration/filter_fields_render_test.rb
+  test/integration/widget_unit_prefix_test.rb
   test/integration/filter_allowed_values_context_test.rb
   test/integration/filter_allowed_values_normalize_compat_test.rb
   test/integration/recording_studio_v3_template_test.rb

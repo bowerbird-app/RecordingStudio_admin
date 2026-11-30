@@ -419,7 +419,7 @@ module RecordingStudioAdmin
         return unless widget.show_metric
 
         value = metric_value
-        compact_number(value) || value
+        with_unit_prefix(value, compact_number(value) || value)
       end
 
       def compact_metric_tooltip_text
@@ -427,7 +427,7 @@ module RecordingStudioAdmin
         return unless value.is_a?(Numeric)
         return unless compact_number(value)
 
-        exact_number(value)
+        with_unit_prefix(value, exact_number(value))
       end
 
       def compact_unit_label
@@ -476,6 +476,14 @@ module RecordingStudioAdmin
 
       def unit_label
         metadata_value(:unit_label)
+      end
+
+      def unit_prefix
+        metadata_value(:unit_prefix)
+      end
+
+      def full_metric_value
+        with_unit_prefix(widget.value, widget.value)
       end
 
       def progress_value
@@ -561,6 +569,16 @@ module RecordingStudioAdmin
 
       def metadata_value(key)
         widget.metadata&.[](key).presence || widget.metadata&.[](key.to_s).presence
+      end
+
+      def with_unit_prefix(value, formatted)
+        prefix = unit_prefix
+        return formatted if prefix.blank? || !value.is_a?(Numeric)
+
+        text = formatted.to_s
+        return "#{prefix}#{text}" unless text.start_with?("-")
+
+        "-#{prefix}#{text.delete_prefix('-')}"
       end
 
       def compact_number(value)

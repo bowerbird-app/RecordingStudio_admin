@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.22.0` adds `metadata[:unit_prefix]` for numeric widget metrics. Compact `3432.5` with `$` shows as `$3.4K`, and the tooltip shows `$3,432.5`. A negative sign stays in front of the prefix. A string value is left as written. A full-size card shows the prefix on the value and shows `unit_label` as muted text beside it. Widgets that omit the prefix keep the same number. A copied `_widget` partial needs the same update. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2220).
+
 Admin `2.21.1` replaces a full widget's secondary "More" link with an icon-only ghost button (`arrow-up-right`, `size: :xs`). The tooltip and the accessible name stay `Open %{label}`. Compact widgets, titles, and values stay the same. `recording_studio.admin.widgets.more` is no longer rendered. A copied `_widget` partial keeps "More" until it is updated. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2211).
 
 Admin `2.21.0` makes the sections search page the admin home. `GET /admin` and `GET /admin/sections` both render that page. A section opens at `GET /admin/sections/:key`. The `root_section` surface option is gone. Delete it from `recording_studio_admin_for` and from `config.surface`. A section that used to be the home stays on the search list. Page nav back and close still follow the anchor, and a missing anchor falls back to the search page. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2210).
@@ -677,11 +679,12 @@ Widget field semantics stay separate:
 - `description` remains the full-card title tooltip
 - `info` is optional contextual help rendered behind an information icon tooltip; it accepts a static value or a block evaluated with the widget context
 - `metadata[:period_label]` is the reporting window
-- `metadata[:unit_label]` is the metric unit
+- `metadata[:unit_label]` is the metric unit, shown as small muted text beside the value
+- `metadata[:unit_prefix]` is placed before a numeric metric. A symbol key and a string key both work. `$` with `3432.5` shows as `$3.4K` on a compact card, and the tooltip shows `$3,432.5`. A negative value keeps the minus sign in front of the prefix, as in `-$3.4K`. A string value is shown as written. A number under 1,000 stays full, as in `$12`. The prefix and the unit can both be set. A full-size card shows the prefix on the value and the unit beside it.
 - `progress` widgets use metadata keys such as `:progress_value`, `:progress_max`, `:progress_label`, and `:progress_variant`
 
 Compact widget cards abbreviate large numeric metric values so they fit in the card header, for example `23635.64`
-renders as `23.6K`. The exact formatted value remains available from the metric tooltip.
+renders as `23.6K`. The exact formatted value remains available from the metric tooltip. `unit_prefix` is included in the abbreviated value and in that tooltip.
 
 List widgets accept `items`, while progress widgets require `metadata[:progress_value]` and optionally `metadata[:progress_max]`.
 
