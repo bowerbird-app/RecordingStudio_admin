@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 2.21.0 - 2026-11-30
+
+### Changed
+
+- `GET /admin` renders the sections search page (`SectionsController#index`). `GET /admin/sections` still renders that page. A section is `GET /admin/sections/:key`.
+- Page nav back and close still follow the anchor. A missing anchor falls back to the mount path, which is the search page.
+
+### Removed
+
+- `root_section` and `root_section_key` on a surface. `Context#root_admin_section_key` is gone. `SectionsController#show` uses `params[:key]` only.
+
+### Upgrade notes
+
+- Delete `root_section` from `recording_studio_admin_for` and from `config.surface`. The section that used to open at the mount root stays at `/sections/:key` and is listed on the search page. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2210).
+
 ## 2.20.1 - 2026-11-30
 
 ### Changed
@@ -695,7 +710,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.20.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.0...HEAD
+[2.21.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.20.1...v2.21.0
 [2.20.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.20.0...v2.20.1
 [2.20.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.19.1...v2.20.0
 [2.19.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.19.0...v2.19.1

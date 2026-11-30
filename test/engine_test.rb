@@ -16,7 +16,7 @@ class EngineTest < Minitest::Test
   def test_routes_are_explicit_without_catch_all
     content = File.read(File.join(ROOT, "config/routes.rb"))
 
-    assert_includes content, 'root "sections#show"'
+    assert_includes content, 'root "sections#index"'
     assert_includes content, 'get "sections", to: "sections#index", as: :sections'
     assert_includes content, 'get "sections/:key"'
     assert_includes content, 'get "screens/:key"'
@@ -34,12 +34,12 @@ class EngineTest < Minitest::Test
       define_method(:mount) { |engine, at:, as:| @mounted_routes << [engine, at, as] }
     end.new(mounted)
 
-    mapper.recording_studio_admin_for(:stats, at: "/stats", root_section: :page_views)
+    mapper.recording_studio_admin_for(:stats, at: "/stats")
 
     assert_equal [[RecordingStudioAdmin::Engine, "/stats", "recording_studio_admin_stats"]], mounted
     surface = RecordingStudioAdmin.configuration.surface_for(:stats)
     assert_equal "/stats", surface.path
-    assert_equal "page_views", surface.root_section
+    refute_respond_to surface, :root_section
   ensure
     RecordingStudioAdmin.configuration.surfaces.clear
     original_surfaces.each { |key, surface| RecordingStudioAdmin.configuration.surfaces[key] = surface }

@@ -45,7 +45,6 @@ RecordingStudioAdmin.configure do |config|
   # different access recordings or layouts.
   # config.surface :stats do |surface|
   #   surface.access_recording_resolver = ->(context) { context.controller.current_user_recording }
-  #   surface.root_section :page_views
   # end
 end
 

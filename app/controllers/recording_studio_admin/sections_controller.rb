@@ -20,7 +20,7 @@ module RecordingStudioAdmin
 
     def show
       @section = RecordingStudioAdmin.resolve_section(
-        key: section_key,
+        key: params[:key],
         context: recording_studio_admin_context,
         resolve_widgets: !RecordingStudioAdmin.configuration.async_widgets.enabled
       )
@@ -83,10 +83,6 @@ module RecordingStudioAdmin
         }
       end
       groups
-    end
-
-    def section_key
-      params[:key].presence || recording_studio_admin_context.root_admin_section_key
     end
   end
 end

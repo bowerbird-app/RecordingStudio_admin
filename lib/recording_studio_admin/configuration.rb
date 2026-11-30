@@ -113,7 +113,6 @@ module RecordingStudioAdmin
       Surface.new(
         DEFAULT_SURFACE_KEY,
         path: default_mount_path,
-        root_section: :root,
         authentication_method: authentication_method,
         current_actor_method: current_actor_method,
         access_recording_method: access_recording_method,

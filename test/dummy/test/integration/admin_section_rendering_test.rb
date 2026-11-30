@@ -49,7 +49,7 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     UserActivity.create!(email: "recent-user-2@example.com", action: "exported_report", status: "review", created_at: 2.minutes.ago, updated_at: 2.minutes.ago)
     UserActivity.create!(email: "recent-user-3@example.com", action: "invited_user", status: "success", created_at: 3.minutes.ago, updated_at: 3.minutes.ago)
 
-    get "/admin", params: { anchor_url: root_url }
+    get "/admin/sections/root", params: { anchor_url: root_url }
 
     admin_root = AdminRoot.find_by!(name: "Admin")
     admin_root_recording = create_root_recording_for_test!(admin_root)
@@ -200,6 +200,38 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     refute recent_failures_card.at_css('path[d*="m11.25 11.25.041-.02a.75.75"]')
   ensure
     RecordingStudioAdmin.configuration.async_widgets.enabled = original_async_enabled
+  end
+
+  test "admin home renders the sections search page" do
+    sign_in_admin_user
+
+    get "/admin", params: { anchor_url: root_url }
+
+    assert_response :success
+    assert_includes response.body, "Admin sections"
+    assert_includes response.body, "Browse the sections available in this admin context"
+    assert_includes response.body, "Search screens and sections"
+    assert_includes response.body, "Admin section"
+    assert_includes response.body, "Monitor API traffic, users, jobs, and failures"
+    assert_includes response.body, 'href="/admin/sections/root?anchor_url=http%3A%2F%2Fwww.example.com%2F"'
+    assert_includes response.body, 'href="/admin/sections/users?anchor_url=http%3A%2F%2Fwww.example.com%2F"'
+    assert_includes response.body, 'aria-label="Go back"'
+    assert_includes response.body, 'aria-label="Close"'
+    assert_includes response.body, 'href="http://www.example.com/"'
+    refute_includes response.body, "Most common errors"
+  end
+
+  test "section page back and close fall back to the search home" do
+    sign_in_admin_user
+
+    get "/admin/sections/users"
+
+    assert_response :success
+    assert_includes response.body, "Users"
+    assert_includes response.body, 'aria-label="Go back"'
+    assert_includes response.body, 'aria-label="Close"'
+    assert_includes response.body, 'href="/admin"'
+    assert_includes response.body, 'data-flat-pack--page-nav-fallback-url-value="/admin"'
   end
 
   test "admin sections index lists sections available to the current user" do
@@ -915,17 +947,20 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "admin-section-rendering@example.com"
   end
 
-  test "signed in user without admin root access cannot render admin root section" do
+  test "signed in user without admin access cannot open the search page or a section" do
     sign_in_user_without_admin_access
 
     assert_no_difference -> { AdminSection.count } do
       assert_no_difference -> { RecordingStudio::Recording.count } do
         get "/admin"
+        assert_response :forbidden
+        refute_includes response.body, "Search screens and sections"
+
+        get "/admin/sections/root"
+        assert_response :forbidden
+        refute_includes response.body, "Admin section"
       end
     end
-
-    assert_response :forbidden
-    refute_includes response.body, "Admin section"
   end
 
   test "signed in user without admin root access cannot render admin screens" do

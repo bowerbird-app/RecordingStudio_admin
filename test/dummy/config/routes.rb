@@ -19,8 +19,8 @@ Rails.application.routes.draw do
   namespace :stats do
     get "root", to: "root#show"
   end
-  recording_studio_admin_for :admin, at: "/admin", root_section: :root
-  recording_studio_admin_for :stats, at: "/stats", root_section: :stats
+  recording_studio_admin_for :admin, at: "/admin"
+  recording_studio_admin_for :stats, at: "/stats"
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

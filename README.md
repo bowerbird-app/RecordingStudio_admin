@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.21.0` makes the sections search page the admin home. `GET /admin` and `GET /admin/sections` both render that page. A section opens at `GET /admin/sections/:key`. The `root_section` surface option is gone. Delete it from `recording_studio_admin_for` and from `config.surface`. A section that used to be the home stays on the search list. Page nav back and close still follow the anchor, and a missing anchor falls back to the search page. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2210).
+
 Admin `2.20.1` renders sections index group headings with Flatpack Heading, and item subtitles plus the empty search and empty list messages with Flatpack Text. Search, filters, and i18n keys stay the same. A copied sections index view keeps its own markup. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2201).
 
 Admin `2.20.0` bumps development and dummy git tags to Recording Studio `v7.8.0` (`~> 7.8`), Flatpack `v0.2.0` (`~> 0.2`), Accessible `v0.58.0` (`~> 0.58`), Logs `v0.9.0` (`~> 0.9`), Metrics `v0.10.0` (`~> 0.10`), and Trashable `v1.3.0` (`~> 1.3`). The dummy also pins Exportable `v0.8.0` (`~> 0.8`), Root Switchable `v0.17.0` (`~> 0.17`), and Cache `v0.8.0` (`~> 0.8`). Gemspec floors stay the same. Host apps MUST run the Recording Studio 7.4, 7.5 and 7.7 migrations if they have not. flat_pack 0.2.0 is supported; hosts moving to 0.2 must remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2200).
@@ -100,7 +102,7 @@ bin/rails generate recording_studio_admin:install
 
 ```ruby
 mount RecordingStudioAccessible::Engine, at: "/admin/access"
-recording_studio_admin_for :admin, at: "/admin", root_section: :root
+recording_studio_admin_for :admin, at: "/admin"
 ```
 
 3. Configure authentication, actor lookup, and the current access recording:
@@ -359,7 +361,7 @@ Mount the screen engine wherever you need admin or reporting screens. Prefer `re
 
 ```ruby
 mount RecordingStudioAccessible::Engine, at: "/admin/access"
-recording_studio_admin_for :admin, at: "/admin", root_section: :root
+recording_studio_admin_for :admin, at: "/admin"
 ```
 
 A surface is a route entrypoint for a specific admin/reporting experience. Definitions stay globally registered, while the surface resolves the current access recording and that recording's recordable type decides which section keys are enabled.
@@ -368,8 +370,8 @@ Different surfaces can expose different recordables and section sets:
 
 ```ruby
 mount RecordingStudioAccessible::Engine, at: "/admin/access"
-recording_studio_admin_for :admin, at: "/admin", root_section: :root
-recording_studio_admin_for :stats, at: "/stats", root_section: :page_views
+recording_studio_admin_for :admin, at: "/admin"
+recording_studio_admin_for :stats, at: "/stats"
 
 RecordingStudioAdmin.configure do |config|
   config.surface :stats do |surface|
@@ -401,7 +403,9 @@ The engine exposes explicit routes only:
 /admin/screens/:key
 ```
 
-The surface root resolves that surface's `root_section`, which defaults to `root`. If the configured root section is not registered or not enabled for the current recordable, the request returns `404 Not Found` or `403 Forbidden` depending on the failure path.
+`GET /admin` and `GET /admin/sections` both render the sections search page. A section is `GET /admin/sections/:key`. There is no surface home section. A section that used to open at the mount root, including one named `root`, stays on that list. A missing or disabled section still returns `404 Not Found` or `403 Forbidden` depending on the failure path.
+
+Page nav back and close keep the caller's anchor. When that anchor is missing, they fall back to the mount path, which is the search page.
 
 There are no catch-all routes.
 

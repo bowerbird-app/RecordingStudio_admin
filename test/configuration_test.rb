@@ -69,7 +69,7 @@ class ConfigurationTest < Minitest::Test
     config = RecordingStudioAdmin::Configuration.new
     resolver = ->(_context) { :recording }
 
-    surface = config.surface(:stats, path: "/stats", root_section: :page_views) do |configured_surface|
+    surface = config.surface(:stats, path: "/stats") do |configured_surface|
       configured_surface.authentication_method = :authenticate_user!
       configured_surface.access_recording_resolver = resolver
     end
@@ -77,7 +77,7 @@ class ConfigurationTest < Minitest::Test
     assert_same surface, config.surface_for(:stats)
     assert_equal "stats", surface.key
     assert_equal "/stats", surface.path
-    assert_equal "page_views", surface.root_section
+    refute_respond_to surface, :root_section
     assert_equal :authenticate_user!, surface.authentication_method
     assert_same resolver, surface.access_recording_resolver
   end
@@ -104,7 +104,7 @@ class ConfigurationTest < Minitest::Test
 
     assert_equal "default", surface.key
     assert_equal "/backoffice", surface.path
-    assert_equal "root", surface.root_section
+    refute_respond_to surface, :root_section
     assert_equal "admin", surface.layout
     assert_equal "admin", config.layout_for(surface)
   end

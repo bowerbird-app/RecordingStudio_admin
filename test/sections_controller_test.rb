@@ -3,6 +3,10 @@
 require "test_helper"
 require "action_controller"
 require "action_dispatch/testing/test_response"
+require File.join(
+  Gem.loaded_specs.fetch("recording_studio").full_gem_path,
+  "app/helpers/recording_studio/layout_helper"
+)
 require File.expand_path("../app/controllers/recording_studio_admin/application_controller", __dir__)
 require File.expand_path("../app/controllers/recording_studio_admin/sections_controller", __dir__)
 require File.expand_path("../app/controllers/recording_studio_admin/section_widgets_controller", __dir__)
@@ -97,17 +101,17 @@ class SectionsControllerTest < Minitest::Test
                  I18n.t("recording_studio.admin.sections.index.search_groups.screens", default: "Screens")
   end
 
-  def test_show_uses_surface_root_section_when_key_is_absent
+  def test_show_passes_a_missing_key_through
     controller = build_controller(params: ActionController::Parameters.new)
-    expected_context = Struct.new(:root_admin_section_key).new("page_views")
+    expected_context = Object.new
     resolved_section = Object.new
-    resolved_key = nil
+    resolved_key = :unset
 
     controller.define_singleton_method(:recording_studio_admin_context) { expected_context }
 
     with_singleton_stub(RecordingStudioAdmin, :resolve_section, lambda { |key:, context:, resolve_widgets:|
       resolved_key = key
-      assert_equal "page_views", key
+      assert_nil key
       assert_same expected_context, context
       assert_equal false, resolve_widgets
       resolved_section
@@ -115,13 +119,13 @@ class SectionsControllerTest < Minitest::Test
       controller.show
     end
 
-    assert_equal "page_views", resolved_key
+    assert_nil resolved_key
     assert_same resolved_section, controller.instance_variable_get(:@section)
   end
 
   def test_show_uses_explicit_section_key_when_present
     controller = build_controller(params: ActionController::Parameters.new(key: "users"))
-    expected_context = Struct.new(:root_admin_section_key).new("page_views")
+    expected_context = Object.new
     resolved_key = nil
 
     controller.define_singleton_method(:recording_studio_admin_context) { expected_context }
@@ -140,7 +144,7 @@ class SectionsControllerTest < Minitest::Test
 
   def test_show_resolves_widget_values_when_async_widgets_are_disabled
     controller = build_controller(params: ActionController::Parameters.new(key: "users"))
-    expected_context = Struct.new(:root_admin_section_key).new("page_views")
+    expected_context = Object.new
     original_enabled = RecordingStudioAdmin.configuration.async_widgets.enabled
 
     RecordingStudioAdmin.configuration.async_widgets.enabled = false
@@ -162,7 +166,7 @@ class SectionsControllerTest < Minitest::Test
     controller = build_controller(
       params: ActionController::Parameters.new(section_key: "users", widget_key: "widgets.users.total")
     )
-    expected_context = Struct.new(:root_admin_section_key).new("page_views")
+    expected_context = Object.new
     resolved_widget = Object.new
 
     controller.define_singleton_method(:recording_studio_admin_context) { expected_context }
@@ -196,7 +200,7 @@ class SectionsControllerTest < Minitest::Test
         widget_usage_index: "0"
       )
     )
-    expected_context = Struct.new(:root_admin_section_key).new("page_views")
+    expected_context = Object.new
     resolved_widget = Object.new
 
     controller.define_singleton_method(:recording_studio_admin_context) { expected_context }
@@ -232,7 +236,7 @@ class SectionsControllerTest < Minitest::Test
         widget_render_variant: "compact"
       )
     )
-    expected_context = Struct.new(:root_admin_section_key).new("page_views")
+    expected_context = Object.new
     resolved_widget = Struct.new(:view_variant, keyword_init: true) do
       def with(**attributes)
         self.class.new(view_variant: attributes.fetch(:view_variant, view_variant))
@@ -270,7 +274,7 @@ class SectionsControllerTest < Minitest::Test
         widget_render_variant: "card"
       )
     )
-    expected_context = Struct.new(:root_admin_section_key).new("page_views")
+    expected_context = Object.new
     resolved_widget = Struct.new(:view_variant, keyword_init: true) do
       def with(**attributes)
         self.class.new(view_variant: attributes.fetch(:view_variant, view_variant))

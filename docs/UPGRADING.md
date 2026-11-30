@@ -1,5 +1,21 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.21.0
+
+Admin `2.21.0` makes the sections search page the admin home and removes the surface home section.
+
+`GET /admin` renders `SectionsController#index`. `GET /admin/sections` still renders that page. Open a section at `GET /admin/sections/:key`.
+
+Delete `root_section` and `root_section_key` from `recording_studio_admin_for` and from `config.surface`. `RecordingStudioAdmin::Surface` no longer stores them. `Context#root_admin_section_key` is gone. `SectionsController#show` reads `params[:key]` and does not choose a section when the key is missing.
+
+A section that used to be the home, including one with key `root`, stays registered. It is listed on the search page and opens at `/sections/:key`. Enable it the same way as any other section.
+
+Page nav back and close still use the anchor. When that anchor is missing, the fallback is the mount path, which is now the search page.
+
+Authorization is unchanged. Every mounted route still requires an authorized actor. Export permissions stay per screen.
+
+There is no compatibility shim.
+
 ## Upgrading to 2.20.1
 
 Admin `2.20.1` renders the sections index group headings with Flatpack Heading, and the item subtitles plus the two empty messages with Flatpack Text. Search, filters, and i18n keys are unchanged.

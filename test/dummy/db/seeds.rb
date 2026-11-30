@@ -149,6 +149,8 @@ begin
   admin_root_recording = RecordingStudio.create_root_recording!(admin_root, actor: user)
   bootstrap_owner_access.call(admin_root_recording, user)
 
+  # A normal section. The admin home is the sections search page.
+  # This section stays at /admin/sections/root and is listed there.
   admin_section = AdminSection.find_or_create_by!(key: "root") do |record|
     record.name = "Admin section"
   end
