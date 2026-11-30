@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 2.22.0 - 2026-11-30
+
+### Added
+
+- Widget `metadata[:unit_prefix]` (symbol or string key) prefixes a numeric metric. Compact `3432.5` with `$` shows as `$3.4K`, and the tooltip shows `$3,432.5`. A negative value puts the sign before the prefix (`-$3.4K`). A string value ignores the prefix. Numbers under 1,000 stay full (`$12`). The prefix can sit beside `unit_label`.
+
+### Changed
+
+- A full-size widget shows the prefix on the value. `unit_label` is small muted Flatpack Text beside the value, including when no prefix is set.
+
+### Upgrade notes
+
+- Set `metadata[:unit_prefix]` to prefix numeric metrics. A copied `_widget` partial needs the same update to show the prefix and the full-size unit text. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2220).
+
 ## 2.21.1 - 2026-11-30
 
 ### Changed
@@ -720,7 +734,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.22.0...HEAD
+[2.22.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.1...v2.22.0
 [2.21.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.0...v2.21.1
 [2.21.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.20.1...v2.21.0
 [2.20.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.20.0...v2.20.1
