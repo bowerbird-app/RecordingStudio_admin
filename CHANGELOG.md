@@ -2,9 +2,16 @@
 
 ## Unreleased
 
+## 2.20.1 - 2026-11-30
+
 ### Changed
 
+- The admin sections index uses Flatpack Heading for search group headings and Flatpack Text for item subtitles, the empty search message, and the empty section list message. Search, filters, and i18n keys stay the same.
 - Dummy lockfile `puma` is `8.0.4` (was `8.0.3`) and `net-ssh` is `7.3.10` (was `7.3.8`) so Bundler Audit is clean for the current puma and net-ssh advisories. Dummy `brakeman` is `8.1.1` so `bin/brakeman --ensure-latest` matches the current release. Dummy `.ruby-version` is `3.3.14` so Brakeman's Ruby2Shell check stays quiet.
+
+### Upgrade notes
+
+- A copied `recording_studio_admin/sections/index` view keeps its own markup. The engine view follows Flatpack type for those lines. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2201).
 
 ## 2.20.0 - 2026-11-19
 
@@ -688,7 +695,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.20.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.20.1...HEAD
+[2.20.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.20.0...v2.20.1
 [2.20.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.19.1...v2.20.0
 [2.19.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.19.0...v2.19.1
 [2.10.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.9.3...v2.10.0

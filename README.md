@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.20.1` renders sections index group headings with Flatpack Heading, and item subtitles plus the empty search and empty list messages with Flatpack Text. Search, filters, and i18n keys stay the same. A copied sections index view keeps its own markup. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2201).
+
 Admin `2.20.0` bumps development and dummy git tags to Recording Studio `v7.8.0` (`~> 7.8`), Flatpack `v0.2.0` (`~> 0.2`), Accessible `v0.58.0` (`~> 0.58`), Logs `v0.9.0` (`~> 0.9`), Metrics `v0.10.0` (`~> 0.10`), and Trashable `v1.3.0` (`~> 1.3`). The dummy also pins Exportable `v0.8.0` (`~> 0.8`), Root Switchable `v0.17.0` (`~> 0.17`), and Cache `v0.8.0` (`~> 0.8`). Gemspec floors stay the same. Host apps MUST run the Recording Studio 7.4, 7.5 and 7.7 migrations if they have not. flat_pack 0.2.0 is supported; hosts moving to 0.2 must remove the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2200).
 
 Admin `2.19.1` bumps development and dummy git tags to Recording Studio `v7.7.2`, Flatpack `v0.1.379`, Accessible `v0.54.1`, Logs `v0.8.2`, Metrics `v0.9.2`, and Trashable `v1.2.3`. The dummy also pins Exportable `v0.7.1`, Root Switchable `v0.16.1`, and Cache `v0.7.1`. Gemspec floors stay the same. Host apps MUST run the Recording Studio 7.4, 7.5, and 7.7 migrations. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2191).

@@ -54,7 +54,12 @@
         <div class="space-y-4">
           <% @search_result_groups.each do |grouping| %>
             <div class="space-y-2">
-              <h3 class="text-sm font-semibold uppercase tracking-wide text-(--surface-muted-content-color)"><%= grouping.fetch(:title) %></h3>
+              <%= render FlatPack::Heading::Component.new(
+                text: grouping.fetch(:title),
+                level: :h3,
+                size: :sm,
+                style: :muted
+              ) %>
 
               <%= render FlatPack::List::Component.new(divider: true, class: "w-full") do %>
                 <% grouping.fetch(:items).each do |item| %>
@@ -67,7 +72,12 @@
                       <div class="flex min-w-0 flex-1 flex-col gap-1">
                         <span><%= item.title %></span>
                         <% if item.subtitle.present? %>
-                          <span class="text-sm text-(--surface-muted-content-color)"><%= item.subtitle %></span>
+                          <%= render FlatPack::Text::Component.new(
+                            text: item.subtitle,
+                            as: :span,
+                            size: :sm,
+                            style: :muted
+                          ) %>
                         <% end %>
                       </div>
                       <%= render FlatPack::Badge::Component.new(
@@ -83,7 +93,14 @@
           <% end %>
         </div>
       <% else %>
-        <p class="text-sm text-(--surface-muted-content-color)"><%= t("recording_studio.admin.sections.index.empty_search", default: "No admin screens or sections match that search.") %></p>
+        <%= render FlatPack::Text::Component.new(
+          text: t(
+            "recording_studio.admin.sections.index.empty_search",
+            default: "No admin screens or sections match that search."
+          ),
+          size: :sm,
+          style: :muted
+        ) %>
       <% end %>
     <% end %>
   </div>
@@ -100,13 +117,22 @@
           <div class="flex flex-col gap-1">
             <span><%= section.title %></span>
             <% if section.subtitle.present? %>
-              <span class="text-sm text-(--surface-muted-content-color)"><%= section.subtitle %></span>
+              <%= render FlatPack::Text::Component.new(
+                text: section.subtitle,
+                as: :span,
+                size: :sm,
+                style: :muted
+              ) %>
             <% end %>
           </div>
         <% end %>
       <% end %>
     <% end %>
   <% else %>
-    <p class="text-sm text-(--surface-muted-content-color)"><%= t("recording_studio.admin.sections.index.empty", default: "No admin sections are available.") %></p>
+    <%= render FlatPack::Text::Component.new(
+      text: t("recording_studio.admin.sections.index.empty", default: "No admin sections are available."),
+      size: :sm,
+      style: :muted
+    ) %>
   <% end %>
 <% end %>

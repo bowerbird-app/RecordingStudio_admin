@@ -438,8 +438,40 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'data-turbo-frame="admin-sections-discovery"'
     assert_includes response.body, "Sections"
     assert_includes response.body, "In Users"
-    assert_match(%r{<h3[^>]*>Sections</h3>}, response.body)
-    assert_match(%r{<h3[^>]*>In Users</h3>}, response.body)
+    assert_match(%r{<h3[^>]*class="[^"]*fp-heading[^"]*"[^>]*>Sections</h3>}, response.body)
+    assert_match(%r{<h3[^>]*class="[^"]*fp-heading[^"]*"[^>]*>In Users</h3>}, response.body)
+    assert_includes response.body, "fp-heading--sm"
+    assert_includes response.body, "fp-type-heading"
+    assert_match(
+      %r{<span class="[^"]*fp-text[^"]*fp-type-body--sm[^"]*"[^>]*>Manage users and review access activity</span>},
+      response.body
+    )
+    refute_includes response.body, "uppercase tracking-wide"
+  end
+
+  test "admin sections index renders flatpack text for an empty search and an empty section list" do
+    sign_in_admin_user
+
+    get "/admin/sections", params: { anchor_url: root_url, q: "zzzz-no-match" }
+
+    assert_response :success
+    assert_match(
+      %r{<p class="[^"]*fp-text[^"]*fp-type-body--sm[^"]*"[^>]*>No admin screens or sections match that search\.</p>},
+      response.body
+    )
+    refute_includes response.body, "No admin sections are available."
+
+    RecordingStudioAdmin.stub(:resolve_sections, []) do
+      get "/admin/sections", params: { anchor_url: root_url }
+    end
+
+    assert_response :success
+    assert_match(
+      %r{<p class="[^"]*fp-text[^"]*fp-type-body--sm[^"]*"[^>]*>No admin sections are available\.</p>},
+      response.body
+    )
+    refute_includes response.body, "uppercase tracking-wide"
+    refute_includes response.body, 'class="text-sm text-(--surface-muted-content-color)"'
   end
 
   test "admin sections index can filter search results to sections or screens only" do
