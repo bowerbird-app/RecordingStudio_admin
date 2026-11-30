@@ -31,6 +31,7 @@ class AdminI18nRenderTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "<h3"
+    assert_includes response.body, "fp-heading"
     assert_includes response.body, "Sections"
     assert_includes response.body, "In Users"
     assert_includes response.body, "Admin sections"

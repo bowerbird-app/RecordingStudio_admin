@@ -1,5 +1,13 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.20.1
+
+Admin `2.20.1` renders the sections index group headings with Flatpack Heading, and the item subtitles plus the two empty messages with Flatpack Text. Search, filters, and i18n keys are unchanged.
+
+Group headings are `FlatPack::Heading` at `level: :h3`, `size: :sm`, and `style: :muted`. Subtitles are `FlatPack::Text` with `as: :span`, `size: :sm`, and `style: :muted`. The empty search message and the empty section list message are `FlatPack::Text` with `size: :sm` and `style: :muted`.
+
+A host that replaced `app/views/recording_studio_admin/sections/index.html.erb` keeps that copy. The engine view no longer uses raw uppercase group headings or muted text classes for those lines. There is no configuration change.
+
 ## Upgrading to 2.20.0
 
 Admin `2.20.0` bumps development and dummy git tags. Gemspec floors and ceilings are unchanged. There is no engine change.
