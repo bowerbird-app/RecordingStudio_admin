@@ -22,7 +22,7 @@
 
   <%= render FlatPack::SectionTitle::Component.new(
     title: "Admin search items",
-    subtitle: "Use context.available_admin_items to build search results for sections and screens on the generated admin root page, with optional placement and parent filtering.",
+    subtitle: "Use context.available_admin_items to build search results for sections, screens, and registered links, with optional placement and parent filtering.",
   ) %>
 
   <%= render FlatPack::CodeBlock::Component.new(
@@ -31,7 +31,7 @@
       items = recording_studio_admin_context.available_admin_items(
         recording: recording_studio_admin_access_recording,
         placement: :all,
-        include: %i[sections screens]
+        include: %i[sections screens links]
       )
 
       query = params[:q].to_s.strip.downcase

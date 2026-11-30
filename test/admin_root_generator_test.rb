@@ -86,7 +86,7 @@ class AdminRootGeneratorTest < Minitest::Test
     assert_includes controller_template, 'request.headers["Turbo-Frame"] == SEARCH_RESULTS_FRAME_ID'
     assert_includes controller_template, 'render partial: "search_results"'
     assert_includes controller_template, "recording_studio_admin_context.available_admin_items("
-    assert_includes controller_template, "include: %i[sections screens]"
+    assert_includes controller_template, "include: %i[sections screens links]"
     assert_includes controller_template, "@admin_search_query.present?"
     assert_includes controller_template, "[]"
     assert_includes controller_template, "@matching_admin_search_results"
@@ -105,7 +105,8 @@ class AdminRootGeneratorTest < Minitest::Test
     assert_includes search_results_template, 'admin__root_search_target: "item"'
     assert_includes search_results_template, "hidden: !item_matches_search"
     assert_includes search_results_template, "FlatPack::Badge::Component"
-    assert_includes search_results_template, "No admin screens or sections match that search."
+    assert_includes search_results_template, "Nothing matches that search."
+    assert_includes search_results_template, "Link"
     assert_includes template, "recording_studio_admin_page_heading(title: \"Admin\", anchor: page_nav_anchor_url"
     assert_includes template, "unless recording_studio_admin_default_layout?"
     refute_includes template, "anchor_href:"

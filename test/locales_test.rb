@@ -11,19 +11,23 @@ class LocalesTest < Minitest::Test
   EXPECTED_KEYS = {
     "navigation.go_back" => "Go back",
     "navigation.close" => "Close",
-    "sections.index.title" => "Admin sections",
-    "sections.index.subtitle" => "Browse the sections available in this admin context",
-    "sections.index.search_placeholder" => "Search screens and sections",
-    "sections.index.filter_all" => "All",
-    "sections.index.filter_sections" => "Sections",
-    "sections.index.filter_screens" => "Screens",
-    "sections.index.badge_screen" => "Screen",
-    "sections.index.badge_section" => "Section",
-    "sections.index.empty_search" => "No admin screens or sections match that search.",
-    "sections.index.empty" => "No admin sections are available.",
-    "sections.index.search_groups.sections" => "Sections",
-    "sections.index.search_groups.screens" => "Screens",
-    "sections.index.search_groups.in_section" => "In %{title}",
+    "home.title" => "Admin home",
+    "home.subtitle" => "Find a shortcut, or open a section.",
+    "home.search_placeholder" => "Search sections, screens, and links",
+    "home.filter_all" => "All",
+    "home.filter_sections" => "Sections",
+    "home.filter_screens" => "Screens",
+    "home.filter_links" => "Links",
+    "home.badge_screen" => "Screen",
+    "home.badge_section" => "Section",
+    "home.badge_link" => "Link",
+    "home.empty_search" => "Nothing matches that search.",
+    "home.empty_sections" => "No sections yet.",
+    "home.ungrouped_links" => "Links",
+    "home.search_groups.sections" => "Sections",
+    "home.search_groups.screens" => "Screens",
+    "home.search_groups.links" => "Links",
+    "home.search_groups.in_section" => "In %{title}",
     "sections.show.more" => "More",
     "screens.filters.trigger_label" => "Filters",
     "screens.filters.all_placeholder" => "All",
@@ -109,7 +113,7 @@ class LocalesTest < Minitest::Test
       assert_equal "Open API activity",
                    I18n.t("recording_studio.admin.widgets.open", label: "API activity")
       assert_equal "In Users",
-                   I18n.t("recording_studio.admin.sections.index.search_groups.in_section", title: "Users")
+                   I18n.t("recording_studio.admin.home.search_groups.in_section", title: "Users")
     end
   end
 
@@ -136,18 +140,23 @@ class LocalesTest < Minitest::Test
     I18n.with_locale(:fr) do
       assert_equal "Sections",
                    I18n.t(
-                     "recording_studio.admin.sections.index.search_groups.sections",
+                     "recording_studio.admin.home.search_groups.sections",
                      default: "Sections"
                    )
       assert_equal "Screens",
                    I18n.t(
-                     "recording_studio.admin.sections.index.search_groups.screens",
+                     "recording_studio.admin.home.search_groups.screens",
                      default: "Screens"
+                   )
+      assert_equal "Links",
+                   I18n.t(
+                     "recording_studio.admin.home.search_groups.links",
+                     default: "Links"
                    )
       # rubocop:disable Style/FormatStringToken -- I18n interpolation token
       assert_equal "In Utilisateurs",
                    I18n.t(
-                     "recording_studio.admin.sections.index.search_groups.in_section",
+                     "recording_studio.admin.home.search_groups.in_section",
                      title: "Utilisateurs",
                      default: "In %{title}"
                    )
@@ -168,6 +177,7 @@ class LocalesTest < Minitest::Test
            .fetch("admin")
 
     assert tree.key?("navigation")
+    assert tree.key?("home")
     assert tree.key?("sections")
     assert tree.key?("screens")
     assert tree.key?("widgets")
@@ -187,16 +197,15 @@ class LocalesTest < Minitest::Test
       en:
         recording_studio:
           admin:
-            sections:
-              index:
-                title: "Host admin sections"
+            home:
+              title: "Host admin home"
     YAML
     begin
       I18n.load_path << host_locale
       I18n.reload!
 
       I18n.with_locale(:en) do
-        assert_equal "Host admin sections", I18n.t("recording_studio.admin.sections.index.title")
+        assert_equal "Host admin home", I18n.t("recording_studio.admin.home.title")
       end
     ensure
       FileUtils.rm_f(host_locale)
@@ -209,11 +218,11 @@ class LocalesTest < Minitest::Test
 
   def test_no_override_keeps_english_defaults
     I18n.with_locale(:en) do
-      assert_equal "Admin sections", I18n.t("recording_studio.admin.sections.index.title")
+      assert_equal "Admin home", I18n.t("recording_studio.admin.home.title")
       assert_equal "Go back", I18n.t("recording_studio.admin.navigation.go_back")
       assert_equal "Columns", I18n.t("recording_studio.admin.screens.table.columns")
-      assert_equal "Browse the sections available in this admin context",
-                   I18n.t("recording_studio.admin.sections.index.subtitle")
+      assert_equal "Find a shortcut, or open a section.",
+                   I18n.t("recording_studio.admin.home.subtitle")
     end
   end
 

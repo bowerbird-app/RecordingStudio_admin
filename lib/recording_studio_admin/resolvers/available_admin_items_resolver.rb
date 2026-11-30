@@ -4,7 +4,7 @@ module RecordingStudioAdmin
   module Resolvers
     class AvailableAdminItemsResolver
       VALID_PLACEMENTS = %i[all root descendant].freeze
-      VALID_INCLUDES = %i[sections screens].freeze
+      VALID_INCLUDES = %i[sections screens links].freeze
       DEFAULT_RECORDING = :__recording_studio_admin_default__
 
       def self.call(context:, recording: DEFAULT_RECORDING, placement: :all, parent: nil, include: %i[sections screens])
@@ -28,6 +28,7 @@ module RecordingStudioAdmin
         items = []
         items.concat(section_items) if @include.include?(:sections)
         items.concat(screen_items) if @include.include?(:screens)
+        items.concat(registered_link_items) if @include.include?(:links)
 
         scoped_items = filter_by_parent(items)
         scoped_items.sort_by { |item| [item.title.to_s, item.key.to_s] }
@@ -50,6 +51,7 @@ module RecordingStudioAdmin
         if @include.include?(:screens)
           items.concat(enabled_sections.flat_map { |definition| link_items_for(definition) })
         end
+        items.concat(registered_link_items) if @include.include?(:links)
 
         scoped_items = filter_by_parent(items.compact)
         scoped_items.sort_by { |item| [item.title.to_s, item.key.to_s] }
@@ -139,6 +141,28 @@ module RecordingStudioAdmin
           next unless blast_radius_allowed?(definition)
 
           build_item(definition, type: :section, url: @context.admin_section_path(definition.key))
+        end
+      end
+
+      def registered_link_items
+        RecordingStudioAdmin.links.values.filter_map do |definition|
+          next unless definition.visible?(@context)
+
+          url = definition.resolve_url(@context)
+          next if url.blank? || url == "#"
+
+          Results::ResolvedAvailableAdminItem.new(
+            type: :link,
+            key: definition.key,
+            title: definition.label,
+            subtitle: definition.description,
+            icon: definition.icon,
+            url: url,
+            parent_key: nil,
+            availability_scope: nil,
+            search_text: [definition.label, definition.description, definition.group].compact.join(" ").downcase,
+            group: definition.group
+          )
         end
       end
 

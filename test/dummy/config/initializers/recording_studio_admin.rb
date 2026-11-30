@@ -19,6 +19,7 @@ Rails.application.config.to_prepare do
   load Rails.root.join("app/admin/manifest.rb")
 
   AdminScreens.load!
+  AdminScreens::Links.register!
   AdminScreens::Root.register!
   AdminScreens::Api.register!
   AdminScreens::UsersArea.register!

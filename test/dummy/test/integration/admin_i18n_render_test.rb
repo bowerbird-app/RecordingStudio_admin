@@ -34,8 +34,8 @@ class AdminI18nRenderTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "fp-heading"
     assert_includes response.body, "Sections"
     assert_includes response.body, "In Users"
-    assert_includes response.body, "Admin sections"
-    assert_includes response.body, "Search screens and sections"
+    assert_includes response.body, "Admin home"
+    assert_includes response.body, "Search sections, screens, and links"
     assert_includes response.body, ">Screen<"
     assert_includes response.body, ">Section<"
   end
@@ -65,9 +65,9 @@ class AdminI18nRenderTest < ActionDispatch::IntegrationTest
     get "/admin/sections", params: { anchor_url: root_url }
 
     assert_response :success
-    assert_includes response.body, "Admin sections"
-    assert_includes response.body, "Browse the sections available in this admin context"
-    assert_includes response.body, "Search screens and sections"
+    assert_includes response.body, "Admin home"
+    assert_includes response.body, "Find a shortcut, or open a section."
+    assert_includes response.body, "Search sections, screens, and links"
 
     get "/admin/screens/api_requests/table", params: { anchor_url: root_url },
                                             headers: { "Turbo-Frame" => "screen-table" }

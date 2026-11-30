@@ -46,12 +46,12 @@ class AdminI18nHostOverrideTest < ActionDispatch::IntegrationTest
       get "/admin/sections", params: { anchor_url: root_url, q: "zzzz-no-match-host-override" }
 
       assert_response :success
-      assert_includes response.body, "HOST No admin screens or sections match that search."
+      assert_includes response.body, "HOST Nothing matches that search."
       assert_match(
-        %r{<p class="[^"]*fp-text[^"]*"[^>]*>HOST No admin screens or sections match that search\.</p>},
+        %r{<p class="[^"]*fp-text[^"]*"[^>]*>HOST Nothing matches that search\.</p>},
         response.body
       )
-      refute_match(/(?<!HOST )No admin screens or sections match that search\./, response.body)
+      refute_match(/(?<!HOST )Nothing matches that search\./, response.body)
     ensure
       I18n.load_path = @original_load_path.dup
       I18n.reload!
@@ -65,12 +65,12 @@ class AdminI18nHostOverrideTest < ActionDispatch::IntegrationTest
     get "/admin/sections", params: { anchor_url: root_url, q: "zzzz-no-match-default-english" }
 
     assert_response :success
-    assert_includes response.body, "No admin screens or sections match that search."
+    assert_includes response.body, "Nothing matches that search."
     assert_match(
-      %r{<p class="[^"]*fp-text[^"]*"[^>]*>No admin screens or sections match that search\.</p>},
+      %r{<p class="[^"]*fp-text[^"]*"[^>]*>Nothing matches that search\.</p>},
       response.body
     )
-    refute_includes response.body, "HOST No admin screens or sections match that search."
+    refute_includes response.body, "HOST Nothing matches that search."
     assert_equal @original_load_path, I18n.load_path
   end
 end

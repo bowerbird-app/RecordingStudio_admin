@@ -2,7 +2,7 @@
 <% stats_search_query = params[:q].to_s.strip %>
 <% stats_search_results = recording_studio_admin_context.available_admin_items(
   recording: recording_studio_admin_access_recording,
-  include: %i[sections screens]
+  include: %i[sections screens links]
 ) %>
 <% normalized_stats_search_query = stats_search_query.downcase %>
 <% matching_stats_search_results = if stats_search_query.present?
@@ -64,8 +64,8 @@
                 <% end %>
               </div>
               <%= render FlatPack::Badge::Component.new(
-                text: item.type == :screen ? "Screen" : "Section",
-                style: item.type == :screen ? :info : :default,
+                text: item.type == :screen ? "Screen" : (item.type == :link ? "Link" : "Section"),
+                style: item.type == :screen ? :info : (item.type == :link ? :primary : :default),
                 size: :sm
               ) %>
             </div>
@@ -79,7 +79,7 @@
     data-admin--root-search-target="emptyState"
     class="text-sm text-(--surface-muted-content-color)"
     <%= "hidden" unless stats_search_query.present? && matching_stats_search_results.zero? %>
-  >No stats screens or sections match that search.</p>
+  >Nothing matches that search.</p>
 </div>
 
 <% if stats_sections.any? %>

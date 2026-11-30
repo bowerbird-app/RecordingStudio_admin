@@ -2,13 +2,14 @@
 
 module RecordingStudioAdmin
   class Registry
-    attr_reader :screens, :sections, :widgets, :resources
+    attr_reader :screens, :sections, :widgets, :resources, :links
 
     def initialize
       @screens = {}
       @sections = {}
       @widgets = {}
       @resources = {}
+      @links = {}
     end
 
     def register_screen(klass)
@@ -31,6 +32,13 @@ module RecordingStudioAdmin
       klass
     end
 
+    # Re-registering a key replaces the previous link. Links are shortcuts, not
+    # class definitions, so a reload should not raise RegistryConflict.
+    def register_link(definition)
+      @links[definition.key.to_s] = definition
+      definition
+    end
+
     def screen_for(key)
       @screens[key.to_s]
     end
@@ -47,11 +55,16 @@ module RecordingStudioAdmin
       @resources[key.to_s]
     end
 
+    def link_for(key)
+      @links[key.to_s]
+    end
+
     def clear!
       @screens.clear
       @sections.clear
       @widgets.clear
       @resources.clear
+      @links.clear
     end
 
     private

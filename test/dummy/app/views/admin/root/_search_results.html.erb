@@ -25,8 +25,8 @@
                 <% end %>
               </div>
               <%= render FlatPack::Badge::Component.new(
-                text: item.type == :screen ? "Screen" : "Section",
-                style: item.type == :screen ? :info : :default,
+                text: item.type == :screen ? "Screen" : (item.type == :link ? "Link" : "Section"),
+                style: item.type == :screen ? :info : (item.type == :link ? :primary : :default),
                 size: :sm
               ) %>
             </div>
@@ -40,5 +40,5 @@
     data-admin--root-search-target="emptyState"
     class="text-sm text-(--surface-muted-content-color)"
     <%= "hidden" unless @admin_search_query.present? && @matching_admin_search_results.zero? %>
-  >No admin screens or sections match that search.</p>
+  >Nothing matches that search.</p>
 <% end %>
