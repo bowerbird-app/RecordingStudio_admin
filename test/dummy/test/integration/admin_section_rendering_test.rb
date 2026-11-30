@@ -1666,7 +1666,10 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_equal 0, options.dig("xaxis", "labels", "rotate")
     assert_equal true, options.dig("xaxis", "labels", "hideOverlappingLabels")
     assert_operator options.dig("yaxis", "max"), :>, points.map { |point| point.fetch("y") }.max
-    assert_equal 5, options.dig("yaxis", "tickAmount")
+    assert_equal 0, options.dig("yaxis", "min")
+    assert_equal 1, options.dig("yaxis", "stepSize")
+    assert_equal 4, options.dig("yaxis", "tickAmount")
+    assert_equal 4, options.dig("yaxis", "max")
   end
 
   private
