@@ -8,7 +8,8 @@ module RecordingStudioAdmin
       FULL_CHART_HEIGHT = 200
       FULL_LIST_LIMIT = 5
       X_TICK_AMOUNT = 6
-      Y_TICK_AMOUNT = 5
+      COUNT_TICK_AMOUNTS = (4..6)
+      NICE_COUNT_FRACTIONS = [1, 2, 2.5, 5, 10].freeze
       MAX_HOUR_TICKS = 10
       HOUR_STEPS = [6, 12, 24, 48, 72, 168].freeze
       CATEGORY_REPEAT_MARK = "\u200b"
@@ -62,8 +63,9 @@ module RecordingStudioAdmin
 
       def self.readable_axis_options(type, series, compact: false)
         return {} if compact
+        return horizontal_axis_options(type, series) if category_chart?(type, series) && horizontal_value_axis?(type)
+        return { yaxis: count_yaxis(series) } if blank_count_axis?(type, series)
         return {} unless category_chart?(type, series)
-        return horizontal_axis_options(type, series) if horizontal_value_axis?(type)
 
         options = { xaxis: category_xaxis(series) }
         return options unless integer_ticks?(type, series: series)
@@ -303,12 +305,12 @@ module RecordingStudioAdmin
       def self.count_yaxis(series)
         peak = plotted_y_values(series).grep(Integer).max || 0
         peak = 0 if peak.negative?
-        step = nice_count_step(peak)
+        step, tick_amount = tight_count_scale(peak)
 
         {
           min: 0,
-          max: step * Y_TICK_AMOUNT,
-          tickAmount: Y_TICK_AMOUNT,
+          max: step * tick_amount,
+          tickAmount: tick_amount,
           stepSize: step,
           decimalsInFloat: 0,
           forceNiceScale: false
@@ -316,12 +318,31 @@ module RecordingStudioAdmin
       end
       private_class_method :count_yaxis
 
-      NICE_COUNT_FRACTIONS = [1, 2, 2.5, 5, 10].freeze
+      def self.tight_count_scale(peak)
+        COUNT_TICK_AMOUNTS
+          .map { |tick_amount| count_scale_for(peak, tick_amount) }
+          .min_by { |step, tick_amount, axis_max| [axis_max, tick_amount, step] }
+          .first(2)
+      end
+      private_class_method :tight_count_scale
 
-      def self.nice_count_step(peak)
-        return 1 if peak <= Y_TICK_AMOUNT - 1
+      def self.count_scale_for(peak, tick_amount)
+        step = nice_count_step(peak.to_f / (tick_amount - 1))
+        [step, tick_amount, step * tick_amount]
+      end
+      private_class_method :count_scale_for
 
-        raw = peak.to_f / (Y_TICK_AMOUNT - 1)
+      def self.blank_count_axis?(type, series)
+        return false if category_chart?(type, series) || horizontal_value_axis?(type)
+        return false unless integer_ticks?(type, series: series)
+
+        plotted_y_values(series).grep(Integer).none?(&:positive?)
+      end
+      private_class_method :blank_count_axis?
+
+      def self.nice_count_step(raw)
+        return 1 if raw <= 1
+
         magnitude = 10**Math.log10(raw).floor
         fraction = raw / magnitude
         candidate = NICE_COUNT_FRACTIONS.find { |value| value >= fraction && whole_step?(value, magnitude) } || 10

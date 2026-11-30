@@ -287,34 +287,40 @@ class WidgetPresenterTest < Minitest::Test
     assert_equal true, options.dig(:xaxis, :labels, :hideOverlappingLabels)
     assert_equal 0, options.dig(:xaxis, :labels, :rotate)
     assert_nil options.dig(:xaxis, :overwriteCategories)
-    assert_equal 5, options.dig(:yaxis, :tickAmount)
+    assert_equal 6, options.dig(:yaxis, :tickAmount)
     assert_equal 0, options.dig(:yaxis, :min)
     assert_operator options.dig(:yaxis, :max), :>, 24
-    assert_equal 10, options.dig(:yaxis, :stepSize)
-    assert_equal 50, options.dig(:yaxis, :max)
+    assert_equal 5, options.dig(:yaxis, :stepSize)
+    assert_equal 30, options.dig(:yaxis, :max)
   end
 
-  def test_count_axis_uses_a_nice_integer_step
+  def test_count_axis_picks_the_tight_nice_scale
     {
-      0 => [1, 5],
-      4 => [1, 5],
-      7 => [2, 10],
-      24 => [10, 50],
-      900 => [250, 1_250],
-      2_409 => [1_000, 5_000]
-    }.each do |peak, (step, axis_max)|
-      series = [{ name: "Counts", data: [{ x: "Mon", y: peak }, { x: "Tue", y: 0 }] }]
-      axis = RecordingStudioAdmin::Widgets::Presenter.readable_axis_options(:line, series).fetch(:yaxis)
-      ticks = (0..axis.fetch(:tickAmount)).map { |index| index * axis.fetch(:stepSize) }
+      0 => [1, 4, 4],
+      7 => [2, 5, 10],
+      40 => [10, 5, 50],
+      2_409 => [500, 6, 3_000],
+      1_200_000 => [250_000, 6, 1_500_000]
+    }.each do |peak, (step, tick_amount, axis_max)|
+      series = [{ name: "Counts", data: peak.zero? ? [] : [{ x: "Mon", y: peak }] }]
+      axis = RecordingStudioAdmin::Widgets::Presenter.chart_render_options(:line, series).fetch(:yaxis)
+      ticks = (0..tick_amount).map { |index| index * step }
 
       assert_equal 0, axis.fetch(:min), peak
       assert_equal step, axis.fetch(:stepSize), peak
+      assert_equal tick_amount, axis.fetch(:tickAmount), peak
       assert_equal axis_max, axis.fetch(:max), peak
-      assert_equal step * axis.fetch(:tickAmount), axis.fetch(:max), peak
+      assert_equal step * tick_amount, axis.fetch(:max), peak
+      assert_includes 4..6, tick_amount, peak
       assert_equal ticks.uniq, ticks, peak
       assert ticks.all?(Integer), peak
-      assert_operator axis.fetch(:max), :>, peak, peak
+      assert_operator axis.fetch(:max), :>=, peak, peak
     end
+
+    zero = [{ name: "Counts", data: [{ x: "Mon", y: 0 }] }]
+    zero_axis = RecordingStudioAdmin::Widgets::Presenter.chart_render_options(:line, zero).fetch(:yaxis)
+    assert_equal 4, zero_axis.fetch(:max)
+    assert_equal 1, zero_axis.fetch(:stepSize)
   end
 
   def test_multi_day_hour_axis_shows_round_hours_and_repeats_the_day
