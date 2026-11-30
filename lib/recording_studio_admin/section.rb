@@ -100,6 +100,14 @@ module RecordingStudioAdmin
       raise InvalidDefinition, "Section widget has unsupported view_variant #{value.inspect}"
     end
 
+    # Render-time variant for a screen widget. A blank or unknown value is compact.
+    def self.screen_render_variant(value)
+      normalized = value.to_s.downcase.to_sym
+      return normalized if SECTION_WIDGET_VIEW_VARIANTS.include?(normalized)
+
+      :compact
+    end
+
     def self.normalize_widget_usage_hash(value, field_name:)
       return nil if value.nil? || value.respond_to?(:call)
       return value.to_h.deep_symbolize_keys if value.respond_to?(:to_h)

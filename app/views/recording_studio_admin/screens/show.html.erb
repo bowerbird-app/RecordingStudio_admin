@@ -23,12 +23,30 @@
          data-recording-studio-admin--async-widgets-retry-count-value="<%= RecordingStudioAdmin.configuration.async_widgets.retry_count %>">
   <% end %>
 
-    <%= render FlatPack::Grid::Component.new(cols: 3, gap: :md, class: "mb-6") do %>
-      <% @screen.widgets.each do |widget| %>
-        <% if RecordingStudioAdmin.configuration.async_widgets.enabled %>
-          <%= render_recording_studio_async_widget_frame(widget, parent: :screen, parent_key: @screen.key, variant: :compact) %>
-        <% else %>
-          <%= render_recording_studio_widget(widget, variant: :compact) %>
+    <% compact_widgets, card_widgets = @screen.widgets.partition { |widget|
+         RecordingStudioAdmin::Section.screen_render_variant(widget.view_variant) == :compact
+       } %>
+
+    <% if compact_widgets.any? %>
+      <%= render FlatPack::Grid::Component.new(cols: 3, gap: :md, class: "mb-6") do %>
+        <% compact_widgets.each do |widget| %>
+          <% if RecordingStudioAdmin.configuration.async_widgets.enabled %>
+            <%= render_recording_studio_async_widget_frame(widget, parent: :screen, parent_key: @screen.key, variant: :compact) %>
+          <% else %>
+            <%= render_recording_studio_widget(widget, variant: :compact) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if card_widgets.any? %>
+      <%= render FlatPack::Grid::Component.new(cols: 3, gap: :md, class: "mb-6") do %>
+        <% card_widgets.each do |widget| %>
+          <% if RecordingStudioAdmin.configuration.async_widgets.enabled %>
+            <%= render_recording_studio_async_widget_frame(widget, parent: :screen, parent_key: @screen.key, variant: :card) %>
+          <% else %>
+            <%= render_recording_studio_widget(widget, variant: :card) %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>

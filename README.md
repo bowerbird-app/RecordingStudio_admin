@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.25.0` renders a screen widget with its declared `view_variant`. Omit it and the widget stays compact. `:card` renders the full card. The async widget frame and `ScreenWidgetsController` accept `card` and `compact`. Any other `widget_render_variant` renders compact. A copied `screens/show` that still passes `variant: :compact` for every widget keeps every widget compact. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2250).
+
 Admin `2.24.0` uses compact value-axis labels on screen count charts (`2.4K`, `1.2M`). The tooltip uses the same short form. Charts that are not counts, and widget charts, stay as they are. The gemspec requires Flatpack `>= 0.2.4`. Development and dummy pins use tag `v0.2.4`. A copied screen chart partial needs `compact_ticks:` to show the short labels. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2240).
 
 Admin `2.23.0` makes `/admin` an admin home. Register shortcuts with `RecordingStudioAdmin.register_link`. With no query the home lists links, then sections, in one list. A query hides that list and ranks matching sections, screens, and links. `group` is searchable and is not a heading. `visible_if` only hides a link. It does not protect the page that path opens. `GET /admin/sections` renders the same home. Copy moved from `recording_studio.admin.sections.index` to `recording_studio.admin.home`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2230).
@@ -568,6 +570,17 @@ end
 ```
 
 Supported section widget view variants are `:card` and `:compact`.
+
+Screen widgets use the same two variants. Omit `view_variant` and the screen renders the widget compact. Pass `:card` for the full card. The screen page, the async widget frame, and the widget endpoint accept `card` and `compact`. Any other value renders compact.
+
+```ruby
+class UserActivityScreen < RecordingStudioAdmin::Screen
+  key "user_activity"
+
+  widget "widgets.user_activity.active_users", view_variant: :card
+  widget "widgets.user_activity.total_activities"
+end
+```
 
 Sections can also override widget presentation or period params at the usage site without changing the shared widget definition:
 

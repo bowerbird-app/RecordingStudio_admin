@@ -1,5 +1,20 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.25.0
+
+Admin `2.25.0` renders each screen widget with the `view_variant` declared on that screen.
+
+`:card` and `:compact` are the supported variants. Omit `view_variant` and the widget stays compact, which is what screen widgets did before. A screen can mix them. Compact widgets stay in one grid. Card widgets render in a second grid on the same screen.
+
+```ruby
+widget "widgets.user_activity.active_users", view_variant: :card
+widget "widgets.user_activity.total_activities"
+```
+
+The async widget frame sends `widget_render_variant` as `card` or `compact`. `ScreenWidgetsController` accepts both. A blank param leaves the resolved widget alone. Any other value renders compact.
+
+A copied `app/views/recording_studio_admin/screens/show.html.erb` that still passes `variant: :compact` for every widget keeps every screen widget compact until that copy is updated. There is no compatibility shim.
+
 ## Upgrading to 2.24.0
 
 Admin `2.24.0` uses compact value-axis labels on screen count charts.

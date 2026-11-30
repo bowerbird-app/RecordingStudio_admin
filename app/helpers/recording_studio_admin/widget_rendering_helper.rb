@@ -20,7 +20,8 @@ module RecordingStudioAdmin
     end
 
     def render_recording_studio_async_widget_frame(widget, parent:, parent_key:, variant: nil)
-      renderable_widget = variant ? widget.with(view_variant: variant) : widget
+      chosen = widget_frame_variant(widget, parent, variant)
+      renderable_widget = chosen ? widget.with(view_variant: chosen) : widget
 
       render partial: "recording_studio_admin/shared/widget_async_frame",
              locals: {
@@ -89,8 +90,16 @@ module RecordingStudioAdmin
       query[:widget_view_variant] = usage_variant || recording_studio_widget_usage_variant_param(widget)
       usage_index = recording_studio_widget_usage_index(widget)
       query[:widget_usage_index] = usage_index if usage_index
-      query[:widget_render_variant] = widget.view_variant if parent.to_sym == :screen && widget.view_variant.present?
+      if parent.to_sym == :screen
+        query[:widget_render_variant] = RecordingStudioAdmin::Section.screen_render_variant(widget.view_variant)
+      end
       query
+    end
+
+    def widget_frame_variant(widget, parent, variant)
+      return variant unless parent.to_sym == :screen
+
+      RecordingStudioAdmin::Section.screen_render_variant(variant.nil? ? widget.view_variant : variant)
     end
 
     def recording_studio_widget_link_policy

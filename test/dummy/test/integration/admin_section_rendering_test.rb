@@ -859,6 +859,63 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     refute_includes CGI.unescapeHTML(response.body), 'data-flat-pack--chart-integer-ticks-value="true"'
   end
 
+  test "user activity screen renders a declared card widget beside compact widgets" do
+    sign_in_admin_user
+    original_async_enabled = RecordingStudioAdmin.configuration.async_widgets.enabled
+
+    RecordingStudioAdmin.configuration.async_widgets.enabled = false
+
+    get "/admin/screens/user_activity", params: { anchor_url: root_url }
+
+    assert_response :success
+    card_title = css_select("h3").find { |node| node.text.include?("Active users") }
+    compact_title = css_select("h3").find { |node| node.text.include?("Total activities") }
+    assert card_title
+    assert compact_title
+    assert_includes card_title["class"], "text-xl"
+    assert_includes compact_title["class"], "text-sm"
+    assert_includes response.body, "h-[26rem]"
+    assert_includes response.body, "min-h-28"
+
+    RecordingStudioAdmin.configuration.async_widgets.enabled = true
+
+    get "/admin/screens/user_activity", params: { anchor_url: root_url }
+
+    assert_response :success
+    frames = css_select("turbo-frame[id^='recording-studio-admin-widget-screen-']")
+    srcs = frames.map { |frame| frame["src"].to_s }
+    card_src = srcs.find { |src| src.include?("widgets.user_activity.active_users") }
+    compact_src = srcs.find { |src| src.include?("widgets.user_activity.total_activities") }
+    assert_includes card_src, "widget_view_variant=card"
+    assert_includes card_src, "widget_render_variant=card"
+    assert_includes compact_src, "widget_view_variant=__default__"
+    assert_includes compact_src, "widget_render_variant=compact"
+
+    get "/admin/screens/user_activity/widgets/widgets.user_activity.active_users", params: {
+      anchor_url: root_url,
+      widget_view_variant: :card,
+      widget_render_variant: :card
+    }
+
+    assert_response :success
+    assert_includes response.body, "h-[26rem]"
+    assert_includes response.body, ">Active users<"
+    refute_includes response.body, "min-h-28"
+
+    get "/admin/screens/user_activity/widgets/widgets.user_activity.active_users", params: {
+      anchor_url: root_url,
+      widget_view_variant: :card,
+      widget_render_variant: "tiny"
+    }
+
+    assert_response :success
+    assert_includes response.body, "min-h-28"
+    assert_includes response.body, ">Active users<"
+    refute_includes response.body, "h-[26rem]"
+  ensure
+    RecordingStudioAdmin.configuration.async_widgets.enabled = original_async_enabled
+  end
+
   test "user activity screen async compact widgets preserve the compact frame variant" do
     sign_in_admin_user
     original_async_enabled = RecordingStudioAdmin.configuration.async_widgets.enabled
