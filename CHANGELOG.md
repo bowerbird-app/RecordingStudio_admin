@@ -7,6 +7,7 @@
 ### Changed
 
 - Screen count charts pass `compact_ticks: true` to `FlatPack::Chart::Component`. A count chart is one that already uses whole-number ticks. Value-axis labels and tooltips use the compact form (`2.4K`, `1.2M`). Charts that are not counts stay the same.
+- A count axis step is a whole number from 1, 2, 2.5, or 5 times a power of ten. The axis max is that step times the tick count, so the labels land on round values (`0`, `1K`, `2K`) instead of a remainder such as `603`.
 - Gemspec Flatpack is `>= 0.2.4`. Development and dummy pins use tag `v0.2.4`.
 
 ### Upgrade notes

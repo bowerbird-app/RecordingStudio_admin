@@ -303,7 +303,7 @@ module RecordingStudioAdmin
       def self.count_yaxis(series)
         peak = plotted_y_values(series).grep(Integer).max || 0
         peak = 0 if peak.negative?
-        step = [(peak / 4.0).ceil, 1].max
+        step = nice_count_step(peak)
 
         {
           min: 0,
@@ -315,6 +315,25 @@ module RecordingStudioAdmin
         }
       end
       private_class_method :count_yaxis
+
+      NICE_COUNT_FRACTIONS = [1, 2, 2.5, 5, 10].freeze
+
+      def self.nice_count_step(peak)
+        return 1 if peak <= Y_TICK_AMOUNT - 1
+
+        raw = peak.to_f / (Y_TICK_AMOUNT - 1)
+        magnitude = 10**Math.log10(raw).floor
+        fraction = raw / magnitude
+        candidate = NICE_COUNT_FRACTIONS.find { |value| value >= fraction && whole_step?(value, magnitude) } || 10
+        (candidate * magnitude).round
+      end
+      private_class_method :nice_count_step
+
+      def self.whole_step?(fraction, magnitude)
+        step = fraction * magnitude
+        (step - step.round).abs < 1e-6
+      end
+      private_class_method :whole_step?
 
       def self.sparse_line_series?(series)
         entries = Array(series)

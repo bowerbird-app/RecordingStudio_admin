@@ -290,7 +290,31 @@ class WidgetPresenterTest < Minitest::Test
     assert_equal 5, options.dig(:yaxis, :tickAmount)
     assert_equal 0, options.dig(:yaxis, :min)
     assert_operator options.dig(:yaxis, :max), :>, 24
-    assert_equal 6, options.dig(:yaxis, :stepSize)
+    assert_equal 10, options.dig(:yaxis, :stepSize)
+    assert_equal 50, options.dig(:yaxis, :max)
+  end
+
+  def test_count_axis_uses_a_nice_integer_step
+    {
+      0 => [1, 5],
+      4 => [1, 5],
+      7 => [2, 10],
+      24 => [10, 50],
+      900 => [250, 1_250],
+      2_409 => [1_000, 5_000]
+    }.each do |peak, (step, axis_max)|
+      series = [{ name: "Counts", data: [{ x: "Mon", y: peak }, { x: "Tue", y: 0 }] }]
+      axis = RecordingStudioAdmin::Widgets::Presenter.readable_axis_options(:line, series).fetch(:yaxis)
+      ticks = (0..axis.fetch(:tickAmount)).map { |index| index * axis.fetch(:stepSize) }
+
+      assert_equal 0, axis.fetch(:min), peak
+      assert_equal step, axis.fetch(:stepSize), peak
+      assert_equal axis_max, axis.fetch(:max), peak
+      assert_equal step * axis.fetch(:tickAmount), axis.fetch(:max), peak
+      assert_equal ticks.uniq, ticks, peak
+      assert ticks.all?(Integer), peak
+      assert_operator axis.fetch(:max), :>, peak, peak
+    end
   end
 
   def test_multi_day_hour_axis_shows_round_hours_and_repeats_the_day
