@@ -802,6 +802,31 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_equal true, compact_options.dig("grid", "show")
   end
 
+  test "screen count charts use compact ticks and other screen charts do not" do
+    count_html = render_admin_screen_chart(
+      type: :line,
+      series: [{ name: "Counts", data: [1200, 2400, 800] }],
+      options: {}
+    )
+    fractional_html = render_admin_screen_chart(
+      type: :line,
+      series: [{ name: "Rates", data: [1.5, 2.25] }],
+      options: {}
+    )
+    opted_out_html = render_admin_screen_chart(
+      type: :column,
+      series: [{ name: "Counts", data: [1200, 2400] }],
+      options: { integer_ticks: false }
+    )
+
+    count_html = CGI.unescapeHTML(count_html)
+    assert_includes count_html, 'data-flat-pack--chart-integer-ticks-value="true"'
+    assert_includes count_html, 'data-flat-pack--chart-compact-ticks-value="true"'
+    refute_includes CGI.unescapeHTML(fractional_html), "data-flat-pack--chart-compact-ticks-value"
+    refute_includes CGI.unescapeHTML(opted_out_html), "data-flat-pack--chart-compact-ticks-value"
+    refute_includes CGI.unescapeHTML(opted_out_html), 'data-flat-pack--chart-integer-ticks-value="true"'
+  end
+
   test "chart widgets set integer ticks for integer series and omit them for fractional series" do
     integer_html = render_admin_chart_widget(series: [{ name: "Counts", data: [1, 2, 3] }])
     fractional_html = render_admin_chart_widget(series: [{ name: "Rates", data: [1.5, 2.25] }])
@@ -1641,7 +1666,10 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_equal 0, options.dig("xaxis", "labels", "rotate")
     assert_equal true, options.dig("xaxis", "labels", "hideOverlappingLabels")
     assert_operator options.dig("yaxis", "max"), :>, points.map { |point| point.fetch("y") }.max
-    assert_equal 5, options.dig("yaxis", "tickAmount")
+    assert_equal 0, options.dig("yaxis", "min")
+    assert_equal 1, options.dig("yaxis", "stepSize")
+    assert_equal 4, options.dig("yaxis", "tickAmount")
+    assert_equal 4, options.dig("yaxis", "max")
   end
 
   private

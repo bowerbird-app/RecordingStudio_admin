@@ -144,8 +144,9 @@ class ScopedLibraryScreenTest < ActionDispatch::IntegrationTest
     assert_equal [ 2, 1, 1 ], points.map { |point| point.fetch("y") }
     assert points.all? { |point| point.fetch("y").is_a?(Integer) }
     assert_equal 0, xaxis.fetch("min")
-    assert_equal 5, xaxis.fetch("max")
-    assert_equal 5, xaxis.fetch("tickAmount")
+    assert_equal 1, xaxis.fetch("stepSize")
+    assert_equal 4, xaxis.fetch("tickAmount")
+    assert_equal 4, xaxis.fetch("max")
     assert_equal false, options.dig("chart", "animations", "enabled")
   end
 

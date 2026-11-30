@@ -1,5 +1,19 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.24.0
+
+Admin `2.24.0` uses compact value-axis labels on screen count charts.
+
+A count chart is a screen chart that already uses whole-number ticks. `RecordingStudioAdmin::Widgets::Presenter.compact_ticks?` follows that same decision, including `integer_ticks: false` in the chart options. The screen chart partial passes `compact_ticks: true` to `FlatPack::Chart::Component`. Labels such as `2400` show as `2.4K`, and the tooltip uses the same short form. Horizontal count bars put that scale on the value axis.
+
+The count step is the smallest whole number from 1, 2, 2.5, or 5 times a power of ten that, with 4, 5, or 6 intervals, puts the top of the axis at the tightest ceiling at or above the peak. The axis starts at 0. A peak of 40 ends at 50. A peak of 2,409 uses steps of 500 and ends at 3,000 (`0`, `500`, `1K`, `1.5K`, `2K`, `2.5K`, `3K`). A peak of 1,200,000 ends at 1,500,000. Zero or empty data uses a 0–4 axis.
+
+Charts that are not counts stay as they are. That includes fractional series, geo charts, gauges, pies, and donuts. Widget charts are unchanged.
+
+The gemspec requires Flatpack `>= 0.2.4`. Development and dummy Gemfiles pin tag `v0.2.4` (`~> 0.2`).
+
+A copied `app/views/recording_studio_admin/screens/_chart.html.erb` does not pass `compact_ticks` until that copy is updated. There is no compatibility shim.
+
 ## Upgrading to 2.23.0
 
 Admin `2.23.0` makes `/admin` an admin home and lets a host or a gem register links.
