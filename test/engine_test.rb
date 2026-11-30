@@ -16,8 +16,8 @@ class EngineTest < Minitest::Test
   def test_routes_are_explicit_without_catch_all
     content = File.read(File.join(ROOT, "config/routes.rb"))
 
-    assert_includes content, 'root "sections#index"'
-    assert_includes content, 'get "sections", to: "sections#index", as: :sections'
+    assert_includes content, 'root "home#show"'
+    assert_includes content, 'get "sections", to: "home#show", as: :sections'
     assert_includes content, 'get "sections/:key"'
     assert_includes content, 'get "screens/:key"'
     refute_includes content, "resources/:key"

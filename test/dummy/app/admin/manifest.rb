@@ -11,6 +11,7 @@ module AdminScreens
     Jobs
     JobsSection
     MostCommonErrors
+    Links
     Root
     RootSection
     Stats
@@ -55,6 +56,7 @@ module AdminScreens
 
   DEFINITION_FILES = %w[
     base
+    links
     api/api_requests/screen
     api/api_requests/chart
     api/api_requests/table

@@ -66,7 +66,7 @@ class GeneratedAdminTemplatesTest < ActionDispatch::IntegrationTest
     get "/admin/root", params: { anchor_url: "/", q: "zzzz-no-match" }
 
     assert_response :success
-    assert_includes response.body, "No admin screens or sections match that search."
+    assert_includes response.body, "Nothing matches that search."
     assert_includes response.body, "anchor_url"
 
     get "/admin/root",

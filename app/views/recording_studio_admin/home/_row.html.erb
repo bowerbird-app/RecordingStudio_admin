@@ -1,0 +1,29 @@
+<% item_options = { href: preserve_anchor_url(item.url), hover: true } %>
+<% if item.icon.present? %>
+  <% item_options[:leading] = render(FlatPack::Shared::IconComponent.new(name: item.icon, size: :md, class: "text-[var(--surface-muted-content-color)]")) %>
+<% end %>
+<% badge_text = case type
+     when :screen
+       t("recording_studio.admin.home.badge_screen", default: "Screen")
+     when :link
+       t("recording_studio.admin.home.badge_link", default: "Link")
+     else
+       t("recording_studio.admin.home.badge_section", default: "Section")
+     end %>
+<% badge_style = type == :screen ? :info : (type == :link ? :primary : :default) %>
+<%= render FlatPack::List::Item.new(**item_options) do %>
+  <div class="flex items-start justify-between gap-3">
+    <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <span><%= item.title %></span>
+      <% if subtitle.present? %>
+        <%= render FlatPack::Text::Component.new(
+          text: subtitle,
+          as: :span,
+          size: :sm,
+          style: :muted
+        ) %>
+      <% end %>
+    </div>
+    <%= render FlatPack::Badge::Component.new(text: badge_text, style: badge_style, size: :sm) %>
+  </div>
+<% end %>

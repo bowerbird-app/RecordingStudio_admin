@@ -9,7 +9,7 @@ class RecordingStudioAdminTest < Minitest::Test
     load File.expand_path("../lib/recording_studio_admin/version.rb", __dir__)
     $VERBOSE = verbose
 
-    assert_equal "2.22.0", ::RecordingStudioAdmin::VERSION
+    assert_equal "2.23.0", ::RecordingStudioAdmin::VERSION
   end
 
   def test_gemspec_pins_recording_studio_logs
@@ -63,6 +63,7 @@ class RecordingStudioAdminTest < Minitest::Test
   def test_public_registry_api_exists
     assert_respond_to RecordingStudioAdmin, :register_screen
     assert_respond_to RecordingStudioAdmin, :register_section
+    assert_respond_to RecordingStudioAdmin, :register_link
     assert_respond_to RecordingStudioAdmin, :resolve_screen
     assert_respond_to RecordingStudioAdmin, :resolve_widget
     assert_respond_to RecordingStudioAdmin, :available_widgets

@@ -24,18 +24,19 @@ class AdminI18nRenderTest < ActionDispatch::IntegrationTest
     create_root_recording_for_test!(admin_root)
   end
 
-  test "sections search groups render literal English Sections Screens and In headings" do
+  test "a search renders flat English type badges and hides sections that do not match" do
     sign_in_admin_user
 
     get "/admin/sections", params: { anchor_url: root_url, q: "user" }
 
     assert_response :success
-    assert_includes response.body, "<h3"
-    assert_includes response.body, "fp-heading"
     assert_includes response.body, "Sections"
-    assert_includes response.body, "In Users"
-    assert_includes response.body, "Admin sections"
-    assert_includes response.body, "Search screens and sections"
+    assert_includes response.body, "Screens"
+    assert_includes response.body, "Links"
+    refute_includes response.body, "In Users"
+    refute_includes response.body, "Jobs"
+    assert_includes response.body, "Admin home"
+    assert_includes response.body, "Search sections, screens, and links"
     assert_includes response.body, ">Screen<"
     assert_includes response.body, ">Section<"
   end
@@ -65,9 +66,9 @@ class AdminI18nRenderTest < ActionDispatch::IntegrationTest
     get "/admin/sections", params: { anchor_url: root_url }
 
     assert_response :success
-    assert_includes response.body, "Admin sections"
-    assert_includes response.body, "Browse the sections available in this admin context"
-    assert_includes response.body, "Search screens and sections"
+    assert_includes response.body, "Admin home"
+    assert_includes response.body, "Find a shortcut, or open a section."
+    assert_includes response.body, "Search sections, screens, and links"
 
     get "/admin/screens/api_requests/table", params: { anchor_url: root_url },
                                             headers: { "Turbo-Frame" => "screen-table" }

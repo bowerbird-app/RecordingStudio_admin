@@ -22,7 +22,7 @@ class Admin::RootController < Admin::BaseController
     @admin_search_results = if @admin_search_query.present?
                               recording_studio_admin_context.available_admin_items(
                                 recording: @admin_access_recording,
-                                include: %i[sections screens]
+                                include: %i[sections screens links]
                               )
                             else
                               []

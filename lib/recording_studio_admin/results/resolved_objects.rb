@@ -60,8 +60,14 @@ module RecordingStudioAdmin
       :url,
       :parent_key,
       :availability_scope,
-      :search_text
-    )
+      :search_text,
+      :group
+    ) do
+      def initialize(type:, key:, title:, subtitle:, icon:, url:, parent_key:, availability_scope:, search_text:,
+                     group: nil)
+        super
+      end
+    end
     ResolvedSectionListItem = Data.define(:key, :title, :subtitle, :icon, :url)
     ResolvedAvailableSection = Data.define(:key, :title, :subtitle, :icon, :url, :availability_scope)
     ResolvedSection = Data.define(:key, :title, :subtitle, :icon, :links, :widgets, :recordable, :recording)

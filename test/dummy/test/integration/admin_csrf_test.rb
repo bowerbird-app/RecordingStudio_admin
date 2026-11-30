@@ -13,7 +13,7 @@ class AdminCsrfTest < ActionDispatch::IntegrationTest
 
     with_routing do |routes|
       routes.draw do
-        post "/admin/csrf_probe", to: "recording_studio_admin/sections#index"
+        post "/admin/csrf_probe", to: "recording_studio_admin/home#show"
       end
 
       post "/admin/csrf_probe"

@@ -3,6 +3,5 @@
 en:
   recording_studio:
     admin:
-      sections:
-        index:
-          empty_search: "HOST No admin screens or sections match that search."
+      home:
+        empty_search: "HOST Nothing matches that search."

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 RecordingStudioAdmin::Engine.routes.draw do
-  root "sections#index"
+  root "home#show"
 
-  get "sections", to: "sections#index", as: :sections
+  get "sections", to: "home#show", as: :sections
   get "sections/:key", to: "sections#show", as: :section
   get "sections/:section_key/widgets/:widget_key", to: "section_widgets#show", as: :section_widget,
                                                    constraints: { widget_key: %r{[^/]+(?:\.[^/]+)*} }, format: false

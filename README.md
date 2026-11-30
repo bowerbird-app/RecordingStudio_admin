@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.23.0` makes `/admin` an admin home. Register shortcuts with `RecordingStudioAdmin.register_link`. With no query the home lists links, then sections, in one list. A query hides that list and ranks matching sections, screens, and links. `group` is searchable and is not a heading. `visible_if` only hides a link. It does not protect the page that path opens. `GET /admin/sections` renders the same home. Copy moved from `recording_studio.admin.sections.index` to `recording_studio.admin.home`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2230).
+
 Admin `2.22.0` adds `metadata[:unit_prefix]` for numeric widget metrics. Compact `3432.5` with `$` shows as `$3.4K`, and the tooltip shows `$3,432.5`. A negative sign stays in front of the prefix. A string value is left as written. A full-size card shows the prefix on the value and shows `unit_label` as muted text beside it. Widgets that omit the prefix keep the same number. A copied `_widget` partial needs the same update. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2220).
 
 Admin `2.21.1` replaces a full widget's secondary "More" link with an icon-only ghost button (`arrow-up-right`, `size: :xs`). The tooltip and the accessible name stay `Open %{label}`. Compact widgets, titles, and values stay the same. `recording_studio.admin.widgets.more` is no longer rendered. A copied `_widget` partial keeps "More" until it is updated. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2211).
@@ -261,7 +263,7 @@ sections = recording_studio_admin_context.available_admin_sections(
 
 items = recording_studio_admin_context.available_admin_items(
   recording: recording_studio_admin_access_recording,
-  include: %i[sections screens]
+  include: %i[sections screens links]
 )
 
 widgets = recording_studio_admin_context.available_admin_widgets(
@@ -503,9 +505,29 @@ RecordingStudioAdmin.resolve_section(key: "root", context: context)
 RecordingStudioAdmin.resolve_widget(key: "widgets.api_requests.activity_last_24_hours", context: context)
 ```
 
-Registries are idempotent for the same key/class pair and raise conflicts for different definitions with the same key.
+Registries are idempotent for the same key/class pair and raise conflicts for different definitions with the same key. A registered link is the exception: registering the same key again replaces the link.
 
-Availability APIs use the current recording plus section-enablement rules to decide what should appear in navigation or search:
+```ruby
+RecordingStudioAdmin.register_link(
+  :status,
+  label: "Status",
+  description: "See whether the site is up",
+  icon: :signal,
+  group: "Outside",
+  path: "/status"
+)
+
+RecordingStudioAdmin.register_link(
+  :docs,
+  label: "Docs",
+  path: ->(context) { context.controller.main_app.docs_path },
+  visible_if: ->(context) { context.current_actor.present? }
+)
+```
+
+`path` is a String or a lambda. A lambda is called with no arguments, with the admin context, or with the context and the controller. `visible_if` takes the admin context. Omit it and any authorized admin sees the link. `visible_if` only hides the link in the admin home and in search. It does not protect the page the path opens. Every engine page still requires an authorized admin.
+
+Availability APIs use the current recording plus section-enablement rules to decide what should appear in navigation or search. Links are not limited to enabled sections. Pass `include: %i[sections screens links]` to get them. A link item carries the label as its title, the description as its subtitle, the icon, the group, the resolved url, and search text built from the label, description, and group. A `parent:` filter leaves links out.
 
 ```ruby
 RecordingStudioAdmin.available_sections(context: context, recording: recording, placement: :root)
@@ -514,7 +536,7 @@ RecordingStudioAdmin.available_admin_items(
   recording: recording,
   placement: :descendant,
   parent: "root",
-  include: %i[sections screens]
+  include: %i[sections screens links]
 )
 RecordingStudioAdmin.enabled_admin_section_keys(recording: recording, context: context)
 ```
@@ -796,7 +818,7 @@ Availability helpers also live on the context, which keeps view and controller c
 
 ```ruby
 context.available_admin_sections(placement: :root)
-context.available_admin_items(placement: :all, include: %i[sections screens])
+context.available_admin_items(placement: :all, include: %i[sections screens links])
 context.available_admin_widgets(placement: :root, include: :section_widgets)
 ```
 
@@ -845,7 +867,7 @@ All shipped rendering uses FlatPack components. Wrapper views may compose FlatPa
 
 ### Interface text
 
-Static chrome in the gem's own views (PageNav defaults, sections index copy,
+Static chrome in the gem's own views (PageNav defaults, admin home copy,
 filter/table controls, widget More/info labels), sections search group
 headings, and screen date-preset labels passed to Stimulus ship as English
 Rails I18n keys under `recording_studio.admin` in `config/locales/en.yml`.

@@ -4,22 +4,20 @@ en:
       navigation:
         go_back: "Go back"
         close: "Close"
+      home:
+        title: "Admin home"
+        subtitle: "Find a shortcut, or open a section."
+        search_placeholder: "Search sections, screens, and links"
+        filter_all: "All"
+        filter_sections: "Sections"
+        filter_screens: "Screens"
+        filter_links: "Links"
+        badge_screen: "Screen"
+        badge_section: "Section"
+        badge_link: "Link"
+        empty_search: "Nothing matches that search."
+        empty_sections: "No sections yet."
       sections:
-        index:
-          title: "Admin sections"
-          subtitle: "Browse the sections available in this admin context"
-          search_placeholder: "Search screens and sections"
-          filter_all: "All"
-          filter_sections: "Sections"
-          filter_screens: "Screens"
-          badge_screen: "Screen"
-          badge_section: "Section"
-          empty_search: "No admin screens or sections match that search."
-          empty: "No admin sections are available."
-          search_groups:
-            sections: "Sections"
-            screens: "Screens"
-            in_section: "In %{title}"
         show:
           more: "More"
       screens:

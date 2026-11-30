@@ -17,6 +17,7 @@ require "recording_studio_admin/results/query_result"
 require "recording_studio_admin/results/table_result"
 require "recording_studio_admin/results/resolved_objects"
 require "recording_studio_admin/callable"
+require "recording_studio_admin/link_definition"
 require "recording_studio_admin/definitions/base"
 require "recording_studio_admin/definitions/filter_definition"
 require "recording_studio_admin/recording_scope"
@@ -83,6 +84,27 @@ module RecordingStudioAdmin
     def register_resource(klass) = registry.register_resource(klass)
     def resource_for(key) = registry.resource_for(key)
     def resources = registry.resources.dup
+
+    # Registers a shortcut that the admin home lists and searches.
+    # Passing the same key again replaces the link.
+    # visible_if hides the link. It does not protect the target page.
+    def register_link(key, label:, path:, icon: nil, description: nil, group: nil, visible_if: nil)
+      registry.register_link(
+        LinkDefinition.new(
+          key: key,
+          label: label,
+          path: path,
+          icon: icon,
+          description: description,
+          group: group,
+          visible_if: visible_if
+        )
+      )
+    end
+
+    def link_for(key) = registry.link_for(key)
+
+    def links = registry.links.dup
 
     def available_admin_items(context:, recording: Resolvers::AvailableAdminItemsResolver::DEFAULT_RECORDING,
                               placement: :all, parent: nil, include: %i[sections screens])

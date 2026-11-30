@@ -86,11 +86,11 @@
       nav_items = recording_studio_admin_context.available_admin_items(
         recording: recording_studio_admin_access_recording,
         placement: :all,
-        include: %i[sections screens]
+        include: %i[sections screens links]
       )
 
       # The generated /admin/root page uses these results to render
-      # section links and search across both sections and screens.
+      # section links and search across sections, screens, and registered links.
     CODE
   ) %>
 

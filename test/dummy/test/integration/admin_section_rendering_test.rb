@@ -227,9 +227,9 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     get "/admin", params: { anchor_url: root_url }
 
     assert_response :success
-    assert_includes response.body, "Admin sections"
-    assert_includes response.body, "Browse the sections available in this admin context"
-    assert_includes response.body, "Search screens and sections"
+    assert_includes response.body, "Admin home"
+    assert_includes response.body, "Find a shortcut, or open a section."
+    assert_includes response.body, "Search sections, screens, and links"
     assert_includes response.body, "Admin section"
     assert_includes response.body, "Monitor API traffic, users, jobs, and failures"
     assert_includes response.body, 'href="/admin/sections/root?anchor_url=http%3A%2F%2Fwww.example.com%2F"'
@@ -259,9 +259,9 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     get "/admin/sections", params: { anchor_url: root_url }
 
     assert_response :success
-    assert_includes response.body, "Admin sections"
-    assert_includes response.body, "Browse the sections available in this admin context"
-    assert_includes response.body, "Search screens and sections"
+    assert_includes response.body, "Admin home"
+    assert_includes response.body, "Find a shortcut, or open a section."
+    assert_includes response.body, "Search sections, screens, and links"
     assert_includes response.body, "Admin section"
     assert_includes response.body, "Monitor API traffic, users, jobs, and failures"
     assert_includes response.body, "M2.25 12.75V12A2.25"
@@ -461,12 +461,12 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     get "/admin/sections", params: { anchor_url: root_url, q: "user" }
 
     assert_response :success
-    assert_includes response.body, 'id="admin-sections-discovery"'
+    assert_includes response.body, 'id="admin-home"'
     assert_includes response.body, 'data-controller="flat-pack--auto-submit"'
-    assert_includes response.body, 'data-turbo-frame="admin-sections-discovery"'
+    assert_includes response.body, 'data-turbo-frame="admin-home"'
     refute_includes response.body, "fp-button-group-menu"
     assert_includes response.body, "flat-pack--auto-submit#queueSubmit"
-    assert_includes response.body, "Search screens and sections"
+    assert_includes response.body, "Search sections, screens, and links"
     assert_includes response.body, 'type="search"'
     assert_includes response.body, 'value="user"'
     assert_includes response.body, 'name="anchor_url"'
@@ -486,13 +486,12 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'href="/admin/sections?anchor_url=http%3A%2F%2Fwww.example.com%2F&amp;q=user"'
     assert_includes response.body, 'href="/admin/sections?anchor_url=http%3A%2F%2Fwww.example.com%2F&amp;q=user&amp;type=sections"'
     assert_includes response.body, 'href="/admin/sections?anchor_url=http%3A%2F%2Fwww.example.com%2F&amp;q=user&amp;type=screens"'
-    assert_includes response.body, 'data-turbo-frame="admin-sections-discovery"'
+    assert_includes response.body, 'data-turbo-frame="admin-home"'
     assert_includes response.body, "Sections"
-    assert_includes response.body, "In Users"
-    assert_match(%r{<h3[^>]*class="[^"]*fp-heading[^"]*"[^>]*>Sections</h3>}, response.body)
-    assert_match(%r{<h3[^>]*class="[^"]*fp-heading[^"]*"[^>]*>In Users</h3>}, response.body)
-    assert_includes response.body, "fp-heading--sm"
-    assert_includes response.body, "fp-type-heading"
+    assert_includes response.body, "Users"
+    refute_includes response.body, "In Users"
+    refute_includes response.body, "Jobs"
+    refute_match(%r{<h3[^>]*class="[^"]*fp-heading}, response.body)
     assert_match(
       %r{<span class="[^"]*fp-text[^"]*fp-type-body--sm[^"]*"[^>]*>Manage users and review access activity</span>},
       response.body
@@ -507,10 +506,10 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match(
-      %r{<p class="[^"]*fp-text[^"]*fp-type-body--sm[^"]*"[^>]*>No admin screens or sections match that search\.</p>},
+      %r{<p class="[^"]*fp-text[^"]*fp-type-body--sm[^"]*"[^>]*>Nothing matches that search\.</p>},
       response.body
     )
-    refute_includes response.body, "No admin sections are available."
+    refute_includes response.body, "No sections yet."
 
     RecordingStudioAdmin.stub(:resolve_sections, []) do
       get "/admin/sections", params: { anchor_url: root_url }
@@ -518,7 +517,7 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match(
-      %r{<p class="[^"]*fp-text[^"]*fp-type-body--sm[^"]*"[^>]*>No admin sections are available\.</p>},
+      %r{<p class="[^"]*fp-text[^"]*fp-type-body--sm[^"]*"[^>]*>No sections yet\.</p>},
       response.body
     )
     refute_includes response.body, "uppercase tracking-wide"
@@ -534,7 +533,9 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'value="user"'
     assert_includes response.body, 'name="type"'
     assert_includes response.body, 'value="screens"'
-    assert_includes response.body, "In Users"
+    assert_includes response.body, "Users"
+    refute_includes response.body, "In Users"
+    refute_includes response.body, "Jobs"
     assert_includes response.body, "User sign-ins"
     assert_includes response.body, "User reviews"
     assert_includes response.body, "User invitations"
@@ -610,7 +611,7 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "User reviews"
     assert_includes response.body, ">Screen<"
     refute_includes response.body, "Manage and monitor your application"
-    refute_includes response.body, "No admin sections are available."
+    refute_includes response.body, "No sections yet."
   end
 
   test "users section renders user-specific widgets and screens" do
@@ -973,7 +974,7 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
       assert_no_difference -> { RecordingStudio::Recording.count } do
         get "/admin"
         assert_response :forbidden
-        refute_includes response.body, "Search screens and sections"
+        refute_includes response.body, "Search sections, screens, and links"
 
         get "/admin/sections/root"
         assert_response :forbidden

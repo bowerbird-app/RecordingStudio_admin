@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 2.23.0 - 2026-11-30
+
+### Added
+
+- `RecordingStudioAdmin.register_link` registers a shortcut for the admin home and for `available_admin_items`. Re-registering a key replaces the link. Pass `include: %i[sections screens links]` to search links next to sections and screens.
+
+### Changed
+
+- `GET /admin` renders `HomeController#show`, titled Admin home. `GET /admin/sections` renders the same page. With no query the page lists registered links, then sections, in one list. A query hides that browse list and ranks matching sections, screens, and links in one list. Each row has a type badge. The type filter includes Links. A link `group` is searchable and is not a heading.
+- Home copy lives under `recording_studio.admin.home`.
+
+### Upgrade notes
+
+- `visible_if` hides a link. It does not protect the page the path opens. Move locale overrides from `recording_studio.admin.sections.index` to `recording_studio.admin.home`. A copied `sections/index` view is unused. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2230).
+
 ## 2.22.0 - 2026-11-30
 
 ### Added
@@ -734,7 +749,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.22.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.23.0...HEAD
+[2.23.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.22.0...v2.23.0
 [2.22.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.1...v2.22.0
 [2.21.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.0...v2.21.1
 [2.21.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.20.1...v2.21.0

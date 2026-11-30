@@ -1,0 +1,100 @@
+<% home_title = t("recording_studio.admin.home.title", default: "Admin home") %>
+<% home_subtitle = t("recording_studio.admin.home.subtitle", default: "Find a shortcut, or open a section.") %>
+<% recording_studio_admin_page_heading(
+     title: home_title,
+     anchor: page_nav_anchor_url(default: RecordingStudioAdmin.configuration.default_mount_path),
+     subtitle: home_subtitle
+   ) %>
+<%= render layout: "recording_studio_admin/shared/page_shell" do %>
+  <% unless recording_studio_admin_default_layout? %>
+    <%= render "recording_studio_admin/shared/page_nav" %>
+    <%= render FlatPack::PageTitle::Component.new(title: home_title, subtitle: home_subtitle) %>
+  <% end %>
+
+  <%= turbo_frame_tag "admin-home" do %>
+  <div class="space-y-4">
+    <% search_query_params = request.query_parameters.symbolize_keys.slice(:anchor_url, :q) %>
+    <% search_type_url = lambda do |type|
+         query = search_query_params.dup
+         query[:type] = type unless type == "all"
+         query.any? ? "#{request.path}?#{query.to_query}" : request.path
+       end %>
+
+    <form
+      action="<%= request.path %>"
+      method="get"
+      class="space-y-4"
+      data-controller="flat-pack--auto-submit"
+      data-turbo-frame="admin-home"
+      data-action="input->flat-pack--auto-submit#queueSubmit"
+    >
+      <% if params[:anchor_url].present? %>
+        <%= hidden_field_tag :anchor_url, params[:anchor_url] %>
+      <% end %>
+
+      <% if @search_type != "all" %>
+        <%= hidden_field_tag :type, @search_type %>
+      <% end %>
+
+      <%= render FlatPack::SearchInput::Component.new(
+        name: :q,
+        value: @search_query,
+        placeholder: t("recording_studio.admin.home.search_placeholder", default: "Search sections, screens, and links")
+      ) %>
+    </form>
+
+    <%= render FlatPack::ButtonGroup::Component.new do |group| %>
+      <% group.button(render(FlatPack::Button::Component.new(text: t("recording_studio.admin.home.filter_all", default: "All"), href: search_type_url.call("all"), style: (@search_type == "all" ? :primary : :secondary), data: { turbo_frame: "admin-home" }))) %>
+      <% group.button(render(FlatPack::Button::Component.new(text: t("recording_studio.admin.home.filter_sections", default: "Sections"), href: search_type_url.call("sections"), style: (@search_type == "sections" ? :primary : :secondary), data: { turbo_frame: "admin-home" }))) %>
+      <% group.button(render(FlatPack::Button::Component.new(text: t("recording_studio.admin.home.filter_screens", default: "Screens"), href: search_type_url.call("screens"), style: (@search_type == "screens" ? :primary : :secondary), data: { turbo_frame: "admin-home" }))) %>
+      <% group.button(render(FlatPack::Button::Component.new(text: t("recording_studio.admin.home.filter_links", default: "Links"), href: search_type_url.call("links"), style: (@search_type == "links" ? :primary : :secondary), data: { turbo_frame: "admin-home" }))) %>
+    <% end %>
+
+    <% if @search_query.present? %>
+      <% if @matching_admin_items.any? %>
+        <%= render FlatPack::List::Component.new(divider: true, class: "w-full") do %>
+          <% @matching_admin_items.each do |item| %>
+            <%= render "recording_studio_admin/home/row",
+                       item: item,
+                       type: item.type,
+                       subtitle: home_row_subtitle(item) %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <%= render FlatPack::Text::Component.new(
+          text: t(
+            "recording_studio.admin.home.empty_search",
+            default: "Nothing matches that search."
+          ),
+          size: :sm,
+          style: :muted
+        ) %>
+      <% end %>
+    <% else %>
+      <% if @browse_links.any? || @sections.any? %>
+        <%= render FlatPack::List::Component.new(divider: true, class: "w-full") do %>
+          <% @browse_links.each do |item| %>
+            <%= render "recording_studio_admin/home/row",
+                       item: item,
+                       type: :link,
+                       subtitle: item.subtitle %>
+          <% end %>
+          <% @sections.each do |section| %>
+            <%= render "recording_studio_admin/home/row",
+                       item: section,
+                       type: :section,
+                       subtitle: section.subtitle %>
+          <% end %>
+        <% end %>
+      <% end %>
+      <% if @sections.empty? %>
+        <%= render FlatPack::Text::Component.new(
+          text: t("recording_studio.admin.home.empty_sections", default: "No sections yet."),
+          size: :sm,
+          style: :muted
+        ) %>
+      <% end %>
+    <% end %>
+  </div>
+  <% end %>
+<% end %>

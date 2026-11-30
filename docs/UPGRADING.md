@@ -1,5 +1,39 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.23.0
+
+Admin `2.23.0` makes `/admin` an admin home and lets a host or a gem register links.
+
+`GET /admin` renders `HomeController#show`. `GET /admin/sections` renders that same page, so `sections_path` still works. Open a section at `GET /admin/sections/:key`.
+
+```ruby
+RecordingStudioAdmin.register_link(
+  :status,
+  label: "Status",
+  description: "See whether the site is up",
+  icon: :signal,
+  group: "Outside",
+  path: "/status"
+)
+
+RecordingStudioAdmin.register_link(
+  :docs,
+  label: "Docs",
+  path: ->(context) { context.controller.main_app.docs_path },
+  visible_if: ->(context) { context.current_actor.present? }
+)
+```
+
+`path` is a String or a lambda. A lambda is called with no arguments, with the admin context, or with the context and the controller. `visible_if` is a lambda that takes the admin context. Omit it and any authorized admin sees the link. Registering the same key again replaces the link.
+
+`visible_if` only hides the link on the home and in search. It does not protect the page the path opens. Every engine page still requires an authorized admin.
+
+`available_admin_items` accepts `include: %i[sections screens links]`. A link item has a title, a subtitle (the description), an icon, a group, a resolved url, and search text built from the label, description, and group. Links are not limited to the sections enabled on the current recording. A `parent:` filter leaves them out, because a link is not inside a section. The default `include` is still sections and screens.
+
+With no query, the home shows the search, then one list: registered links first, then sections. There are no group headings. `group` stays on the link and in its search text, and it is not rendered. A query hides that browse list and shows one ranked list, or the empty search message when nothing matches. Rank is an exact title, then a title prefix, then a title that contains the query, then a match in the description or other search text. Each row has a badge for Section, Screen, or Link. A screen row uses its parent section as the subtitle. The type filter is All, Sections, Screens, and Links.
+
+Home copy moved from `recording_studio.admin.sections.index` to `recording_studio.admin.home`. An override of the old keys no longer changes the page. Move it. The engine no longer renders `app/views/recording_studio_admin/sections/index`. A copied copy of that view is unused. There is no compatibility shim.
+
 ## Upgrading to 2.22.0
 
 Admin `2.22.0` adds `metadata[:unit_prefix]` on widgets.

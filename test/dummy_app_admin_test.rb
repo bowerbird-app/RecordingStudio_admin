@@ -38,7 +38,10 @@ class DummyAppAdminTest < Minitest::Test
                                                "test/dummy/app/admin/users/user_reviews/widgets/review_volume.rb"))
 
     assert_includes initializer, "AdminScreens.load!"
+    assert_includes initializer, "AdminScreens::Links.register!"
     assert_includes initializer, "AdminScreens::Root.register!"
+    assert_includes File.read(File.join(ROOT, "test/dummy/app/admin/links.rb")), "register_link("
+    assert_includes File.read(File.join(ROOT, "test/dummy/app/admin/links.rb")), "visible_if:"
     assert_includes initializer, "AdminScreens::Api.register!"
     assert_includes initializer, "AdminScreens::UsersArea.register!"
     refute_includes initializer, "AdminScreens::AdminActivityLogsArea.register!"

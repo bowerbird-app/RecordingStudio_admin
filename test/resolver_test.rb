@@ -1259,6 +1259,81 @@ class ResolverTest < Minitest::Test
     assert_equal ["everywhere"], second_sections.map(&:key)
   end
 
+  def test_available_admin_items_includes_visible_links_and_searches_label_description_and_group
+    RecordingStudioAdmin.register_link(
+      :docs,
+      label: "Docs",
+      description: "Read the guide",
+      icon: :book_open,
+      group: "Help",
+      path: ->(context) { "#{context.admin_section_path('root')}/docs" }
+    )
+    RecordingStudioAdmin.register_link(:zero_arg, label: "Zero arg", path: -> { "/zero" })
+    RecordingStudioAdmin.register_link(
+      :secret,
+      label: "Secret billing",
+      description: "Hidden shortcut",
+      group: "Help",
+      path: "/billing",
+      visible_if: ->(_context) { false }
+    )
+    RecordingStudioAdmin.register_link(:unsafe, label: "Unsafe", path: "javascript:alert(1)")
+
+    root_context = allowed_context(recording: TestRecording.new(nil))
+    items = with_access_allowed do
+      RecordingStudioAdmin.available_admin_items(
+        context: root_context,
+        placement: :root,
+        include: %i[sections screens links]
+      )
+    end
+
+    refute_includes items.map(&:key), "secret"
+    refute_includes items.map(&:key), "unsafe"
+    docs = items.find { |item| item.key == "docs" }
+    assert_equal :link, docs.type
+    assert_equal "Docs", docs.title
+    assert_equal "Read the guide", docs.subtitle
+    assert_equal :book_open, docs.icon
+    assert_equal "Help", docs.group
+    assert_equal "/admin/sections/root/docs", docs.url
+    assert_nil docs.parent_key
+    assert_equal "docs read the guide help", docs.search_text
+    assert_equal "/zero", items.find { |item| item.key == "zero_arg" }.url
+
+    links_only = with_access_allowed do
+      RecordingStudioAdmin.available_admin_items(context: root_context, include: :links)
+    end
+    assert_equal %w[docs zero_arg], links_only.map(&:key)
+
+    without_links = with_access_allowed do
+      RecordingStudioAdmin.available_admin_items(context: root_context, placement: :root)
+    end
+    refute_includes without_links.map(&:type), :link
+
+    recording = TestRecordingWithRecordable.new(AdminSectionEnabledRecordable.new, nil)
+    enabled = with_access_allowed do
+      RecordingStudioAdmin.available_admin_items(
+        context: allowed_context(recording: recording),
+        recording: recording,
+        include: %i[sections screens links]
+      )
+    end
+    assert_includes enabled.map(&:key), "docs"
+    assert_includes enabled.map(&:key), "requests"
+    assert_includes enabled.map(&:key), "root"
+
+    scoped = with_access_allowed do
+      RecordingStudioAdmin.available_admin_items(
+        context: allowed_context(recording: recording),
+        recording: recording,
+        parent: :root,
+        include: %i[sections screens links]
+      )
+    end
+    refute_includes scoped.map(&:type), :link
+  end
+
   def test_available_admin_items_searches_enabled_sections_and_links_only
     recording = TestRecordingWithRecordable.new(AdminSectionEnabledRecordable.new, nil)
 
