@@ -1,5 +1,13 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.21.1
+
+Admin `2.21.1` replaces the full widget "More" link with an icon-only ghost button.
+
+The button is `FlatPack::Button` with `style: :ghost`, `icon_only: true`, `size: :xs`, and `icon: "arrow-up-right"`. `:xs` is Flatpack's icon-only size for a compact control. The tooltip stays `Open %{label}`. That same string is the button's accessible name. Compact widgets still use the card link. Titles and values are unchanged.
+
+`recording_studio.admin.widgets.more` is no longer rendered. A host that copied `app/views/recording_studio_admin/shared/_widget.html.erb` keeps the old "More" button until that copy is updated. There is no compatibility shim.
+
 ## Upgrading to 2.21.0
 
 Admin `2.21.0` makes the sections search page the admin home and removes the surface home section.

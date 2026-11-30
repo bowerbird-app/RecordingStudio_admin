@@ -34,6 +34,25 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     create_root_recording_for_test!(admin_root)
   end
 
+  def assert_widget_open_buttons
+    buttons = css_select('a[data-fp-style="ghost"]').select do |button|
+      button["aria-label"].to_s.start_with?("Open ")
+    end
+
+    assert buttons.any?, "expected an icon-only widget open button"
+    buttons.each do |button|
+      assert_includes button["class"], "fp-hit-slop"
+      assert_includes button["class"], "p-[var(--button-icon-only-padding-xs)]"
+      tooltip = button.ancestors.find { |node| node["data-controller"].to_s.split.include?("flat-pack--tooltip") }
+      assert tooltip, "expected a tooltip around #{button["aria-label"]}"
+      assert_equal button["aria-label"], tooltip.at_css('[role="tooltip"]').text
+      assert_equal "true", button.at_css("svg")["aria-hidden"]
+      assert_equal "m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25", button.at_css("svg path")["d"]
+      refute_includes button.text, "More"
+    end
+    refute_includes response.body, ">More<"
+  end
+
   test "admin root section renders without the old custom layout wrappers" do
     sign_in_admin_user
     original_async_enabled = RecordingStudioAdmin.configuration.async_widgets.enabled
@@ -62,7 +81,7 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'href="http://www.example.com/"'
     assert_includes response.body, "View API"
     assert_includes response.body, 'href="/admin/sections/api?anchor_url=http%3A%2F%2Fwww.example.com%2F"'
-    assert_includes response.body, ">More<"
+    assert_widget_open_buttons
     assert_includes response.body, 'data-recording-studio-default-layout="true"'
     assert_includes response.body, 'data-fp-page-layout-width="default"'
     assert_includes response.body, "mx-auto flex w-full flex-col gap-6"
@@ -616,7 +635,7 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "View user sign-ins"
     assert_includes response.body, "View review queue"
     assert_includes response.body, "View invitations"
-    assert_includes response.body, ">More<"
+    assert_widget_open_buttons
     assert_includes response.body, 'href="/admin/screens/users?anchor_url=http%3A%2F%2Fwww.example.com%2F"'
     assert_includes response.body, 'href="/admin/screens/user_activity?anchor_url=http%3A%2F%2Fwww.example.com%2F"'
     assert_includes response.body, 'href="/admin/screens/user_sign_ins?anchor_url=http%3A%2F%2Fwww.example.com%2F"'
