@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 2.25.0 - 2026-11-30
+
+### Changed
+
+- A screen widget renders with its declared `view_variant`. Omit it and the widget stays compact. `:card` renders the full card, in its own grid beside the compact widgets.
+- The async widget frame sends `widget_render_variant` as `card` or `compact`. `ScreenWidgetsController` accepts both. Any other value renders compact.
+
+### Upgrade notes
+
+- Declare `view_variant: :card` on a screen widget that should render as a full card. A copied `screens/show` that still passes `variant: :compact` keeps every widget compact. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2250).
+
 ## 2.24.0 - 2026-11-30
 
 ### Changed
@@ -761,7 +772,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.24.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.0...HEAD
+[2.25.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.24.0...v2.25.0
 [2.24.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.23.0...v2.24.0
 [2.23.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.22.0...v2.23.0
 [2.22.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.21.1...v2.22.0

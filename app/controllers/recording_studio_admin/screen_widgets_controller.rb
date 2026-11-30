@@ -28,9 +28,10 @@ module RecordingStudioAdmin
     end
 
     def render_variant
-      return unless params[:widget_render_variant].to_s == "compact"
+      requested = params[:widget_render_variant]
+      return if requested.blank?
 
-      :compact
+      RecordingStudioAdmin::Section.screen_render_variant(requested)
     end
   end
 end

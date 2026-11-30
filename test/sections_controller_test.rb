@@ -177,7 +177,7 @@ class SectionsControllerTest < Minitest::Test
     assert_equal :compact, widget.view_variant
   end
 
-  def test_screen_widget_endpoint_ignores_unsupported_render_variant
+  def test_screen_widget_endpoint_applies_a_card_render_variant
     controller = build_controller(
       params: ActionController::Parameters.new(
         screen_key: "users",
@@ -212,7 +212,52 @@ class SectionsControllerTest < Minitest::Test
     end
 
     widget = controller.instance_variable_get(:@rendered_locals).fetch(:widget)
-    assert_nil widget.view_variant
+    assert_equal :card, widget.view_variant
+  end
+
+  def test_screen_widget_endpoint_falls_back_to_compact_for_an_unknown_render_variant
+    controller = build_controller(
+      params: ActionController::Parameters.new(
+        screen_key: "users",
+        widget_key: "widgets.users.total",
+        widget_view_variant: "card",
+        widget_render_variant: "tiny"
+      )
+    )
+    expected_context = Object.new
+    resolved_widget = Struct.new(:view_variant, keyword_init: true) do
+      def with(**attributes)
+        self.class.new(view_variant: attributes.fetch(:view_variant, view_variant))
+      end
+    end.new
+
+    controller.define_singleton_method(:recording_studio_admin_context) { expected_context }
+    controller.define_singleton_method(:render) do |partial:, locals:|
+      @rendered_partial = partial
+      @rendered_locals = locals
+    end
+
+    with_singleton_stub(RecordingStudioAdmin::Resolvers::ScreenResolver, :resolve_widget,
+                        lambda { |key:, widget_key:, view_variant:, usage_index:, context:|
+                          assert_equal "users", key
+                          assert_equal "widgets.users.total", widget_key
+                          assert_equal "card", view_variant
+                          assert_nil usage_index
+                          assert_same expected_context, context
+                          resolved_widget
+                        }) do
+      controller.show
+    end
+
+    widget = controller.instance_variable_get(:@rendered_locals).fetch(:widget)
+    assert_equal :compact, widget.view_variant
+  end
+
+  def test_screen_render_variant_accepts_card_and_compact_and_falls_back
+    assert_equal :card, RecordingStudioAdmin::Section.screen_render_variant("CARD")
+    assert_equal :compact, RecordingStudioAdmin::Section.screen_render_variant(:compact)
+    assert_equal :compact, RecordingStudioAdmin::Section.screen_render_variant(nil)
+    assert_equal :compact, RecordingStudioAdmin::Section.screen_render_variant("tiny")
   end
 
   private

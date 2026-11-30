@@ -660,6 +660,64 @@ class WidgetPresenterTest < Minitest::Test
                  view.section_widget_path_args
   end
 
+  def test_helper_builds_a_card_screen_frame_src
+    view = FakeWidgetView.new
+    widget = resolved_widget(key: "widgets.users.total", view_variant: :card)
+
+    src = view.recording_studio_widget_frame_src(parent: :screen, parent_key: "users", widget: widget)
+
+    assert_includes src, "widget_view_variant=card"
+    assert_includes src, "widget_render_variant=card"
+    assert_equal :card, view.screen_widget_path_args.last[:widget_render_variant]
+  end
+
+  def test_helper_screen_frame_src_falls_back_to_compact_for_an_unknown_variant
+    view = FakeWidgetView.new
+    widget = resolved_widget(key: "widgets.users.total", view_variant: :tiny)
+
+    src = view.recording_studio_widget_frame_src(
+      parent: :screen,
+      parent_key: "users",
+      widget: widget,
+      usage_variant: "__default__"
+    )
+
+    assert_includes src, "widget_view_variant=__default__"
+    assert_includes src, "widget_render_variant=compact"
+    assert_equal :compact, view.screen_widget_path_args.last[:widget_render_variant]
+  end
+
+  def test_screen_async_frame_uses_a_declared_card_and_defaults_the_rest_to_compact
+    view = FakeWidgetView.new
+    card = resolved_widget(view_variant: :card)
+    plain = resolved_widget(view_variant: nil)
+
+    view.render_recording_studio_async_widget_frame(card, parent: :screen, parent_key: "users")
+
+    assert_equal :card, view.rendered_locals.fetch(:widget).view_variant
+    assert_equal :card, view.rendered_locals.fetch(:usage_variant)
+
+    view.render_recording_studio_async_widget_frame(plain, parent: :screen, parent_key: "users")
+
+    assert_equal :compact, view.rendered_locals.fetch(:widget).view_variant
+    assert_equal "__default__", view.rendered_locals.fetch(:usage_variant)
+
+    view.render_recording_studio_async_widget_frame(card, parent: :screen, parent_key: "users", variant: :tiny)
+
+    assert_equal :compact, view.rendered_locals.fetch(:widget).view_variant
+    assert_equal :card, view.rendered_locals.fetch(:usage_variant)
+  end
+
+  def test_section_async_frame_keeps_an_undeclared_variant
+    view = FakeWidgetView.new
+    widget = resolved_widget(view_variant: nil)
+
+    view.render_recording_studio_async_widget_frame(widget, parent: :section, parent_key: "users")
+
+    assert_nil view.rendered_locals.fetch(:widget).view_variant
+    assert_equal "__default__", view.rendered_locals.fetch(:usage_variant)
+  end
+
   def test_helper_builds_screen_async_frame_src_with_separate_usage_and_render_variants
     view = FakeWidgetView.new
     widget = resolved_widget(

@@ -12,7 +12,7 @@ module AdminScreens
     filter :status, options: -> { UserActivity.distinct.order(:status).pluck(:status) }
     filter_presentation :modal, inline_count: 2
 
-    widget "widgets.user_activity.active_users"
+    widget "widgets.user_activity.active_users", view_variant: :card
     widget "widgets.user_activity.total_activities"
     widget "widgets.user_activity.review_completion"
     widget "widgets.user_activity.most_recent_users"
