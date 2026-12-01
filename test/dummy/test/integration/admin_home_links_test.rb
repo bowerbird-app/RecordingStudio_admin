@@ -7,6 +7,42 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
   include DummyAccessTestHelpers
 
+  test "admin home frame breaks out while search and filters stay in the frame" do
+    sign_in_admin_user
+
+    get "/admin", params: { anchor_url: root_url }
+
+    assert_response :success
+    anchor = "http%3A%2F%2Fwww.example.com%2F"
+    home = "/admin/?anchor_url=#{anchor}"
+    assert_select "turbo-frame#admin-home[target=?]", "_top"
+    assert_select "form[data-turbo-frame=?]", "admin-home"
+    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", home
+    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{home}&type=sections"
+    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{home}&type=screens"
+    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{home}&type=links"
+    assert_select "a[href*='/admin/sections/']" do |links|
+      assert links.any?
+      links.each { |link| assert_nil link["data-turbo-frame"] }
+    end
+    assert_select "a[href^='/docs/']" do |links|
+      assert links.any?
+      links.each { |link| assert_nil link["data-turbo-frame"] }
+    end
+
+    get "/admin", params: { q: "install", type: "links", anchor_url: "http://www.example.com/" }
+
+    assert_response :success
+    assert_select "turbo-frame#admin-home[target=?]", "_top"
+    assert_select "form[data-turbo-frame=?]", "admin-home"
+    assert_includes response.body, "Install guide"
+    search = "#{home}&q=install"
+    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", search
+    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{search}&type=sections"
+    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{search}&type=screens"
+    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{search}&type=links"
+  end
+
   test "admin home lists registered links and leaves a hidden link off the page" do
     sign_in_admin_user
 

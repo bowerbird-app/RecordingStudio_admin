@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 2.25.1 - 2026-12-01
+
+### Fixed
+
+- Clicking a section, screen, or registered link on the admin home opens that page. The `admin-home` frame uses `target="_top"`. Search and the type filters still target `admin-home`.
+
+### Upgrade notes
+
+- A copied `home/show` keeps those links inside `admin-home` until the frame sets `target: "_top"`. Search and the type filters already set `data-turbo-frame="admin-home"`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2251).
+
 ## 2.25.0 - 2026-11-30
 
 ### Added
@@ -779,7 +789,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.1...HEAD
+[2.25.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.0...v2.25.1
 [2.25.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.24.0...v2.25.0
 [2.24.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.23.0...v2.24.0
 [2.23.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.22.0...v2.23.0

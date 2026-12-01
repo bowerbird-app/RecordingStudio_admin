@@ -1,5 +1,13 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.25.1
+
+Admin `2.25.1` sets `target="_top"` on the admin home Turbo frame.
+
+A section, screen, or registered link on that page opens as a full page. Search and the type filters still set `data-turbo-frame="admin-home"`, so those stay inside the frame.
+
+A copied `app/views/recording_studio_admin/home/show.html.erb` keeps those links inside `admin-home` until that copy sets `target: "_top"` on the frame. There is no compatibility shim.
+
 ## Upgrading to 2.25.0
 
 Admin `2.25.0` renders each screen widget with the `view_variant` declared on that screen.
