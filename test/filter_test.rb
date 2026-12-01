@@ -48,6 +48,81 @@ class FilterTest < Minitest::Test
     end
   end
 
+  def test_date_range_last_4_weeks_preset_covers_today_and_the_previous_27_days
+    definition = RecordingStudioAdmin::Definitions::FilterDefinition.new(
+      :date_range,
+      :date_range,
+      default: :last_4_weeks
+    )
+    today = Date.new(2026, 9, 8)
+
+    with_singleton_stub(Date, :current, today) do
+      value = definition.normalize({})
+      preset = definition.normalize(date_range_preset: "last_4_weeks")
+
+      assert_equal today - 27, value.start_date
+      assert_equal today, value.end_date
+      assert_equal :last_4_weeks, value.preset_key
+      assert_equal today - 27, preset.start_date
+      assert_equal today, preset.end_date
+      assert_equal :last_4_weeks, preset.preset_key
+    end
+  end
+
+  def test_skip_if_steps_aside_for_any_filter_when_the_context_says_so
+    seen = nil
+    date_range = RecordingStudioAdmin::Definitions::FilterDefinition.new(
+      :date_range,
+      :date_range,
+      field: :completed_at,
+      skip_if: lambda { |context|
+        seen = context
+        context.filter_value(:stuck).to_s == "1"
+      }
+    )
+    select = RecordingStudioAdmin::Definitions::FilterDefinition.new(
+      :status,
+      :select,
+      field: :state,
+      skip_if: ->(context) { context.filter_value(:paused) }
+    )
+    applied = false
+    custom = RecordingStudioAdmin::Definitions::FilterDefinition.new(
+      :status,
+      :select,
+      apply: lambda { |relation, _value, _context|
+        applied = true
+        relation
+      },
+      skip_if: ->(context) { context.filter_value(:paused) }
+    )
+    value = date_range.normalize(start_date: "2026-06-01", end_date: "2026-06-12")
+    relation = RelationDouble.new
+    context = RecordingStudioAdmin::Context.new
+    context.set_filter_value(:stuck, "1")
+    context.set_filter_value(:paused, true)
+
+    assert_same relation, date_range.apply(relation, value, context)
+    assert_same relation, select.apply(relation, "open", context)
+    assert_same relation, custom.apply(relation, "open", context)
+    assert_empty relation.clauses
+    refute applied
+    assert_equal "1", seen.filter_value(:stuck)
+
+    context.set_filter_value(:stuck, nil)
+    context.set_filter_value(:paused, false)
+    date_range.apply(relation, value, context)
+    select.apply(relation, "open", context)
+    custom.apply(relation, "open", context)
+    assert applied
+
+    assert_equal [
+      { completed_at: value.start_date.beginning_of_day.. },
+      { completed_at: ..value.end_date.end_of_day },
+      { state: "open" }
+    ], relation.clauses
+  end
+
   def test_date_range_uses_preset_param_when_dates_are_not_supplied
     definition = RecordingStudioAdmin::Definitions::FilterDefinition.new(
       :date_range,

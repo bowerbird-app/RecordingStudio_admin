@@ -29,6 +29,17 @@ The default is true. A section page puts Accessible avatars and + Access in the 
 
 A copied `app/views/recording_studio_admin/sections/show.html.erb` still renders them until it checks `@section.access_avatars`. A helper prepend that blanks `recording_studio_accessible_avatars` on every admin section can be deleted. Set `access_avatars false` on the one section that should hide them. There is no compatibility shim.
 
+Admin `2.25.0` lets a screen filter step aside with `skip_if:`. Every filter type accepts it. The lambda receives the screen context. `context.filter_value` is the normalized value of a filter on that screen, including one declared later.
+
+```ruby
+filter :date_range, field: :completed_at, default: :last_4_weeks,
+       skip_if: ->(context) { context.filter_value(:stuck).to_s == "1" }
+```
+
+A true result leaves that filter out of the table, the summary, the previous-period comparison, and async widget frames. Those counts stay on the same rows. The control still renders. A false result applies the filter. Screens that omit `skip_if` keep applying every filter.
+
+`:last_4_weeks` covers today and the previous 27 days. A prepend on `DateRangeFilter#apply` or `range_for_preset` that did either of these jobs can be deleted.
+
 ## Upgrading to 2.24.0
 
 Admin `2.24.0` uses compact value-axis labels on screen count charts.
