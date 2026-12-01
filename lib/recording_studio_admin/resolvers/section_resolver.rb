@@ -33,7 +33,8 @@ module RecordingStudioAdmin
           links: definition.links.filter_map { |link| link.resolve(@context) },
           widgets: resolve_section_widgets(definition),
           recordable: section_recording&.recordable,
-          recording: section_recording&.recording
+          recording: section_recording&.recording,
+          access_avatars: definition.access_avatars
         )
       end
 

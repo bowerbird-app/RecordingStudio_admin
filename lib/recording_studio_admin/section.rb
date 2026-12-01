@@ -15,7 +15,8 @@ module RecordingStudioAdmin
 
   class Section < Definitions::Base
     class << self
-      attr_reader :links_value, :widget_keys_value, :recordable_definition_value, :availability_scope_value
+      attr_reader :links_value, :widget_keys_value, :recordable_definition_value, :availability_scope_value,
+                  :access_avatars_value
 
       def inherited(subclass)
         super
@@ -23,6 +24,7 @@ module RecordingStudioAdmin
         subclass.instance_variable_set(:@widget_keys_value, [])
         subclass.instance_variable_set(:@recordable_definition_value, nil)
         subclass.instance_variable_set(:@availability_scope_value, nil)
+        subclass.instance_variable_set(:@access_avatars_value, nil)
       end
 
       def link(name, text:, url:, style: :secondary, visible_if: nil)
@@ -67,6 +69,11 @@ module RecordingStudioAdmin
       def availability_scope(value = nil, &block)
         @availability_scope_value = block || normalize_availability_scope(value) if value || block
         @availability_scope_value || DEFAULT_SECTION_AVAILABILITY_SCOPE
+      end
+
+      def access_avatars(value = nil)
+        @access_avatars_value = normalize_access_avatars(value) unless value.nil?
+        @access_avatars_value.nil? || @access_avatars_value
       end
 
       def links
@@ -120,6 +127,12 @@ module RecordingStudioAdmin
       return normalized if SECTION_AVAILABILITY_SCOPES.include?(normalized)
 
       raise InvalidDefinition, "Section availability_scope has unsupported value #{value.inspect}"
+    end
+
+    def self.normalize_access_avatars(value)
+      return value if [true, false].include?(value)
+
+      raise InvalidDefinition, "Section access_avatars has unsupported value #{value.inspect}"
     end
   end
 end

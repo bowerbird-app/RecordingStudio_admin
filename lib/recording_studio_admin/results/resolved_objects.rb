@@ -70,7 +70,8 @@ module RecordingStudioAdmin
     end
     ResolvedSectionListItem = Data.define(:key, :title, :subtitle, :icon, :url)
     ResolvedAvailableSection = Data.define(:key, :title, :subtitle, :icon, :url, :availability_scope)
-    ResolvedSection = Data.define(:key, :title, :subtitle, :icon, :links, :widgets, :recordable, :recording)
+    ResolvedSection = Data.define(:key, :title, :subtitle, :icon, :links, :widgets, :recordable, :recording,
+                                  :access_avatars)
     ResolvedScreen = Data.define(
       :key,
       :title,

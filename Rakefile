@@ -22,6 +22,7 @@ DUMMY_APP_TEST_FILES = %w[
   test/integration/admin_csrf_test.rb
   test/integration/admin_home_links_test.rb
   test/integration/admin_section_rendering_test.rb
+  test/integration/section_access_avatars_test.rb
   test/integration/dummy_access_enforcement_test.rb
   test/integration/exportable_current_actor_test.rb
   test/integration/filter_fields_render_test.rb

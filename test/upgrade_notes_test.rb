@@ -41,6 +41,34 @@ class UpgradeNotesTest < Minitest::Test
     assert changelog.index("## 2.25.0") < changelog.index("## 2.24.0")
   end
 
+  def test_docs_cover_the_2_25_0_section_access_avatars
+    upgrading = File.read(File.join(ROOT, "docs/UPGRADING.md"))
+    changelog = File.read(File.join(ROOT, "CHANGELOG.md"))
+    readme = File.read(File.join(ROOT, "README.md"))
+    version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
+    section_definition = File.read(File.join(ROOT, "lib/recording_studio_admin/section.rb"))
+    show = File.read(File.join(ROOT, "app/views/recording_studio_admin/sections/show.html.erb"))
+    jobs = File.read(File.join(ROOT, "test/dummy/app/admin/jobs/section.rb"))
+    section = upgrading.split("## Upgrading to 2.25.0", 2).last.split("## Upgrading to 2.24.0", 2).first
+    release_notes = changelog.split("## 2.24.0", 2).first
+
+    assert_includes version, 'VERSION = "2.25.0"'
+    assert_includes section_definition, "def access_avatars"
+    assert_includes show, "@section.access_avatars"
+    assert_includes jobs, "access_avatars false"
+    assert_includes section, "access_avatars false"
+    assert_includes section, "There is no compatibility shim."
+    assert_includes readme, "docs/UPGRADING.md#upgrading-to-2250"
+    assert_includes readme, "access_avatars false"
+    assert_includes release_notes, "## 2.25.0"
+    assert_includes release_notes, "### Added"
+    assert_includes release_notes, "### Upgrade notes"
+    assert_includes release_notes, "docs/UPGRADING.md#upgrading-to-2250"
+    assert_includes changelog, "compare/v2.24.0...v2.25.0"
+    assert_includes changelog, "compare/v2.25.0...HEAD"
+    assert changelog.index("## 2.25.0") < changelog.index("## 2.24.0")
+  end
+
   def test_docs_cover_the_2_24_0_compact_count_chart_ticks
     upgrading = File.read(File.join(ROOT, "docs/UPGRADING.md"))
     changelog = File.read(File.join(ROOT, "CHANGELOG.md"))
