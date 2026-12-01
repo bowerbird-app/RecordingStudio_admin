@@ -81,7 +81,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.25.0", 2).last.split("## Upgrading to 2.24.0", 2).first
     release_notes = changelog.split("## 2.24.0", 2).first
 
-    assert_includes version, 'VERSION = "2.25.0"'
+    assert_includes version, 'VERSION = "2.25.1"'
     assert_includes section_definition, "def access_avatars"
     assert_includes show, "@section.access_avatars"
     assert_includes jobs, "access_avatars false"
@@ -94,7 +94,7 @@ class UpgradeNotesTest < Minitest::Test
     assert_includes release_notes, "### Upgrade notes"
     assert_includes release_notes, "docs/UPGRADING.md#upgrading-to-2250"
     assert_includes changelog, "compare/v2.24.0...v2.25.0"
-    assert_includes changelog, "compare/v2.25.0...HEAD"
+    assert_includes changelog, "compare/v2.25.0...v2.25.1"
     assert changelog.index("## 2.25.0") < changelog.index("## 2.24.0")
   end
 
@@ -107,7 +107,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.25.0", 2).last.split("## Upgrading to 2.24.0", 2).first
     release_notes = changelog.split("## 2.24.0", 2).first
 
-    assert_includes version, 'VERSION = "2.25.0"'
+    assert_includes version, 'VERSION = "2.25.1"'
     assert_includes filter_definition, "options[:skip_if]"
     assert_includes section, "skip_if:"
     assert_includes section, "filter_value"
@@ -120,7 +120,7 @@ class UpgradeNotesTest < Minitest::Test
     assert_includes release_notes, "### Upgrade notes"
     assert_includes release_notes, "docs/UPGRADING.md#upgrading-to-2250"
     assert_includes changelog, "compare/v2.24.0...v2.25.0"
-    assert_includes changelog, "compare/v2.25.0...HEAD"
+    assert_includes changelog, "compare/v2.25.0...v2.25.1"
     assert changelog.index("## 2.25.0") < changelog.index("## 2.24.0")
   end
 
