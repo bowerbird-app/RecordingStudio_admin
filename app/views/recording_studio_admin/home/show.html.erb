@@ -11,7 +11,7 @@
     <%= render FlatPack::PageTitle::Component.new(title: home_title, subtitle: home_subtitle) %>
   <% end %>
 
-  <%= turbo_frame_tag "admin-home" do %>
+  <%= turbo_frame_tag "admin-home", target: "_top" do %>
   <div class="space-y-4">
     <% search_query_params = request.query_parameters.symbolize_keys.slice(:anchor_url, :q) %>
     <% search_type_url = lambda do |type|

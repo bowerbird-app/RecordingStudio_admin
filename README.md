@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.25.1` sets `target="_top"` on the admin home Turbo frame. A section, screen, or registered link opens as a full page. Search and the type filters still set `data-turbo-frame="admin-home"`. A copied `home/show` keeps those links inside the frame until it sets `target: "_top"`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2251).
+
 Admin `2.25.0` renders a screen widget with its declared `view_variant`. Omit it and the widget stays compact. `:card` renders the full card. The async widget frame and `ScreenWidgetsController` accept `card` and `compact`. Any other `widget_render_variant` renders compact. A copied `screens/show` that still passes `variant: :compact` for every widget keeps every widget compact. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2250).
 
 Admin `2.25.0` adds `access_avatars` on a section. The default is true, so a section page still shows Accessible avatars and + Access. `access_avatars false` hides both on that section. A copied `sections/show` still shows them until it checks `@section.access_avatars`. A helper prepend that blanks avatars on every section can be deleted. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2250).
