@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.26.0` adds `column:` on a `:within` filter. It defaults to `:id`. `column: :recording_id` narrows rows that store a recording id on another column. The ids still come from the within catalog. Downloadable can replace its `WithinLogFilter` prepend with that option. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2260).
+
 Admin `2.25.1` sets `target="_top"` on the admin home Turbo frame. A section, screen, or registered link opens as a full page. Search and the type filters still set `data-turbo-frame="admin-home"`. A copied `home/show` keeps those links inside the frame until it sets `target: "_top"`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2251).
 
 Admin `2.25.0` renders a screen widget with its declared `view_variant`. Omit it and the widget stays compact. `:card` renders the full card. The async widget frame and `ScreenWidgetsController` accept `card` and `compact`. Any other `widget_render_variant` renders compact. A copied `screens/show` that still passes `variant: :compact` for every widget keeps every widget compact. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2250).
@@ -797,6 +799,14 @@ url: ->(context) { context.scoped_screen_path(:downloads, recordable_type: "Imag
 ```
 
 `:within` choices come from one catalog. A row must match the filter's recordable type, sit in the kept access subtree, and be allowed for the current actor. The blank option is All. `all_label:` replaces the default "All press kits" text. `name:` sets the item label. A blank param and an unknown id are ignored. Trashed rows, and kept rows under a trashed ancestor, are left out. `config.within_search_threshold` defaults to 20. Above that, the select searches `GET screens/:key/filters/:filter_key/options`. `config.max_scoped_recordings` defaults to `5_000`. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2120).
+
+`column:` chooses which column those catalog ids match. It defaults to `id`, which is the right column when the screen lists recordings.
+
+```ruby
+filter :press_kit, type: :within, recordable_type: "PressKit", column: :recording_id
+```
+
+`column:` is a Symbol or a String. An unknown id, or an id outside the catalog, is ignored. Several `:within` filters intersect. The column is used for the table, the summary, and the previous-period count. Omit `column:` when the screen lists recordings. `WithinCatalog.narrow` matches the recordings relation on `id`. Recording Studio Downloadable can pass `column: :recording_id` and delete its `WithinLogFilter` prepend. The prepend keeps working until then.
 
 Select filters pass FlatPack select search options through to the component. Use `searchable`, `search_mode`,
 `search_param`, and `search_endpoint` with a declared `values` or `options` collection:
