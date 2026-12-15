@@ -1,5 +1,17 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.26.0
+
+Admin `2.26.0` adds `column:` on a `:within` filter. Omit it and the filter still matches `id`.
+
+```ruby
+filter :press_kit, type: :within, recordable_type: "PressKit", column: :recording_id
+```
+
+Use `column:` when the screen rows are not recordings. The ids still come from the within catalog. An unknown id or an id outside that catalog is ignored. `column:` must be a Symbol or a String. Several `:within` filters still intersect. The same column is used for the table, the summary, and the previous-period count.
+
+Recording Studio Downloadable can delete its `WithinLogFilter` prepend and pass `column: :recording_id` on the download log filters. The prepend keeps working until that change. There is no compatibility shim.
+
 ## Upgrading to 2.25.1
 
 Admin `2.25.1` sets `target="_top"` on the admin home Turbo frame.

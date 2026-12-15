@@ -121,6 +121,38 @@ class ScopedScreenTest < Minitest::Test
     assert_includes error.message, "Image"
   end
 
+  def test_within_filter_accepts_a_column_name_and_rejects_other_types
+    screen = Class.new(RecordingStudioAdmin::Screen)
+    screen.filter :press_kit, type: :within, recordable_type: "PressKit", column: :recording_id
+    named = Class.new(RecordingStudioAdmin::Screen)
+    named.filter :press_kit, type: :within, recordable_type: "PressKit", column: "recording_id"
+
+    assert_equal :recording_id, screen.filters.last.options[:column]
+    assert_equal "recording_id", named.filters.last.options[:column]
+
+    [1, nil, [], {}].each do |column|
+      error = assert_raises(RecordingStudioAdmin::InvalidDefinition) do
+        Class.new(RecordingStudioAdmin::Screen).filter(
+          :press_kit,
+          type: :within,
+          recordable_type: "PressKit",
+          column: column
+        )
+      end
+      assert_includes error.message, "column must be a Symbol or String"
+    end
+
+    error = assert_raises(RecordingStudioAdmin::InvalidDefinition) do
+      Class.new(RecordingStudioAdmin::Screen).filter(
+        :press_kit,
+        type: :within,
+        recordable_type: "PressKit",
+        column: ""
+      )
+    end
+    assert_includes error.message, "column must be a Symbol or String"
+  end
+
   def test_within_all_label_and_name_callables
     labeled = Class.new(RecordingStudioAdmin::Screen)
     labeled.filter :press_kit, type: :within, label: "Press kit", recordable_type: "PressKit",

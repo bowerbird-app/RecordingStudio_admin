@@ -45,6 +45,16 @@ module RecordingStudioAdmin
     def validate_within_filter!(key, options)
       options[:recordable_type] = validated_within_type(key, options[:recordable_type])
       reject_reserved_within_param!(key, options)
+      validate_within_column!(key, options)
+    end
+
+    def validate_within_column!(key, options)
+      return unless options.key?(:column)
+
+      column = options[:column]
+      return if (column.is_a?(Symbol) || column.is_a?(String)) && !column.to_s.empty?
+
+      raise InvalidDefinition, "filter #{key} column must be a Symbol or String"
     end
 
     def validated_within_type(key, raw)

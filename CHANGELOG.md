@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 2.26.0 - 2026-12-15
+
+### Added
+
+- `column:` on a `:within` filter. It defaults to `:id`. Set `column: :recording_id` when the screen rows are not recordings. The ids still come from the within catalog. An unknown id or an id outside that catalog is ignored.
+
+### Upgrade notes
+
+- Pass `column: :recording_id` instead of prepending `WithinFilter` when a screen matches a recording id stored on another column. Recording Studio Downloadable can replace its `WithinLogFilter` prepend with that option. Screens that omit `column:` still match `id`. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2260).
+
 ## 2.25.1 - 2026-12-01
 
 ### Fixed
@@ -789,7 +799,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.26.0...HEAD
+[2.26.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.1...v2.26.0
 [2.25.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.0...v2.25.1
 [2.25.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.24.0...v2.25.0
 [2.24.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.23.0...v2.24.0

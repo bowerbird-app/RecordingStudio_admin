@@ -18,7 +18,16 @@ module RecordingStudioAdmin
         return relation if value.nil?
         return relation unless relation.respond_to?(:where)
 
-        relation.where(id: context.within_catalog_for(@definition).subtree_ids(value))
+        relation.where(within_column => context.within_catalog_for(@definition).subtree_ids(value))
+      end
+
+      private
+
+      def within_column
+        column = @definition.options[:column]
+        return :id if column.nil?
+
+        column
       end
     end
   end
