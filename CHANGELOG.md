@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 2.27.1 - 2026-12-17
+
+### Fixed
+
+- Page nav action buttons use `size: :md` for primary, secondary, and destructive.
+
+### Changed
+
+- Development and dummy Gemfiles pin Flatpack tag `v0.3.8`. The gemspec stays `>= 0.2.4`.
+
+### Upgrade notes
+
+- No host action is needed. A copied `shared/_page_nav` keeps `:sm` until that copy uses `:md`. Recording Studio's default layout still draws these buttons at `:sm`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2271).
+
 ## 2.27.0 - 2026-12-17
 
 ### Added
@@ -809,7 +823,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.1...HEAD
+[2.27.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.0...v2.27.1
 [2.27.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.26.0...v2.27.0
 [2.26.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.1...v2.26.0
 [2.25.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.0...v2.25.1

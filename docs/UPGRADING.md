@@ -1,5 +1,15 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.27.1
+
+Admin `2.27.1` renders page nav action buttons at medium size when the page uses `shared/_page_nav`.
+
+Primary, secondary, and destructive each pass `size: :md`. Back and close stay medium.
+
+No host action is needed. A copied `app/views/recording_studio_admin/shared/_page_nav.html.erb` keeps `size: :sm` until that copy uses `size: :md`. Recording Studio's default layout draws these buttons itself and still passes `size: :sm`. There is no compatibility shim.
+
+Development and dummy Gemfiles pin Flatpack tag `v0.3.8` (`~> 0.2`). The gemspec stays `>= 0.2.4`.
+
 ## Upgrading to 2.27.0
 
 Admin `2.27.0` filters the admin home search in the browser.
