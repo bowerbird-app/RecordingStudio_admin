@@ -12,6 +12,7 @@ en:
         results_count:
           one: "1 result"
           other: "%{count} results"
+        filter_label: "Filter"
         filter_all: "All"
         filter_sections: "Sections"
         filter_screens: "Screens"

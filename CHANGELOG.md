@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 2.28.0 - 2026-12-17
+
+### Changed
+
+- The admin home type filter is a dropdown in the search field. `FlatPack::Search::Component` renders it with `with_trailing`. The separate All, Sections, Screens, and Links buttons are gone.
+- Gemspec `flat_pack` is `>= 0.5.10`. Development and dummy Gemfiles pin tag `v0.5.10`.
+
+### Upgrade notes
+
+- Hosts need Flatpack `>= 0.5.10`. A copied `home/show` keeps the type buttons until it uses the trailing select. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2280).
+
 ## 2.27.1 - 2026-12-17
 
 ### Fixed
@@ -823,7 +834,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.28.0...HEAD
+[2.28.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.1...v2.28.0
 [2.27.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.0...v2.27.1
 [2.27.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.26.0...v2.27.0
 [2.26.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.1...v2.26.0

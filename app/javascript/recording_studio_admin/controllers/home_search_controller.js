@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "item", "results", "emptySearch", "emptySections", "status", "typeButton"]
+  static targets = ["input", "item", "results", "emptySearch", "emptySections", "status", "type"]
 
   static values = {
     type: { type: String, default: "all" },
@@ -15,17 +15,19 @@ export default class extends Controller {
   }
 
   filter(event) {
+    if (event && this.hasTypeTarget && event.target === this.typeTarget) {
+      this.typeValue = this.typeTarget.value
+    }
+
     this.apply()
     if (event) this.writeUrl()
   }
 
   selectType(event) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return
-
-    event.preventDefault()
-    this.typeValue = event.currentTarget.dataset.type || "all"
+    const select = event && event.currentTarget
+    if (select && typeof select.value === "string") this.typeValue = select.value
     this.apply()
-    this.writeUrl()
+    if (event) this.writeUrl()
   }
 
   preventSubmit(event) {
@@ -122,15 +124,8 @@ export default class extends Controller {
   }
 
   markType(type) {
-    this.typeButtonTargets.forEach((button) => {
-      const selected = (button.dataset.type || "all") === type
-      button.dataset.fpStyle = selected ? "primary" : "secondary"
-      button.classList.toggle("fp-button-raised", selected)
-      button.classList.toggle("fp-button-flat", !selected)
-      button.classList.toggle("fp-button-current", selected)
-      if (selected) button.setAttribute("aria-current", "page")
-      else button.removeAttribute("aria-current")
-    })
+    if (!this.hasTypeTarget) return
+    if (this.typeTarget.value !== type) this.typeTarget.value = type
   }
 
   announce(query, count) {
@@ -181,8 +176,21 @@ export default class extends Controller {
   }
 
   get query() {
-    if (!this.hasInputTarget) return ""
+    const field = this.searchField()
+    if (!field || typeof field.value !== "string") return ""
 
-    return this.inputTarget.value.trim().toLowerCase()
+    return field.value.trim().toLowerCase()
+  }
+
+  searchField() {
+    const root = this.element
+    if (root && typeof root.querySelector === "function") {
+      const named = root.querySelector("input[name='q']")
+      if (named) return named
+    }
+
+    if (this.hasInputTarget) return this.inputTarget
+
+    return null
   }
 }

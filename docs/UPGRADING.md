@@ -1,5 +1,15 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.28.0
+
+Admin `2.28.0` requires Flatpack `>= 0.5.10`. Development and dummy Gemfiles pin tag `v0.5.10` (`~> 0.2`).
+
+The admin home type filter is a `<select name="type">` inside `FlatPack::Search::Component`'s trailing slot. The choices stay All, Sections, Screens, and Links. The search field uses `name: "q"` and `max_width: :none`. It does not pass `items` or `search_url`, so Flatpack does not open its own results list.
+
+Typing still filters the rows already on the page and updates the address bar with `history.replaceState`. Choosing a type does the same once a query is present. An empty query still lists registered links, then sections. `?q=` and `type=` still filter on the server. With JavaScript off, submitting the form sends both fields.
+
+No host action is needed for the engine view. A copied `app/views/recording_studio_admin/home/show.html.erb` keeps the separate type buttons until that copy uses `FlatPack::Search::Component` and `with_trailing`. Hosts on Flatpack older than `0.5.10` must upgrade. There is no compatibility shim.
+
 ## Upgrading to 2.27.1
 
 Admin `2.27.1` renders page nav action buttons at medium size when the page uses `shared/_page_nav`.

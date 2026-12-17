@@ -12,12 +12,6 @@
   <% end %>
 
   <%= turbo_frame_tag "admin-home", target: "_top" do %>
-  <% search_query_params = request.query_parameters.symbolize_keys.slice(:anchor_url, :q) %>
-  <% search_type_url = lambda do |type|
-       query = search_query_params.dup
-       query[:type] = type unless type == "all"
-       query.any? ? "#{request.path}?#{query.to_query}" : request.path
-     end %>
   <% status_text = if @search_query.present? && @home_search.visible_count.zero?
        t("recording_studio.admin.home.empty_search", default: "Nothing matches that search.")
      else
@@ -39,40 +33,31 @@
     data-recording-studio-admin--home-search-empty-search-value="<%= t("recording_studio.admin.home.empty_search", default: "Nothing matches that search.") %>"
     data-action="input->recording-studio-admin--home-search#filter search->recording-studio-admin--home-search#filter submit->recording-studio-admin--home-search#preventSubmit"
   >
-    <form action="<%= request.path %>" method="get" class="space-y-4" data-turbo-frame="admin-home">
+    <form action="<%= request.path %>" method="get" data-turbo-frame="admin-home">
       <% if params[:anchor_url].present? %>
         <%= hidden_field_tag :anchor_url, params[:anchor_url] %>
       <% end %>
 
-      <% if @search_type != "all" %>
-        <%= hidden_field_tag :type, @search_type %>
-      <% end %>
-
-      <%= render FlatPack::SearchInput::Component.new(
-        name: :q,
+      <%= render FlatPack::Search::Component.new(
+        name: "q",
         value: @search_query,
-        label: t("recording_studio.admin.home.search_label", default: "Search"),
+        max_width: :none,
         placeholder: t("recording_studio.admin.home.search_placeholder", default: "Search sections, screens, and links"),
-        data: { recording_studio_admin__home_search_target: "input" }
-      ) %>
-    </form>
-
-    <%= render FlatPack::ButtonGroup::Component.new do |group| %>
-      <% type_labels.each do |type_name, label| %>
-        <% group.button(render(FlatPack::Button::Component.new(
-             text: label,
-             href: search_type_url.call(type_name),
-             style: (@search_type == type_name ? :primary : :secondary),
-             current: @search_type == type_name,
-             data: {
-               turbo_frame: "admin-home",
-               type: type_name,
-               action: "click->recording-studio-admin--home-search#selectType",
-               recording_studio_admin__home_search_target: "typeButton"
-             }
-           ))) %>
+        aria: { label: t("recording_studio.admin.home.search_label", default: "Search") }
+      ) do |search| %>
+        <% search.with_trailing do %>
+          <%= select_tag(
+            "type",
+            options_for_select(type_labels.map { |type_name, label| [label, type_name] }, @search_type),
+            aria: { label: t("recording_studio.admin.home.filter_label", default: "Filter") },
+            data: {
+              recording_studio_admin__home_search_target: "type",
+              action: "change->recording-studio-admin--home-search#selectType"
+            }
+          ) %>
+        <% end %>
       <% end %>
-    <% end %>
+    </form>
 
     <%= render FlatPack::Text::Component.new(
       text: status_text,
