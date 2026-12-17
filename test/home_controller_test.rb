@@ -56,6 +56,20 @@ class HomeControllerTest < Minitest::Test
     assert_empty controller.instance_variable_get(:@browse_links)
     screen = controller.instance_variable_get(:@matching_admin_items).first
     assert_equal "Users", controller.home_row_subtitle(screen)
+
+    search = controller.instance_variable_get(:@home_search)
+    visible = search.rows.reject(&:hidden)
+    visible_keys = visible.map { |row| row.data.fetch(:key) }
+    assert_equal ["user_sign_ins"], visible_keys
+    assert_equal "Users", visible.first.subtitle
+    assert_equal "screen user sign-ins access", visible.first.data.fetch(:search_text)
+    hidden = search.rows.select(&:hidden)
+    assert_includes hidden.map { |row| row.data.fetch(:key) }, "docs"
+    assert_includes hidden.map { |row| row.data.fetch(:key) }, "api_requests"
+    assert hidden.select { |row| row.data[:browse_section] == "true" }.all?(&:hidden)
+    assert_equal 1, search.visible_count
+    assert search.empty_search_hidden?
+    refute search.list_hidden?
   end
 
   def test_show_ranks_matches_by_title_before_description
@@ -111,6 +125,11 @@ class HomeControllerTest < Minitest::Test
     assert_equal %w[docs status], links.map(&:key)
     assert_equal "Outside", links.last.group
     assert_empty controller.instance_variable_get(:@matching_admin_items)
+
+    visible = controller.instance_variable_get(:@home_search).rows.reject(&:hidden)
+    visible_keys = visible.map { |row| row.data.fetch(:key) }
+    assert_equal %w[docs status], visible_keys
+    assert(visible.all? { |row| row.data.fetch(:type) == "link" })
   end
 
   def test_show_type_filter_can_keep_only_links

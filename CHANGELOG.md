@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 2.27.0 - 2026-12-17
+
+### Added
+
+- The admin home search filters the sections, screens, and links already on the page. Typing updates the address bar and does not request the server.
+
+### Upgrade notes
+
+- No host action is needed. `?q=` and `type=` still filter on the server. A copied `home/show` keeps submitting on each keystroke until it matches the gem view. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2270).
+
 ## 2.26.0 - 2026-12-15
 
 ### Added
@@ -799,7 +809,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.26.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.0...HEAD
+[2.27.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.26.0...v2.27.0
 [2.26.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.1...v2.26.0
 [2.25.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.25.0...v2.25.1
 [2.25.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.24.0...v2.25.0

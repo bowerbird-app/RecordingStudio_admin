@@ -1,4 +1,6 @@
 <% item_options = { href: preserve_anchor_url(item.url), hover: true } %>
+<% item_options[:hidden] = true if local_assigns[:hidden] %>
+<% item_options[:data] = data if local_assigns[:data] %>
 <% if item.icon.present? %>
   <% item_options[:leading] = render(FlatPack::Shared::IconComponent.new(name: item.icon, size: :md, class: "text-[var(--surface-muted-content-color)]")) %>
 <% end %>

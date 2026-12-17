@@ -11,6 +11,7 @@ module RecordingStudioAdmin
       @admin_items = recording_studio_admin_context.available_admin_items(include: %i[sections screens links])
       @browse_links = browse_links
       @matching_admin_items = ranked_matches
+      @home_search = home_search
     end
 
     # A screen row keeps its parent section as the subtitle, in place of a group heading.
@@ -69,6 +70,96 @@ module RecordingStudioAdmin
       return section.title.to_s if section
 
       @sections.find { |item| item.key.to_s == normalized }&.title.to_s
+    end
+
+    def home_search
+      SearchRows.new(
+        items: @admin_items,
+        sections: @sections,
+        links: @browse_links,
+        matches: @matching_admin_items,
+        query: @search_query,
+        subtitle_for: method(:home_row_subtitle)
+      )
+    end
+  end
+
+  class HomeController
+    class SearchRows
+      Row = Data.define(:item, :type, :subtitle, :hidden, :data)
+
+      def initialize(items:, sections:, links:, matches:, query:, subtitle_for:)
+        @items = items
+        @sections = sections
+        @links = links
+        @matches = matches
+        @query = query.to_s
+        @subtitle_for = subtitle_for
+      end
+
+      def rows
+        @rows ||= @query.present? ? search_rows : browse_rows
+      end
+
+      def list_hidden?
+        visible_count.zero?
+      end
+
+      def empty_search_hidden?
+        @query.blank? || @matches.any?
+      end
+
+      def empty_sections_hidden?
+        @query.present? || @sections.any?
+      end
+
+      def visible_count
+        @visible_count ||= rows.count { |row| !row.hidden }
+      end
+
+      private
+
+      def search_rows
+        hidden_items = @items.reject { |item| @matches.include?(item) }
+        shown = @matches.map { |item| admin_row(item, hidden: false) }
+        shown + hidden_items.map { |item| admin_row(item, hidden: true) } + browse_section_rows(hidden: true)
+      end
+
+      def browse_rows
+        concealed = @items.reject { |item| item.type == :link }
+        shown_links = @links.map { |item| admin_row(item, hidden: false) }
+        shown_links + browse_section_rows(hidden: false) + concealed.map { |item| admin_row(item, hidden: true) }
+      end
+
+      def browse_section_rows(hidden:)
+        @sections.map { |section| browse_row(section, hidden: hidden) }
+      end
+
+      def admin_row(item, hidden:)
+        Row.new(item: item, type: item.type, subtitle: @subtitle_for.call(item), hidden: hidden,
+                data: item_data(item, type: item.type))
+      end
+
+      def browse_row(section, hidden:)
+        Row.new(item: section, type: :section, subtitle: section.subtitle, hidden: hidden,
+                data: item_data(section, type: :section).merge(browse_section: "true", search_text: ""))
+      end
+
+      def item_data(item, type:)
+        {
+          recording_studio_admin__home_search_target: "item",
+          title: item.title.to_s,
+          search_text: searchable_text(item),
+          type: type.to_s,
+          key: item.key.to_s
+        }
+      end
+
+      def searchable_text(item)
+        return "" unless item.respond_to?(:search_text)
+
+        item.search_text.to_s
+      end
     end
   end
 end
