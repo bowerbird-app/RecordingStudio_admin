@@ -1225,14 +1225,14 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'id="screen-filters-modal"'
     assert_includes response.body, 'id="screen-filters-mobile-form"'
     assert_includes response.body, 'data-turbo-frame="screen-filters"'
-    assert_includes response.body, "px-[var(--button-padding-x-lg)]"
+    assert_includes response.body, "px-[var(--control-padding-x-lg)]"
     assert_select "#screen-filters button[data-modal-id='screen-filters-modal'] span.inline-flex", text: "1"
 
     get "/admin/screens/api_requests", params: { anchor_url: root_url, search: "requests" }, headers: { "Turbo-Frame" => "screen-filters" }
 
     assert_response :success
     assert_includes response.body, '<turbo-frame id="screen-filters">'
-    assert_includes response.body, "px-[var(--button-padding-x-lg)]"
+    assert_includes response.body, "px-[var(--control-padding-x-lg)]"
     assert_select "#screen-filters button[data-modal-id='screen-filters-modal'] span.inline-flex", text: "1"
   end
 

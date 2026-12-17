@@ -83,10 +83,10 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/flatpack.git
-  revision: b605710a3195846ac015fb0ea21794dfc146c4d9
-  tag: v0.2.4
+  revision: 4d87242cf1efa9731e7ed3baa8e7f6c790388b98
+  tag: v0.3.8
   specs:
-    flat_pack (0.2.4)
+    flat_pack (0.3.8)
       pagy (~> 9.0)
       rails (>= 7.1, < 9)
       tailwind_merge (>= 1.5.2, < 2)
@@ -95,7 +95,7 @@ GIT
 PATH
   remote: ../..
   specs:
-    recording_studio_admin (2.27.0)
+    recording_studio_admin (2.27.1)
       flat_pack (>= 0.2.4)
       rails (~> 8.1.0)
       recording_studio (>= 7.0.0, < 8.0)
