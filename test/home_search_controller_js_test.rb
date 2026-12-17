@@ -44,27 +44,6 @@ class HomeSearchControllerJsTest < Minitest::Test
       }
     }
 
-    function classList() {
-      const names = new Set()
-      return {
-        toggle(name, force) {
-          if (force) names.add(name)
-          else names.delete(name)
-        },
-        contains(name) { return names.has(name) }
-      }
-    }
-
-    function button(type) {
-      return {
-        dataset: { type, fpStyle: type === "all" ? "primary" : "secondary" },
-        classList: classList(),
-        attributes: {},
-        setAttribute(name, value) { this.attributes[name] = value },
-        removeAttribute(name) { delete this.attributes[name] }
-      }
-    }
-
     function row({ title, searchText, type, key, browseSection = false }) {
       return {
         hidden: false,
@@ -101,21 +80,28 @@ class HomeSearchControllerJsTest < Minitest::Test
     const status = { textContent: "" }
     const emptySearch = { hidden: true }
     const emptySections = { hidden: true }
-    const buttons = ["all", "sections", "screens", "links"].map(button)
+    const typeSelect = { value: "all" }
 
     const controller = new HomeSearchController()
+    controller.element = {
+      querySelector(selector) {
+        if (selector === "input[name='q']") return input
+        return null
+      }
+    }
     controller.itemTargets = items
     controller.hasResultsTarget = true
     controller.resultsTarget = list
     controller.hasInputTarget = true
-    controller.inputTarget = input
+    controller.inputTarget = {}
     controller.hasStatusTarget = true
     controller.statusTarget = status
     controller.hasEmptySearchTarget = true
     controller.emptySearchTarget = emptySearch
     controller.hasEmptySectionsTarget = true
     controller.emptySectionsTarget = emptySections
-    controller.typeButtonTargets = buttons
+    controller.hasTypeTarget = true
+    controller.typeTarget = typeSelect
     controller.typeValue = "all"
     controller.resultsOneValue = "1 result"
     controller.resultsOtherValue = "COUNT_TOKEN results"
@@ -147,21 +133,25 @@ class HomeSearchControllerJsTest < Minitest::Test
     }
     if (requests !== 0) throw new Error("typing requested")
 
-    const screensClick = {
-      button: 0,
-      prevented: false,
-      preventDefault() { this.prevented = true },
-      currentTarget: buttons.find((entry) => entry.dataset.type === "screens")
-    }
-    controller.selectType(screensClick)
+    typeSelect.value = "screens"
+    controller.filter({ type: "input", target: typeSelect })
+    if (typeSelect.value !== "screens") throw new Error(`select input reset type to ${typeSelect.value}`)
+    if (controller.typeValue !== "screens") throw new Error(`select input left type ${controller.typeValue}`)
+    const screensChange = { currentTarget: typeSelect, target: typeSelect }
+    controller.selectType(screensChange)
     const screens = list.children.filter((item) => !item.hidden).map((item) => item.dataset.key)
-    if (!screensClick.prevented) throw new Error("type click was not cancelled")
     if (screens.join(",") !== "log") throw new Error(`screens ${screens.join(",")}`)
-    if (buttons.find((entry) => entry.dataset.type === "screens").dataset.fpStyle !== "primary") {
-      throw new Error("screens tab was not selected")
-    }
+    if (typeSelect.value !== "screens") throw new Error(`type select ${typeSelect.value}`)
     if (replacements.at(-1) !== "/admin?anchor_url=http%3A%2F%2Fexample.test%2F&q=install&type=screens") {
       throw new Error(`type url ${replacements.at(-1)}`)
+    }
+
+    typeSelect.value = "all"
+    controller.selectType({ currentTarget: typeSelect })
+    const allAgain = list.children.filter((item) => !item.hidden).map((item) => item.dataset.key)
+    if (allAgain.join(",") !== "exact,guide,log,reinstall,notes") throw new Error(`all ${allAgain.join(",")}`)
+    if (replacements.at(-1) !== "/admin?anchor_url=http%3A%2F%2Fexample.test%2F&q=install") {
+      throw new Error(`cleared type url ${replacements.at(-1)}`)
     }
 
     input.value = "zzzz"

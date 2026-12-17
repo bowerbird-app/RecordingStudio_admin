@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.28.0` puts the admin home type filter in the search field. The control is a dropdown for All, Sections, Screens, and Links. Typing still filters on the page. `?q=` and `type=` still filter on the server. With JavaScript off, submitting the form sends both fields. Hosts need Flatpack `>= 0.5.10`. Development and dummy pins use tag `v0.5.10`. A copied `home/show` keeps the separate type buttons until it uses the trailing select. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2280).
+
 Admin `2.27.1` renders page nav action buttons at medium size. Primary, secondary, and destructive use `size: :md`. No host action is needed. A copied `shared/_page_nav` keeps `:sm` until that copy uses `:md`. Recording Studio's default layout still draws these buttons at `:sm`. Development and dummy pins use Flatpack tag `v0.3.8`. The gemspec stays `>= 0.2.4`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2271).
 
 Admin `2.27.0` filters the admin home in the browser. The page embeds the sections, screens, and links the current actor may open, and typing filters those rows without a request. `?q=` and `type=` still filter on the server. No host action is needed. A copied `home/show` keeps submitting on each keystroke until it is updated. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2270).
@@ -298,7 +300,7 @@ Runtime (gemspec):
 - RecordingStudioAccessible `>= 0.43.1, < 2.0`
 - RecordingStudioLogs `>= 0.4.1, < 2.0`
 - RecordingStudioTrashable `>= 0.16.1, < 2.0`
-- FlatPack `>= 0.2.4`
+- FlatPack `>= 0.5.10`
 - view_component `>= 4.14, < 5`
 
 Development Gemfile pins:
@@ -308,7 +310,7 @@ Development Gemfile pins:
 - Logs `v0.9.0` (`~> 0.9`)
 - Trashable `v1.3.0` (`~> 1.3`, `require: false`)
 - Metrics `v0.10.0` (`~> 0.10`, `require: false`)
-- Flatpack tag `v0.3.8` (`~> 0.2`)
+- Flatpack tag `v0.5.10` (`~> 0.2`)
 - `view_component` `~> 4.20`
 
 Dummy Gemfile pins:
@@ -319,7 +321,7 @@ Dummy Gemfile pins:
 - Logs `v0.9.0` (`~> 0.9`)
 - Trashable `v1.3.0` (`~> 1.3`, `require: false`)
 - Metrics `v0.10.0` (`~> 0.10`)
-- Flatpack tag `v0.3.8` (`~> 0.2`)
+- Flatpack tag `v0.5.10` (`~> 0.2`)
 - Root Switchable `v0.17.0` (`~> 0.17`) with Cache `v0.8.0` (`~> 0.8`)
 - `view_component` `~> 4.20`
 - `simplecov` `~> 1.1`
@@ -974,7 +976,7 @@ The dummy app mounts `RecordingStudioAdmin::Engine` at `/admin`, registers a roo
 
 Seed data supports date filters, group-by charts, sorting, pagination, and summary widgets.
 
-The dummy pins RecordingStudio `v7.8.0` (`~> 7.8`), Flatpack `v0.3.8` (`~> 0.2`), Accessible `v0.58.0` (`~> 0.58`), Logs `v0.9.0` (`~> 0.9`), Metrics `v0.10.0` (`~> 0.10`), Trashable `v1.3.0` (`~> 1.3`), and Exportable `v0.8.0` (`~> 0.8`). Root switchable is `v0.17.0` (`~> 0.17`) with Cache `v0.8.0` (`~> 0.8`). Access `role` is a string (`view`, `edit`, `admin`). Seeds and tests grant through `RecordingStudioAccessible.bootstrap_owner_access!` and `grant_access`; they do not write `RecordingStudio::Access` rows directly.
+The dummy pins RecordingStudio `v7.8.0` (`~> 7.8`), Flatpack `v0.5.10` (`~> 0.2`), Accessible `v0.58.0` (`~> 0.58`), Logs `v0.9.0` (`~> 0.9`), Metrics `v0.10.0` (`~> 0.10`), Trashable `v1.3.0` (`~> 1.3`), and Exportable `v0.8.0` (`~> 0.8`). Root switchable is `v0.17.0` (`~> 0.17`) with Cache `v0.8.0` (`~> 0.8`). Access `role` is a string (`view`, `edit`, `admin`). Seeds and tests grant through `RecordingStudioAccessible.bootstrap_owner_access!` and `grant_access`; they do not write `RecordingStudio::Access` rows directly.
 
 ## Cloud Agent boot
 

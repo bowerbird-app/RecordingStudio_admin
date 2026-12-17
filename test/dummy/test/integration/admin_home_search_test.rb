@@ -41,7 +41,16 @@ class AdminHomeSearchTest < ActionDispatch::IntegrationTest
     get "/admin", params: { anchor_url: root_url }
 
     assert_response :success
-    assert_select "label", text: "Search"
+    assert_select "form[method=get][data-turbo-frame=admin-home] input[name='q'][aria-label='Search']"
+    assert_select "form[method=get] .fp-search.fp-search--with-trailing.max-w-none"
+    assert_select ".fp-search__trailing > select[name=type][aria-label=Filter]"
+    assert_select "select[name=type] option[value=all][selected]", text: "All"
+    assert_select "select[name=type] option[value=sections]", text: "Sections"
+    assert_select "select[name=type] option[value=screens]", text: "Screens"
+    assert_select "select[name=type] option[value=links]", text: "Links"
+    refute_select ".fp-search [role=listbox]"
+    refute_select "input[name=type]"
+    refute_select "[data-recording-studio-admin--home-search-target=typeButton]"
     assert_select "[aria-live=polite]"
     assert_select "li[data-key='install_guide'][data-type='link'][data-title='Install guide']:not([hidden])"
     assert_select "li[data-key='install_guide'][data-search-text]"
@@ -59,8 +68,9 @@ class AdminHomeSearchTest < ActionDispatch::IntegrationTest
     assert_includes visible.first["data-search-text"], "install"
     assert_select "li[data-key='public_api'][hidden]"
     assert_select "li[data-key='most_common_errors'][hidden]"
-    assert_select "input[name='q'][value='install']"
-    assert_select "input[name='type'][value='links']"
+    assert_select "input[name='q'][value='install'][aria-label='Search']"
+    assert_select "select[name=type] option[value=links][selected]", text: "Links"
+    refute_select "input[name=type]"
   end
 
   test "a workspace home leaves site items out of the page and embeds in-scope rows" do

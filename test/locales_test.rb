@@ -15,6 +15,7 @@ class LocalesTest < Minitest::Test
     "home.subtitle" => "Find a shortcut, or open a section.",
     "home.search_label" => "Search",
     "home.search_placeholder" => "Search sections, screens, and links",
+    "home.filter_label" => "Filter",
     "home.filter_all" => "All",
     "home.filter_sections" => "Sections",
     "home.filter_screens" => "Screens",

@@ -467,7 +467,9 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "fp-button-group-menu"
     refute_includes response.body, "flat-pack--auto-submit"
     assert_includes response.body, "Search sections, screens, and links"
-    assert_includes response.body, 'type="search"'
+    assert_includes response.body, 'name="q"'
+    assert_includes response.body, 'aria-label="Search"'
+    assert_includes response.body, 'aria-label="Filter"'
     assert_includes response.body, 'value="user"'
     assert_includes response.body, 'name="anchor_url"'
     assert_includes response.body, "Users"
@@ -483,9 +485,9 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'href="/admin/screens/user_geography?anchor_url=http%3A%2F%2Fwww.example.com%2F"'
     assert_includes response.body, 'href="/admin/screens/user_reviews?anchor_url=http%3A%2F%2Fwww.example.com%2F"'
     assert_includes response.body, 'href="/admin/screens/user_invitations?anchor_url=http%3A%2F%2Fwww.example.com%2F"'
-    assert_includes response.body, 'href="/admin/sections?anchor_url=http%3A%2F%2Fwww.example.com%2F&amp;q=user"'
-    assert_includes response.body, 'href="/admin/sections?anchor_url=http%3A%2F%2Fwww.example.com%2F&amp;q=user&amp;type=sections"'
-    assert_includes response.body, 'href="/admin/sections?anchor_url=http%3A%2F%2Fwww.example.com%2F&amp;q=user&amp;type=screens"'
+    assert_includes response.body, '<option value="sections">Sections</option>'
+    assert_includes response.body, '<option value="screens">Screens</option>'
+    assert_includes response.body, '<option value="links">Links</option>'
     assert_includes response.body, 'data-turbo-frame="admin-home"'
     assert_includes response.body, "Sections"
     assert_includes response.body, "Users"

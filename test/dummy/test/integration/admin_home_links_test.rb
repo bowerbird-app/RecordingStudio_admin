@@ -13,14 +13,16 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
     get "/admin", params: { anchor_url: root_url }
 
     assert_response :success
-    anchor = "http%3A%2F%2Fwww.example.com%2F"
-    home = "/admin/?anchor_url=#{anchor}"
     assert_select "turbo-frame#admin-home[target=?]", "_top"
-    assert_select "form[data-turbo-frame=?]", "admin-home"
-    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", home
-    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{home}&type=sections"
-    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{home}&type=screens"
-    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{home}&type=links"
+    assert_select "form[data-turbo-frame=?]", "admin-home" do
+      assert_select "input[name=q][aria-label=Search]"
+      assert_select "select[name=type][aria-label=Filter]"
+      assert_select "option[value=all]", text: "All"
+      assert_select "option[value=sections]", text: "Sections"
+      assert_select "option[value=screens]", text: "Screens"
+      assert_select "option[value=links]", text: "Links"
+    end
+    refute_select "a[data-turbo-frame=admin-home]"
     assert_select "a[href*='/admin/sections/']" do |links|
       assert links.any?
       links.each { |link| assert_nil link["data-turbo-frame"] }
@@ -34,13 +36,11 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#admin-home[target=?]", "_top"
-    assert_select "form[data-turbo-frame=?]", "admin-home"
+    assert_select "form[data-turbo-frame=?]", "admin-home" do
+      assert_select "input[name=q][value=install]"
+      assert_select "select[name=type] option[value=links][selected]", text: "Links"
+    end
     assert_includes response.body, "Install guide"
-    search = "#{home}&q=install"
-    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", search
-    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{search}&type=sections"
-    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{search}&type=screens"
-    assert_select "a[data-turbo-frame=?][href=?]", "admin-home", "#{search}&type=links"
   end
 
   test "admin home lists registered links and leaves a hidden link off the page" do
@@ -71,7 +71,8 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Install guide"
     assert_includes response.body, ">Link<"
-    assert_includes response.body, 'href="/admin/?anchor_url=http%3A%2F%2Fwww.example.com%2F&amp;q=install&amp;type=links"'
+    assert_select "form[data-turbo-frame=admin-home] input[name=q][value=install]"
+    assert_select "select[name=type] option[value=links]", text: "Links"
     refute_includes response.body, ">Reference<"
     assert_select "li[data-key='install_guide']:not([hidden])"
     assert_select "li[data-key='public_api'][hidden]"
