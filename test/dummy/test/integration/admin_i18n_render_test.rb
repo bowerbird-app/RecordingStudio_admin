@@ -34,7 +34,10 @@ class AdminI18nRenderTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Screens"
     assert_includes response.body, "Links"
     refute_includes response.body, "In Users"
-    refute_includes response.body, "Jobs"
+    assert_select "li[data-key='jobs']" do |rows|
+      assert rows.any?
+      rows.each { |row| assert_equal "hidden", row["hidden"] }
+    end
     assert_includes response.body, "Admin home"
     assert_includes response.body, "Search sections, screens, and links"
     assert_includes response.body, ">Screen<"

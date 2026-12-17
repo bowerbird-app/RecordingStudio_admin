@@ -237,7 +237,7 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'aria-label="Go back"'
     assert_includes response.body, 'aria-label="Close"'
     assert_includes response.body, 'href="http://www.example.com/"'
-    refute_includes response.body, "Most common errors"
+    assert_select "li[data-key='most_common_errors'][data-type='screen'][hidden]"
   end
 
   test "section page back and close fall back to the search home" do
@@ -462,10 +462,10 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, 'id="admin-home"'
-    assert_includes response.body, 'data-controller="flat-pack--auto-submit"'
+    assert_includes response.body, 'data-controller="recording-studio-admin--home-search"'
     assert_includes response.body, 'data-turbo-frame="admin-home"'
     refute_includes response.body, "fp-button-group-menu"
-    assert_includes response.body, "flat-pack--auto-submit#queueSubmit"
+    refute_includes response.body, "flat-pack--auto-submit"
     assert_includes response.body, "Search sections, screens, and links"
     assert_includes response.body, 'type="search"'
     assert_includes response.body, 'value="user"'
@@ -490,7 +490,10 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Sections"
     assert_includes response.body, "Users"
     refute_includes response.body, "In Users"
-    refute_includes response.body, "Jobs"
+    assert_select "li[data-key='jobs']" do |rows|
+      assert rows.any?
+      rows.each { |row| assert_equal "hidden", row["hidden"] }
+    end
     refute_match(%r{<h3[^>]*class="[^"]*fp-heading}, response.body)
     assert_match(
       %r{<span class="[^"]*fp-text[^"]*fp-type-body--sm[^"]*"[^>]*>Manage users and review access activity</span>},
@@ -509,7 +512,7 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
       %r{<p class="[^"]*fp-text[^"]*fp-type-body--sm[^"]*"[^>]*>Nothing matches that search\.</p>},
       response.body
     )
-    refute_includes response.body, "No sections yet."
+    assert_select "[data-recording-studio-admin--home-search-target='emptySections'][hidden]"
 
     RecordingStudioAdmin.stub(:resolve_sections, []) do
       get "/admin/sections", params: { anchor_url: root_url }
@@ -535,12 +538,19 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'value="screens"'
     assert_includes response.body, "Users"
     refute_includes response.body, "In Users"
-    refute_includes response.body, "Jobs"
+    assert_select "li[data-key='jobs']" do |rows|
+      assert rows.any?
+      rows.each { |row| assert_equal "hidden", row["hidden"] }
+    end
     assert_includes response.body, "User sign-ins"
     assert_includes response.body, "User reviews"
     assert_includes response.body, "User invitations"
     assert_includes response.body, ">Screen<"
-    refute_includes response.body, ">Section<"
+    assert_select "li[data-type='section']" do |rows|
+      assert rows.any?
+      rows.each { |row| assert_equal "hidden", row["hidden"] }
+    end
+    assert_select "li[data-type='screen']:not([hidden])"
   end
 
   test "generated admin root view lists available root sections" do

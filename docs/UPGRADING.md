@@ -1,5 +1,15 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.27.0
+
+Admin `2.27.0` filters the admin home search in the browser.
+
+The page renders every section, screen, and link the current actor may open. Those rows come from the same `available_admin_items` result the home already used, plus the browse sections from `resolve_sections`. Typing matches `search_text`, then ranks an exact title, a title that starts with the query, a title that contains the query, and any other match. Ties go by title, then key. The type control is All, Sections, Screens, and Links. An empty query still lists registered links, then sections. A screen row still uses its parent section as the subtitle.
+
+The address bar updates with `history.replaceState`. A keystroke does not request the server. `?q=` and `type=` still filter on the server, so a shared link opens the same results. With JavaScript off, submitting the form or following a type link does that too.
+
+No host action is needed. Routes, access, and configuration stay the same. A copied `app/views/recording_studio_admin/home/show.html.erb` keeps submitting on each keystroke until that copy renders every allowed row and uses `recording-studio-admin--home-search`. There is no compatibility shim.
+
 ## Upgrading to 2.26.0
 
 Admin `2.26.0` adds `column:` on a `:within` filter. Omit it and the filter still matches `id`.

@@ -7,7 +7,11 @@ en:
       home:
         title: "Admin home"
         subtitle: "Find a shortcut, or open a section."
+        search_label: "Search"
         search_placeholder: "Search sections, screens, and links"
+        results_count:
+          one: "1 result"
+          other: "%{count} results"
         filter_all: "All"
         filter_sections: "Sections"
         filter_screens: "Screens"

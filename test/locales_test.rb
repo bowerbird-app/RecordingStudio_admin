@@ -13,6 +13,7 @@ class LocalesTest < Minitest::Test
     "navigation.close" => "Close",
     "home.title" => "Admin home",
     "home.subtitle" => "Find a shortcut, or open a section.",
+    "home.search_label" => "Search",
     "home.search_placeholder" => "Search sections, screens, and links",
     "home.filter_all" => "All",
     "home.filter_sections" => "Sections",
@@ -100,6 +101,12 @@ class LocalesTest < Minitest::Test
         assert_equal english, I18n.t(full_key, raise: true)
       end
 
+      assert_equal "1 result", I18n.t("recording_studio.admin.home.results_count", count: 1)
+      assert_equal "0 results", I18n.t("recording_studio.admin.home.results_count", count: 0)
+      assert_equal "5 results", I18n.t("recording_studio.admin.home.results_count", count: 5)
+      count_token = ["%", "{count}"].join
+      assert_equal "#{count_token} results",
+                   I18n.t("recording_studio.admin.home.results_count", count: count_token)
       assert_equal "1 row", I18n.t("recording_studio.admin.screens.table.row_count", count: 1)
       assert_equal "0 rows", I18n.t("recording_studio.admin.screens.table.row_count", count: 0)
       assert_equal "5 rows", I18n.t("recording_studio.admin.screens.table.row_count", count: 5)

@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.27.0` filters the admin home in the browser. The page embeds the sections, screens, and links the current actor may open, and typing filters those rows without a request. `?q=` and `type=` still filter on the server. No host action is needed. A copied `home/show` keeps submitting on each keystroke until it is updated. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2270).
+
 Admin `2.26.0` adds `column:` on a `:within` filter. It defaults to `:id`. `column: :recording_id` narrows rows that store a recording id on another column. The ids still come from the within catalog. Downloadable can replace its `WithinLogFilter` prepend with that option. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2260).
 
 Admin `2.25.1` sets `target="_top"` on the admin home Turbo frame. A section, screen, or registered link opens as a full page. Search and the type filters still set `data-turbo-frame="admin-home"`. A copied `home/show` keeps those links inside the frame until it sets `target: "_top"`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2251).
@@ -23,7 +25,7 @@ Admin `2.25.0` lets a screen filter step aside with `skip_if:`. The lambda recei
 
 Admin `2.24.0` uses compact value-axis labels on screen count charts (`2.4K`, `1.2M`). The tooltip uses the same short form. Charts that are not counts, and widget charts, stay as they are. The gemspec requires Flatpack `>= 0.2.4`. Development and dummy pins use tag `v0.2.4`. A copied screen chart partial needs `compact_ticks:` to show the short labels. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2240).
 
-Admin `2.23.0` makes `/admin` an admin home. Register shortcuts with `RecordingStudioAdmin.register_link`. With no query the home lists links, then sections, in one list. A query hides that list and ranks matching sections, screens, and links. `group` is searchable and is not a heading. `visible_if` only hides a link. It does not protect the page that path opens. `GET /admin/sections` renders the same home. Copy moved from `recording_studio.admin.sections.index` to `recording_studio.admin.home`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2230).
+Admin `2.23.0` makes `/admin` an admin home. Register shortcuts with `RecordingStudioAdmin.register_link`. With no query the home lists links, then sections, in one list. A query hides that list and ranks matching sections, screens, and links. As of `2.27.0`, typing applies that ranking in the browser. A request with `?q=` still ranks on the server. `group` is searchable and is not a heading. `visible_if` only hides a link. It does not protect the page that path opens. `GET /admin/sections` renders the same home. Copy moved from `recording_studio.admin.sections.index` to `recording_studio.admin.home`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2230).
 
 Admin `2.22.0` adds `metadata[:unit_prefix]` for numeric widget metrics. Compact `3432.5` with `$` shows as `$3.4K`, and the tooltip shows `$3,432.5`. A negative sign stays in front of the prefix. A string value is left as written. A full-size card shows the prefix on the value and shows `unit_label` as muted text beside it. Widgets that omit the prefix keep the same number. A copied `_widget` partial needs the same update. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2220).
 
@@ -421,7 +423,7 @@ The engine exposes explicit routes only:
 /admin/screens/:key
 ```
 
-`GET /admin` and `GET /admin/sections` both render the sections search page. A section is `GET /admin/sections/:key`. There is no surface home section. A section that used to open at the mount root, including one named `root`, stays on that list. A missing or disabled section still returns `404 Not Found` or `403 Forbidden` depending on the failure path.
+`GET /admin` and `GET /admin/sections` both render the admin home. Typing filters the rows on the page. `?q=` and `type=` still filter on the server. A section is `GET /admin/sections/:key`. There is no surface home section. A section that used to open at the mount root, including one named `root`, stays on that list. A missing or disabled section still returns `404 Not Found` or `403 Forbidden` depending on the failure path.
 
 Page nav back and close keep the caller's anchor. When that anchor is missing, they fall back to the mount path, which is the search page.
 

@@ -73,10 +73,16 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
     assert_includes response.body, ">Link<"
     assert_includes response.body, 'href="/admin/?anchor_url=http%3A%2F%2Fwww.example.com%2F&amp;q=install&amp;type=links"'
     refute_includes response.body, ">Reference<"
-    refute_includes response.body, "Public API"
-    refute_includes response.body, "Jobs"
-    refute_includes response.body, "Admin section"
-    refute_includes response.body, 'href="/admin/sections/jobs'
+    assert_select "li[data-key='install_guide']:not([hidden])"
+    assert_select "li[data-key='public_api'][hidden]"
+    assert_select "li[data-key='jobs']" do |rows|
+      assert rows.any?
+      rows.each { |row| assert_equal "hidden", row["hidden"] }
+    end
+    assert_select "li[data-key='root'][data-title='Admin section']" do |rows|
+      assert rows.any?
+      rows.each { |row| assert_equal "hidden", row["hidden"] }
+    end
     refute_includes response.body, "Hidden billing"
     refute_match(%r{<h3[^>]*class="[^"]*fp-heading}, response.body)
   end
