@@ -1,5 +1,15 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.29.0
+
+Admin `2.29.0` lays screen widgets out in `FlatPack::Carousel::Component`.
+
+Compact widgets stay in one row. Card widgets stay in a second row. Each row shows 1 widget on a phone, 2 on a tablet, and 3 on a desktop. When the row has more than one widget, `side_preview: true` lets the next widget peek in. The row uses `bleed: true` with `--carousel-bleed: var(--layout-content-inset)`, so the first widget stays in line with the title and the peek meets the page padding. Indicators and the counter stay off. Previous and next show when the row has more than three widgets. A row of one, two, or three does not show those buttons, because three already fill the desktop track and a shorter row would leave the buttons with nowhere to go. Swipe still moves a row that has another widget.
+
+Async widget frames on a screen stretch with the slide (`h-full` on a compact frame and card). Section pages still use the grid.
+
+No host action is needed for the engine view. A copied `app/views/recording_studio_admin/screens/show.html.erb` keeps the three-column grid until that copy uses the carousel. There is no compatibility shim.
+
 ## Upgrading to 2.28.0
 
 Admin `2.28.0` requires Flatpack `>= 0.5.10`. Development and dummy Gemfiles pin tag `v0.5.10` (`~> 0.2`).

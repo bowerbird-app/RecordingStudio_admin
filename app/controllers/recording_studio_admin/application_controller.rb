@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../helpers/recording_studio_admin/widget_rendering_helper"
+require_relative "../../helpers/recording_studio_admin/screen_widget_carousel_helper"
 require_relative "../../helpers/recording_studio_admin/geo_chart_helper"
 require_relative "../../helpers/recording_studio_admin/page_nav_helper"
 
@@ -21,6 +22,7 @@ module RecordingStudioAdmin
     recording_studio_layout { RecordingStudioAdmin.configuration.layout_for(recording_studio_admin_surface) }
 
     helper RecordingStudioAdmin::WidgetRenderingHelper
+    helper RecordingStudioAdmin::ScreenWidgetCarouselHelper
     helper RecordingStudioAdmin::GeoChartHelper
     helper RecordingStudioAdmin::PageNavHelper
     helper ::RecordingStudioExportable::ExportsHelper if defined?(::RecordingStudioExportable::ExportsHelper)

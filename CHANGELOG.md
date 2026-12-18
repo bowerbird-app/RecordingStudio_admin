@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 2.29.0 - 2026-12-18
+
+### Changed
+
+- Screen widgets render in `FlatPack::Carousel::Component` (`side_preview: true` when the row has more than one widget, `bleed: true`, 1 / 2 / 3 per view). Compact widgets and card widgets stay in separate rows. Indicators and the counter stay off. Previous and next show when a row has more than three widgets. Async screen frames stretch to the slide. Section pages still use the grid.
+
+### Upgrade notes
+
+- A copied `screens/show` keeps the three-column grid until it uses the carousel. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2290).
+
 ## 2.28.0 - 2026-12-17
 
 ### Changed
@@ -834,7 +844,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.28.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.29.0...HEAD
+[2.29.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.28.0...v2.29.0
 [2.28.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.1...v2.28.0
 [2.27.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.0...v2.27.1
 [2.27.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.26.0...v2.27.0

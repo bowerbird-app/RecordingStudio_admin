@@ -28,24 +28,28 @@
        } %>
 
     <% if compact_widgets.any? %>
-      <%= render FlatPack::Grid::Component.new(cols: 3, gap: :md, class: "mb-6") do %>
+      <%= render recording_studio_screen_widget_carousel(compact_widgets) do |carousel| %>
         <% compact_widgets.each do |widget| %>
-          <% if RecordingStudioAdmin.configuration.async_widgets.enabled %>
-            <%= render_recording_studio_async_widget_frame(widget, parent: :screen, parent_key: @screen.key, variant: :compact) %>
-          <% else %>
-            <%= render_recording_studio_widget(widget, variant: :compact) %>
+          <% carousel.with_item do %>
+            <% if RecordingStudioAdmin.configuration.async_widgets.enabled %>
+              <%= render_recording_studio_async_widget_frame(widget, parent: :screen, parent_key: @screen.key, variant: :compact) %>
+            <% else %>
+              <%= render_recording_studio_widget(widget, variant: :compact, fill_height: true) %>
+            <% end %>
           <% end %>
         <% end %>
       <% end %>
     <% end %>
 
     <% if card_widgets.any? %>
-      <%= render FlatPack::Grid::Component.new(cols: 3, gap: :md, class: "mb-6") do %>
+      <%= render recording_studio_screen_widget_carousel(card_widgets) do |carousel| %>
         <% card_widgets.each do |widget| %>
-          <% if RecordingStudioAdmin.configuration.async_widgets.enabled %>
-            <%= render_recording_studio_async_widget_frame(widget, parent: :screen, parent_key: @screen.key, variant: :card) %>
-          <% else %>
-            <%= render_recording_studio_widget(widget, variant: :card) %>
+          <% carousel.with_item do %>
+            <% if RecordingStudioAdmin.configuration.async_widgets.enabled %>
+              <%= render_recording_studio_async_widget_frame(widget, parent: :screen, parent_key: @screen.key, variant: :card) %>
+            <% else %>
+              <%= render_recording_studio_widget(widget, variant: :card) %>
+            <% end %>
           <% end %>
         <% end %>
       <% end %>

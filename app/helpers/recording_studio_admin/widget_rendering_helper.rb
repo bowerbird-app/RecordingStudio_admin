@@ -11,12 +11,21 @@ module RecordingStudioAdmin
       )
     end
 
-    def render_recording_studio_widget(widget, variant: nil, link_policy: nil)
+    def render_recording_studio_widget(widget, variant: nil, link_policy: nil, fill_height: false)
       renderable_widget = variant ? widget.with(view_variant: variant) : widget
       presenter = recording_studio_widget_presenter(renderable_widget, link_policy: link_policy)
 
       render partial: "recording_studio_admin/shared/widget",
-             locals: { widget: renderable_widget, presenter: presenter }
+             locals: { widget: renderable_widget, presenter: presenter, fill_height: fill_height }
+    end
+
+    def recording_studio_widget_frame_classes(widget, parent:)
+      compact = recording_studio_widget_presenter(widget).compact?
+      screen = parent.to_sym == :screen
+      base = "block w-full"
+      base = "flex w-full flex-1 flex-col self-stretch" if screen
+      base = "flex h-full min-h-full w-full flex-1 flex-col self-stretch" if screen && compact
+      compact ? base : "#{base} #{Widgets::Presenter::FULL_CARD_HEIGHT_CLASS}"
     end
 
     def render_recording_studio_async_widget_frame(widget, parent:, parent_key:, variant: nil)

@@ -1,5 +1,6 @@
+<% fill_slide = parent.to_sym == :screen && recording_studio_widget_presenter(widget).compact? %>
 <%= turbo_frame_tag recording_studio_widget_frame_id(parent: parent, parent_key: parent_key, widget: widget),
                     target: "_top",
-                    class: "block w-full #{RecordingStudioAdmin::Widgets::Presenter::FULL_CARD_HEIGHT_CLASS unless recording_studio_widget_presenter(widget).compact?}" do %>
-  <%= render_recording_studio_widget(widget) %>
+                    class: recording_studio_widget_frame_classes(widget, parent: parent) do %>
+  <%= render_recording_studio_widget(widget, fill_height: fill_slide) %>
 <% end %>
