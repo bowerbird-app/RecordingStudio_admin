@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.29.0` lays screen widgets out in a Flatpack carousel. Compact widgets stay in one row and card widgets stay in a second. A phone shows one widget, a tablet shows two, and a desktop shows three, with the next widget peeking in. The row bleeds to the page padding. Indicators and the counter stay off. Previous and next show when a row has more than three widgets. Section pages still use the grid. A copied `screens/show` keeps the three-column grid until it uses the carousel. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2290).
+
 Admin `2.28.0` puts the admin home type filter in the search field. The control is a dropdown for All, Sections, Screens, and Links. Typing still filters on the page. `?q=` and `type=` still filter on the server. With JavaScript off, submitting the form sends both fields. Hosts need Flatpack `>= 0.5.10`. Development and dummy pins use tag `v0.5.10`. A copied `home/show` keeps the separate type buttons until it uses the trailing select. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2280).
 
 Admin `2.27.1` renders page nav action buttons at medium size. Primary, secondary, and destructive use `size: :md`. No host action is needed. A copied `shared/_page_nav` keeps `:sm` until that copy uses `:md`. Recording Studio's default layout still draws these buttons at `:sm`. Development and dummy pins use Flatpack tag `v0.3.8`. The gemspec stays `>= 0.2.4`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2271).
@@ -585,7 +587,7 @@ end
 
 Supported section widget view variants are `:card` and `:compact`.
 
-Screen widgets use the same two variants. Omit `view_variant` and the screen renders the widget compact. Pass `:card` for the full card. The screen page, the async widget frame, and the widget endpoint accept `card` and `compact`. Any other value renders compact.
+Screen widgets use the same two variants. Omit `view_variant` and the screen renders the widget compact. Pass `:card` for the full card. Compact widgets sit in one carousel. Card widgets sit in a second carousel on the same screen. Each row shows 1 widget on a phone, 2 on a tablet, and 3 on a desktop, and the next widget peeks in when the row has more than one. The screen page, the async widget frame, and the widget endpoint accept `card` and `compact`. Any other value renders compact.
 
 ```ruby
 class UserActivityScreen < RecordingStudioAdmin::Screen

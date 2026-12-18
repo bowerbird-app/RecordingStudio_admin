@@ -58,6 +58,7 @@ en:
           row_actions: "Row actions"
           end: "End"
       widgets:
+        carousel_label: "Widgets"
         more: "More"
         more_info_about: "More information about %{title}"
         more_info_about_widget: "More information about this widget"

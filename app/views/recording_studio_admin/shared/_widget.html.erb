@@ -1,5 +1,11 @@
 <% presenter ||= recording_studio_widget_presenter(widget) %>
 <% compact_card = presenter.compact? %>
+<% fill_height = local_assigns.fetch(:fill_height, false) %>
+<% card_size_class = if compact_card
+     fill_height ? "h-full min-h-28 flex-1" : "min-h-28"
+   else
+     RecordingStudioAdmin::Widgets::Presenter::FULL_CARD_HEIGHT_CLASS
+   end %>
 <% widget_href = presenter.href %>
 <% compact_card_href = presenter.compact_href %>
 <% widget_link_label = presenter.link_label %>
@@ -20,7 +26,7 @@
     hover: (compact_card ? :subtle : nil),
     clickable: compact_card_href.present? && widget.info.blank?,
     href: (widget.info.blank? ? compact_card_href : nil),
-    class: (compact_card ? "#{'relative ' if widget.info.present?}w-full min-h-28" : "w-full #{RecordingStudioAdmin::Widgets::Presenter::FULL_CARD_HEIGHT_CLASS}")
+    class: "#{'relative ' if compact_card && widget.info.present?}w-full #{card_size_class}"
   ) do |card| %>
     <% card.body do %>
       <% if compact_card && compact_card_href.present? && widget.info.present? %>

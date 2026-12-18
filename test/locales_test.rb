@@ -50,6 +50,7 @@ class LocalesTest < Minitest::Test
     "screens.table.actions_for_row" => "Actions for row %{id}",
     "screens.table.row_actions" => "Row actions",
     "screens.table.end" => "End",
+    "widgets.carousel_label" => "Widgets",
     "widgets.more" => "More",
     "widgets.more_info_about" => "More information about %{title}",
     "widgets.more_info_about_widget" => "More information about this widget",

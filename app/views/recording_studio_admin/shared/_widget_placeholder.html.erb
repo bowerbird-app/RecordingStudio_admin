@@ -1,6 +1,11 @@
 <% presenter ||= recording_studio_widget_presenter(widget) %>
 <% compact_card = presenter.compact? %>
-<% placeholder_height = compact_card ? "min-h-28" : RecordingStudioAdmin::Widgets::Presenter::FULL_CARD_HEIGHT_CLASS %>
+<% fill_height = local_assigns.fetch(:fill_height, false) %>
+<% placeholder_height = if compact_card
+     fill_height ? "h-full min-h-28 flex-1" : "min-h-28"
+   else
+     RecordingStudioAdmin::Widgets::Presenter::FULL_CARD_HEIGHT_CLASS
+   end %>
 
 <%= render FlatPack::Card::Component.new(border: :strong, class: "w-full #{placeholder_height}") do |card| %>
   <% card.body do %>
