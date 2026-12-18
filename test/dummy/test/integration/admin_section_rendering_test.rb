@@ -1217,6 +1217,63 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'role="progressbar"'
   end
 
+  test "admin screen filter bar stays on one overflow row" do
+    sign_in_admin_user
+
+    get "/admin/screens/api_requests", params: { anchor_url: root_url }
+
+    assert_response :success
+    assert_select "turbo-frame#screen-filters [data-controller~='flat-pack--overflow-row'][data-controller~='recording-studio-admin--screen-filters']", count: 1
+    assert_select "turbo-frame#screen-filters .fp-overflow-row-scroller.fp-scrollbar-hidden", count: 1
+    assert_select "turbo-frame#screen-filters [data-flat-pack--overflow-row-target='track']" do |tracks|
+      assert_equal 1, tracks.size
+      assert_includes tracks.first["class"], "flex-nowrap"
+      assert_includes tracks.first["class"], "py-1"
+      refute_match(/\bflex-wrap\b/, tracks.first["class"])
+    end
+
+    form = css_select("#screen-inline-filters-form").first
+    assert_includes form["class"], "flex-nowrap"
+    assert_includes form["class"], "w-max"
+    assert_includes form["class"], "shrink-0"
+    refute_includes form["class"], "flex-wrap"
+    refute_includes form["class"], "overflow-x"
+    refute_includes form["class"], "overflow-y"
+
+    fields = css_select("#screen-inline-filters-form > div")
+    assert_operator fields.size, :>=, 2
+    fields.each do |field|
+      assert_includes field["class"], "min-w-48"
+      assert_includes field["class"], "md:min-w-64"
+      assert_includes field["class"], "flex-none"
+    end
+
+    button = css_select("#screen-filters button[data-modal-id='screen-filters-modal']").first
+    host = button.ancestors.find { |node| node["class"].to_s.include?("!w-auto") }
+    assert host, "expected the Filters button to sit in the overflow row"
+    assert_includes host["class"], "flex-none"
+    assert_includes host["class"], "self-end"
+    assert host.ancestors.any? { |node| node["data-controller"].to_s.include?("flat-pack--overflow-row") }
+
+    get "/admin/screens/most_common_errors", params: { anchor_url: root_url }
+
+    assert_response :success
+    assert_select "turbo-frame#screen-filters [data-controller~='flat-pack--overflow-row']", count: 1
+    assert_select "turbo-frame#screen-filters .fp-overflow-row-scroller", count: 1
+    inline_only = css_select("#screen-filters-form").first
+    assert inline_only, "expected an inline filter form"
+    assert_includes inline_only["class"], "flex-nowrap"
+    refute_includes inline_only["class"], "flex-wrap"
+    assert_select "#screen-filters-form > div" do |inline_fields|
+      assert_predicate inline_fields, :any?
+      inline_fields.each do |field|
+        assert_includes field["class"], "min-w-48"
+        assert_includes field["class"], "md:min-w-64"
+      end
+    end
+    assert_select "#screen-filters-mobile-form", count: 0
+  end
+
   test "admin screen modal filters use FlatPack's active-count badge" do
     sign_in_admin_user
 

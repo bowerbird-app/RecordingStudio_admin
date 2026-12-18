@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 2.30.0 - 2026-12-18
+
+### Changed
+
+- The admin screen filter bar uses `FlatPack::OverflowRow::Component`. Inline filters and the Filters button stay on one row. The row scrolls sideways, hides the scrollbar, and fades the trailing edge when more is off-screen. Inline fields use `min-w-48` below the `md` breakpoint and `md:min-w-64` from there up.
+
+### Upgrade notes
+
+- No host action is needed. A copied `screens/_filters` keeps wrapping until it uses `FlatPack::OverflowRow::Component`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2300).
+
 ## 2.29.0 - 2026-12-18
 
 ### Changed
@@ -844,7 +854,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.29.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.30.0...HEAD
+[2.30.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.29.0...v2.30.0
 [2.29.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.28.0...v2.29.0
 [2.28.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.1...v2.28.0
 [2.27.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.0...v2.27.1

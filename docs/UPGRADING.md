@@ -1,5 +1,13 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.30.0
+
+Admin `2.30.0` renders the screen filter bar with `FlatPack::OverflowRow::Component`.
+
+Inline filters and the Filters button sit on one row. They do not wrap onto a second line. The row scrolls sideways. The scrollbar stays hidden. A fade shows on the trailing edge when another filter is off-screen. Below the `md` breakpoint each inline field uses `min-w-48`, so the next control peeks in on a phone. From `md` up the field uses `min-w-64`. The form itself does not scroll. Flatpack's OverflowRow is the only scrolling container. Focus rings on these fields are inset, and the row's track already has vertical padding so the ring is not shaved off.
+
+No host action is needed. Routes, access, and filter params stay the same. A copied `app/views/recording_studio_admin/screens/_filters.html.erb` keeps the wrapping row until that copy uses `FlatPack::OverflowRow::Component`. There is no compatibility shim.
+
 ## Upgrading to 2.29.0
 
 Admin `2.29.0` lays screen widgets out in `FlatPack::Carousel::Component`.
