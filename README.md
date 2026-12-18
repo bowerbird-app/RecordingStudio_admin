@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.30.0` puts the screen filter bar in one `FlatPack::OverflowRow`. Inline filters and the Filters button stay on a single row that scrolls sideways. The scrollbar stays hidden, and a fade marks the trailing edge when more is off-screen. Inline fields use `min-w-48` below `md` and `md:min-w-64` from there up. No host action is needed. A copied `screens/_filters` keeps wrapping until it uses OverflowRow. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2300).
+
 Admin `2.29.0` lays screen widgets out in a Flatpack carousel. Compact widgets stay in one row and card widgets stay in a second. A phone shows one widget, a tablet shows two, and a desktop shows three, with the next widget peeking in. The row bleeds to the page padding. Indicators and the counter stay off. Previous and next show when a row has more than three widgets. Section pages still use the grid. A copied `screens/show` keeps the three-column grid until it uses the carousel. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2290).
 
 Admin `2.28.0` puts the admin home type filter in the search field. The control is a dropdown for All, Sections, Screens, and Links. Typing still filters on the page. `?q=` and `type=` still filter on the server. With JavaScript off, submitting the form sends both fields. Hosts need Flatpack `>= 0.5.10`. Development and dummy pins use tag `v0.5.10`. A copied `home/show` keeps the separate type buttons until it uses the trailing select. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2280).
@@ -784,6 +786,8 @@ To keep the leading filters visible while placing the remaining filters in the F
 ```ruby
 filter_presentation :modal, inline_count: 2
 ```
+
+Those inline filters and the Filters button render in one `FlatPack::OverflowRow`. The row does not wrap. It scrolls sideways, hides the scrollbar, and fades the trailing edge when another filter is off-screen. Below the `md` breakpoint each inline field uses `min-w-48`. From `md` up it uses `min-w-64`.
 
 Pass `label:` when the humanized key is the wrong field name. A string is used as written. A symbol or a dotted string is translated, and the humanized key is the fallback. A callable can read the context.
 
