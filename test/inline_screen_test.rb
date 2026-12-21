@@ -124,8 +124,7 @@ class InlineScreenTest < Minitest::Test
   end
 
   def test_turbo_frame_query_param_renders_the_matching_frame
-    controller = build_host_controller
-    controller.define_singleton_method(:params) { ActionController::Parameters.new(turbo_frame: "screen-chart") }
+    controller = build_host_controller(params: { turbo_frame: "screen-chart" })
     resolved_screen = Object.new
 
     handled = with_singleton_stub(RecordingStudioAdmin, :resolve_screen, ->(**) { resolved_screen }) do
@@ -225,13 +224,14 @@ class InlineScreenTest < Minitest::Test
 
   private
 
-  def build_host_controller(turbo_frame: nil, xhr: false, path: "/library/stats", query_string: "")
+  def build_host_controller(turbo_frame: nil, xhr: false, path: "/library/stats", query_string: "", params: {})
     env = {
       "PATH_INFO" => path,
       "QUERY_STRING" => query_string
     }
     env["HTTP_TURBO_FRAME"] = turbo_frame if turbo_frame
     env["HTTP_X_REQUESTED_WITH"] = "XMLHttpRequest" if xhr
+    request_params = ActionController::Parameters.new(params)
 
     HostController.new.tap do |controller|
       request = ActionDispatch::TestRequest.create(env)
@@ -239,9 +239,7 @@ class InlineScreenTest < Minitest::Test
       controller.set_request! request
       controller.set_response! ActionDispatch::TestResponse.new
       controller.response.request = controller.request
-      controller.define_singleton_method(:params) do
-      @inline_screen_test_params ||= ActionController::Parameters.new({})
-    end
+      controller.define_singleton_method(:params) { request_params }
       controller.singleton_class.attr_reader :rendered_partial, :rendered_locals
       controller.define_singleton_method(:render) do |partial:, locals:|
         @rendered_partial = partial
