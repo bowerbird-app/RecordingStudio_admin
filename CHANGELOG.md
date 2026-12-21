@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 2.32.0 - 2026-12-21
+
+### Added
+
+- The admin menu at `GET /admin` and `GET /admin/sections` can open inside a Flatpack modal. A navigable modal (`navigable: true`, `src: "/admin"`) receives `FlatPack::Modal::Screen` when the request asks for Turbo-Frame `<id>-screen`. A plain `<turbo-frame id="admin-home" target="_top">` still extracts the same menu.
+
+### Changed
+
+- Menu rows set `data-turbo-frame="_top"`, so choosing one leaves the modal and opens the full page. Search submits into the frame that is open. Typing inside a dialog does not rewrite the host page URL.
+
+### Upgrade notes
+
+- No host action is required to keep the full-page menu. Mount `FlatPack::Modal::Component` as in the README to open the menu in a modal. Use `align: :start`, `body_height_mode: :fixed`, and `body_height: "min(65vh, 36rem)"` so the dialog stays put while the list filters. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2320).
+
 ## 2.31.0 - 2026-12-21
 
 ### Added
@@ -868,7 +882,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.31.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.32.0...HEAD
+[2.32.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.31.0...v2.32.0
 [2.31.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.30.0...v2.31.0
 [2.30.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.29.0...v2.30.0
 [2.29.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.28.0...v2.29.0
