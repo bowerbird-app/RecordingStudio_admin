@@ -1,17 +1,8 @@
 <% home_title = t("recording_studio.admin.home.title", default: "Admin home") %>
 <% home_subtitle = t("recording_studio.admin.home.subtitle", default: "Find a shortcut, or open a section.") %>
-<% recording_studio_admin_page_heading(
-     title: home_title,
-     anchor: page_nav_anchor_url(default: RecordingStudioAdmin.configuration.default_mount_path),
-     subtitle: home_subtitle
-   ) %>
-<%= render layout: "recording_studio_admin/shared/page_shell" do %>
-  <% unless recording_studio_admin_default_layout? %>
-    <%= render "recording_studio_admin/shared/page_nav" %>
-    <%= render FlatPack::PageTitle::Component.new(title: home_title, subtitle: home_subtitle) %>
-  <% end %>
-
-  <%= turbo_frame_tag "admin-home", target: "_top" do %>
+<% search_frame = admin_home_search_frame %>
+<% navigable_modal_id = admin_home_navigable_modal_id %>
+<% menu = capture do %>
   <% status_text = if @search_query.present? && @home_search.visible_count.zero?
        t("recording_studio.admin.home.empty_search", default: "Nothing matches that search.")
      else
@@ -33,7 +24,7 @@
     data-recording-studio-admin--home-search-empty-search-value="<%= t("recording_studio.admin.home.empty_search", default: "Nothing matches that search.") %>"
     data-action="input->recording-studio-admin--home-search#filter search->recording-studio-admin--home-search#filter submit->recording-studio-admin--home-search#preventSubmit"
   >
-    <form action="<%= request.path %>" method="get" data-turbo-frame="admin-home">
+    <form action="<%= request.path %>" method="get" data-turbo-frame="<%= search_frame %>">
       <% if params[:anchor_url].present? %>
         <%= hidden_field_tag :anchor_url, params[:anchor_url] %>
       <% end %>
@@ -104,5 +95,25 @@
     <% empty_sections_options[:hidden] = true if @home_search.empty_sections_hidden? %>
     <%= render FlatPack::Text::Component.new(**empty_sections_options) %>
   </div>
+<% end %>
+<% if navigable_modal_id %>
+  <%= render FlatPack::Modal::Screen.new(modal_id: navigable_modal_id, title: home_title) do %>
+    <%= menu %>
+  <% end %>
+<% else %>
+  <% recording_studio_admin_page_heading(
+       title: home_title,
+       anchor: page_nav_anchor_url(default: RecordingStudioAdmin.configuration.default_mount_path),
+       subtitle: home_subtitle
+     ) %>
+  <%= render layout: "recording_studio_admin/shared/page_shell" do %>
+    <% unless recording_studio_admin_default_layout? %>
+      <%= render "recording_studio_admin/shared/page_nav" %>
+      <%= render FlatPack::PageTitle::Component.new(title: home_title, subtitle: home_subtitle) %>
+    <% end %>
+
+    <%= turbo_frame_tag "admin-home", target: "_top" do %>
+      <%= menu %>
+    <% end %>
   <% end %>
 <% end %>

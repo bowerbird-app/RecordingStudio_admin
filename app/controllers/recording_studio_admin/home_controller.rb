@@ -2,16 +2,37 @@
 
 module RecordingStudioAdmin
   class HomeController < ApplicationController
-    helper_method :home_row_subtitle
+    # Plain modals load this frame. Navigable modals load "#{modal_id}-screen".
+    HOME_FRAME_ID = "admin-home"
+    NAVIGABLE_MODAL_ID_FORMAT = /\A[A-Za-z][A-Za-z0-9_-]*\z/
+
+    helper_method :home_row_subtitle, :admin_home_navigable_modal_id, :admin_home_search_frame
 
     def show
-      @sections = RecordingStudioAdmin.resolve_sections(context: recording_studio_admin_context)
-      @search_query = params[:q].to_s.strip
-      @search_type = normalized_search_type(params[:type])
-      @admin_items = recording_studio_admin_context.available_admin_items(include: %i[sections screens links])
-      @browse_links = browse_links
-      @matching_admin_items = ranked_matches
-      @home_search = home_search
+      load_home
+      render layout: false if admin_home_navigable_modal_id
+    end
+
+    # FlatPack navigable modals request Turbo-Frame "#{id}-screen" and expect
+    # FlatPack::Modal::Screen. Any other request, including the plain admin-home
+    # frame, keeps the full page.
+    def admin_home_navigable_modal_id
+      frame_id = requested_turbo_frame_id.to_s.strip
+      return if frame_id.empty? || frame_id == HOME_FRAME_ID
+      return unless defined?(FlatPack::Modal::Component)
+
+      modal_id = modal_id_for_screen_frame(frame_id)
+      return if modal_id.nil?
+      return unless FlatPack::Modal::Component.screen_frame_id(modal_id) == frame_id
+
+      modal_id
+    end
+
+    def admin_home_search_frame
+      modal_id = admin_home_navigable_modal_id
+      return HOME_FRAME_ID if modal_id.blank?
+
+      FlatPack::Modal::Component.screen_frame_id(modal_id)
     end
 
     # A screen row keeps its parent section as the subtitle, in place of a group heading.
@@ -22,6 +43,33 @@ module RecordingStudioAdmin
     end
 
     private
+
+    def load_home
+      @sections = RecordingStudioAdmin.resolve_sections(context: recording_studio_admin_context)
+      @search_query = params[:q].to_s.strip
+      @search_type = normalized_search_type(params[:type])
+      @admin_items = recording_studio_admin_context.available_admin_items(include: %i[sections screens links])
+      @browse_links = browse_links
+      @matching_admin_items = ranked_matches
+      @home_search = home_search
+    end
+
+    def requested_turbo_frame_id
+      return turbo_frame_request_id if respond_to?(:turbo_frame_request_id, true)
+      return unless request.respond_to?(:headers)
+
+      request.headers["Turbo-Frame"]
+    end
+
+    def modal_id_for_screen_frame(frame_id)
+      suffix = "-screen"
+      return unless frame_id.end_with?(suffix)
+
+      modal_id = frame_id.delete_suffix(suffix)
+      return unless modal_id.match?(NAVIGABLE_MODAL_ID_FORMAT)
+
+      modal_id
+    end
 
     def normalized_search_type(value)
       normalized = value.to_s.downcase

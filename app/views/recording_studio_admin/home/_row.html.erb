@@ -1,4 +1,8 @@
-<% item_options = { href: preserve_anchor_url(item.url), hover: true } %>
+<% item_options = {
+     href: preserve_anchor_url(item.url),
+     hover: true,
+     link_arguments: { data: { turbo_frame: "_top" } }
+   } %>
 <% item_options[:hidden] = true if local_assigns[:hidden] %>
 <% item_options[:data] = data if local_assigns[:data] %>
 <% if item.icon.present? %>

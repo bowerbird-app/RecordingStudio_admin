@@ -962,6 +962,48 @@ button text passed through the admin DSL or `content_for` stay caller-owned.
 translation happens at the render site. There is no dependency on
 `recording_studio_internationalization`.
 
+### Admin menu in a modal
+
+`GET /admin` and `GET /admin/sections` stay full pages. The same menu can open inside a FlatPack modal. Searching there filters the list in place and does not change the address of the page underneath. Choosing a row leaves the modal and opens that screen. Give the modal a fixed body height and top alignment so the dialog stays put while the list gets shorter. The body scrolls inside that height.
+
+One navigable modal per menu. FlatPack loads `src` into a frame named `<id>-screen` and expects `FlatPack::Modal::Screen` back. The admin home does that when the request asks for that frame.
+
+```erb
+<%= render FlatPack::Button::Component.new(text: "Admin menu", data: { modal_id: "admin-menu" }) %>
+
+<%= render FlatPack::Modal::Component.new(
+  id: "admin-menu",
+  title: "Admin",
+  size: :lg,
+  align: :start,
+  body_height_mode: :fixed,
+  body_height: "min(65vh, 36rem)",
+  navigable: true,
+  src: "/admin"
+) %>
+```
+
+A plain modal can load the `admin-home` frame instead. Put `target: "_top"` on that frame so a row still opens the full page. Use one `admin-home` frame on the page. Search stays inside it.
+
+```erb
+<%= render FlatPack::Button::Component.new(text: "Framed menu", data: { modal_id: "admin-menu-frame" }) %>
+
+<%= render FlatPack::Modal::Component.new(
+  id: "admin-menu-frame",
+  title: "Admin",
+  size: :lg,
+  align: :start,
+  body_height_mode: :fixed,
+  body_height: "min(65vh, 36rem)"
+) do |modal| %>
+  <% modal.body do %>
+    <%= turbo_frame_tag "admin-home", src: "/admin", target: "_top", loading: :lazy %>
+  <% end %>
+<% end %>
+```
+
+The dummy home has both: **Admin menu** and **Framed menu**, next to the full admin pages in the sidebar.
+
 ## Generators
 
 Install the engine:
@@ -996,6 +1038,8 @@ Admin registers `AdminAuditLog` with RecordingStudioLogs as an unpartitioned, in
 ## Dummy app
 
 Dummy credentials (`test/dummy/config/credentials.yml.enc`) are encrypted with the shared RecordingStudio_* development master key. Set `RAILS_MASTER_KEY` or put that key in `test/dummy/config/master.key` (gitignored). Keep the encrypted file; do not generate a per-repo dummy key.
+
+The dummy home opens the same admin menu in a modal. **Admin menu** is a FlatPack navigable modal. **Framed menu** is a plain modal whose body is the `admin-home` Turbo Frame. The sidebar **Mounted admin** link is still the full page.
 
 The dummy app mounts `RecordingStudioAdmin::Engine` at `/admin`, registers a root summary section, and demonstrates five screens:
 

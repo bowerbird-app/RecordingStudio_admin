@@ -22,7 +22,33 @@
         <% else %>
           <% group.button(render(FlatPack::Button::Component.new(text: "Stats", href: "#{request.base_url}/stats/root?anchor_url=#{ERB::Util.url_encode(root_url)}", style: :primary))) %>
         <% end %>
+        <% group.button(render(FlatPack::Button::Component.new(text: "Admin menu", style: :secondary, data: { modal_id: "admin-menu" }))) %>
+        <% group.button(render(FlatPack::Button::Component.new(text: "Framed menu", style: :secondary, data: { modal_id: "admin-menu-frame" }))) %>
       <% end %>
     <% end %>
   <% end %>
 </div>
+
+<%= render FlatPack::Modal::Component.new(
+  id: "admin-menu",
+  title: "Admin",
+  size: :lg,
+  align: :start,
+  body_height_mode: :fixed,
+  body_height: "min(65vh, 36rem)",
+  navigable: true,
+  src: "/admin"
+) %>
+
+<%= render FlatPack::Modal::Component.new(
+  id: "admin-menu-frame",
+  title: "Admin",
+  size: :lg,
+  align: :start,
+  body_height_mode: :fixed,
+  body_height: "min(65vh, 36rem)"
+) do |modal| %>
+  <% modal.body do %>
+    <%= turbo_frame_tag "admin-home", src: "/admin", target: "_top", loading: :lazy %>
+  <% end %>
+<% end %>

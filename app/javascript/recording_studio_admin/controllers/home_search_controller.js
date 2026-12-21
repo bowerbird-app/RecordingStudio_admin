@@ -143,6 +143,8 @@ export default class extends Controller {
   }
 
   writeUrl() {
+    if (!this.syncsAddressBar()) return
+
     const url = new URL(window.location.href)
     const query = this.query
     if (query.length > 0) url.searchParams.set("q", query)
@@ -157,6 +159,15 @@ export default class extends Controller {
     if (next === current) return
 
     window.history.replaceState(window.history.state, "", next)
+  }
+
+  // A full page keeps ?q= and type= in the address bar. The same menu inside a
+  // FlatPack modal must not replace the host page URL.
+  syncsAddressBar() {
+    const root = this.element
+    if (!root || typeof root.closest !== "function") return true
+
+    return !root.closest("[role='dialog'], [data-controller~='flat-pack--modal']")
   }
 
   normalizedType() {

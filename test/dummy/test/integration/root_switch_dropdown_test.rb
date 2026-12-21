@@ -33,6 +33,14 @@ class RootSwitchDropdownTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "What's working"
     refute_includes response.body, "Next steps"
     assert_includes response.body, workspace.name
+    assert_select "#admin-menu[data-controller*='flat-pack--navigable'][align=start]"
+    assert_select "turbo-frame#admin-menu-screen[src='/admin']"
+    assert_select "#admin-menu-frame[align=start]"
+    assert_select "turbo-frame#admin-home[src='/admin'][target=_top]"
+    assert_admin_menu_modal_body_height "#admin-menu"
+    assert_admin_menu_modal_body_height "#admin-menu-frame"
+    assert_select "button[data-modal-id=admin-menu]", text: "Admin menu"
+    assert_select "button[data-modal-id=admin-menu-frame]", text: "Framed menu"
   end
 
   test "home page shows admin-root view for admin roots" do
@@ -57,6 +65,9 @@ class RootSwitchDropdownTest < ActionDispatch::IntegrationTest
     refute_includes response.body, ">Stats<"
     refute_includes response.body, "Workspace Home"
     refute_includes response.body, ">Admin section dashboard<"
+    assert_select "turbo-frame#admin-menu-screen[src='/admin']"
+    assert_select "turbo-frame#admin-home[src='/admin'][target=_top]"
+    assert_select "button[data-modal-id=admin-menu]", text: "Admin menu"
   end
 
   test "root switch page renders with the host sidebar" do
@@ -160,5 +171,15 @@ class RootSwitchDropdownTest < ActionDispatch::IntegrationTest
     get "/admin/root"
 
     assert_response :forbidden
+  end
+
+  private
+
+  def assert_admin_menu_modal_body_height(modal_id)
+    assert_select "#{modal_id} .flat-pack-modal__body[style]" do |bodies|
+      style = bodies.first["style"].to_s
+      assert_includes style, "--flatpack-modal-body-height: min(65vh, 36rem)"
+      assert_includes style, "height: var(--flatpack-modal-body-height)"
+    end
   end
 end

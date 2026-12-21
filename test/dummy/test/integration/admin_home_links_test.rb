@@ -25,11 +25,11 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
     refute_select "a[data-turbo-frame=admin-home]"
     assert_select "a[href*='/admin/sections/']" do |links|
       assert links.any?
-      links.each { |link| assert_nil link["data-turbo-frame"] }
+      links.each { |link| assert_equal "_top", link["data-turbo-frame"] }
     end
     assert_select "a[href^='/docs/']" do |links|
       assert links.any?
-      links.each { |link| assert_nil link["data-turbo-frame"] }
+      links.each { |link| assert_equal "_top", link["data-turbo-frame"] }
     end
 
     get "/admin", params: { q: "install", type: "links", anchor_url: "http://www.example.com/" }
@@ -100,6 +100,60 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Hidden billing"
   end
 
+  test "a plain admin-home frame keeps the full page response" do
+    sign_in_admin_user
+
+    get "/admin", headers: { "Turbo-Frame" => "admin-home" }, params: { anchor_url: root_url }
+
+    assert_response :success
+    assert_includes response.body, "flat-pack-page-nav"
+    assert_includes response.body, 'data-recording-studio-default-layout="true"'
+    assert_select "turbo-frame#admin-home[target=?]", "_top"
+    assert_select "form[data-turbo-frame=?]", "admin-home"
+    assert_select "turbo-frame#admin-home a[data-turbo-frame=?]", "_top"
+    refute_select "[data-fp-screen]"
+  end
+
+  test "a navigable modal frame renders the menu without the page shell" do
+    sign_in_admin_user
+
+    get "/admin", headers: { "Turbo-Frame" => "admin-menu-screen" }, params: { q: "install", anchor_url: root_url }
+
+    assert_response :success
+    refute_includes response.body, "flat-pack-page-nav"
+    refute_includes response.body, 'data-recording-studio-default-layout="true"'
+    refute_includes response.body, "Find a shortcut, or open a section."
+    refute_select "turbo-frame#admin-home"
+    assert_select "turbo-frame#admin-menu-screen" do
+      assert_select "[data-fp-screen][data-title=?]", "Admin home"
+      assert_select "form[method=get][data-turbo-frame=?]", "admin-menu-screen" do
+        assert_select "input[name=q][value=install]"
+      end
+      assert_select "a[href*='/docs/install'][data-turbo-frame=?]", "_top"
+      assert_select "li[data-key='install_guide']:not([hidden])"
+      assert_select "li[data-key='public_api'][hidden]"
+    end
+
+    get "/admin/sections", headers: { "Turbo-Frame" => "staff-tools-screen" }
+
+    assert_response :success
+    assert_select "turbo-frame#staff-tools-screen [data-fp-screen][data-title=?]", "Admin home"
+    assert_select "form[method=get][data-turbo-frame=?]", "staff-tools-screen"
+    assert_select "a[data-turbo-frame=?]", "_top"
+    refute_includes response.body, "flat-pack-page-nav"
+  end
+
+  test "a navigable frame id flatpack would reject keeps the full page" do
+    sign_in_admin_user
+
+    get "/admin", headers: { "Turbo-Frame" => "9menu-screen" }
+
+    assert_response :success
+    assert_select "turbo-frame#admin-home[target=?]", "_top"
+    assert_includes response.body, "flat-pack-page-nav"
+    refute_select "turbo-frame#9menu-screen"
+  end
+
   test "an unauthorized actor cannot open the admin home" do
     sign_in_user_without_admin_access
 
@@ -112,6 +166,12 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
 
     assert_response :forbidden
     refute_includes response.body, "Admin home"
+
+    get "/admin", headers: { "Turbo-Frame" => "admin-menu-screen" }
+
+    assert_response :forbidden
+    refute_includes response.body, "Install guide"
+    refute_includes response.body, "data-fp-screen"
   end
 
   private
