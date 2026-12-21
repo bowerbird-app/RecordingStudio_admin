@@ -42,6 +42,11 @@ class ApplicationControllerSecurityTest < Minitest::Test
 
   def test_engine_controller_has_fail_closed_authentication_hook
     source = File.read(File.join(ROOT, "app/controllers/recording_studio_admin/application_controller.rb"))
+    helpers = [
+      File.read(File.join(ROOT, "app/controllers/recording_studio_admin/screen_request_helpers.rb")),
+      File.read(File.join(ROOT, "app/controllers/recording_studio_admin/screen_export_helpers.rb")),
+      File.read(File.join(ROOT, "app/controllers/recording_studio_admin/screen_export_token_helpers.rb"))
+    ].join
 
     assert_includes source, "recording_studio_layout"
     assert_includes source, "RecordingStudioAdmin.configuration.layout_for(recording_studio_admin_surface)"
@@ -49,9 +54,11 @@ class ApplicationControllerSecurityTest < Minitest::Test
     assert_includes source, "head :unauthorized"
     assert_includes source, "head :forbidden"
     assert_includes source, "set_recording_studio_admin_current_actor"
-    assert_includes source, 'source: "recording_studio_admin"'
+    assert_includes helpers, 'source: "recording_studio_admin"'
     refute_includes source, "trusted_export_sources"
+    refute_includes helpers, "trusted_export_sources"
     refute_includes source, "ensure_recording_studio_admin_trusted_export_source!"
+    refute_includes helpers, "ensure_recording_studio_admin_trusted_export_source!"
   end
 
   def test_layout_uses_configuration

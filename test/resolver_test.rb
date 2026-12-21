@@ -485,6 +485,36 @@ class ResolverTest < Minitest::Test
     end
   end
 
+  def test_screen_resolution_can_skip_section_enablement
+    RecordingStudioAdmin.configuration.admin_sections_resolver = -> { [] }
+    context = allowed_context
+
+    with_singleton_stub(RecordingStudioAccessible, :authorized?, true) do
+      error = assert_raises(RecordingStudioAdmin::DefinitionNotFound) do
+        RecordingStudioAdmin.resolve_screen(
+          key: "requests",
+          context: context,
+          resolve_widgets: false,
+          resolve_summary: false,
+          resolve_chart: false,
+          resolve_table: false
+        )
+      end
+      assert_includes error.message, "is not enabled"
+
+      result = RecordingStudioAdmin.resolve_screen(
+        key: "requests",
+        context: context,
+        require_enabled: false,
+        resolve_widgets: false,
+        resolve_summary: false,
+        resolve_chart: false,
+        resolve_table: false
+      )
+      assert_equal "requests", result.key
+    end
+  end
+
   def test_screen_resolution_fails_closed_when_current_root_does_not_match_access_root
     access_root_recording = Struct.new(:root_recording).new(nil)
     current_root_recording = Object.new

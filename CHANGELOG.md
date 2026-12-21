@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 2.31.0 - 2026-12-21
+
+### Added
+
+- Host and addon controllers can render a registered `RecordingStudioAdmin::Screen` on their own URL with `RecordingStudioAdmin::InlineScreen` and `render_recording_studio_admin_screen`. Turbo frames (`screen-filters`, `screen-chart`, `screen-table`, `screen-table-count`) stay on `request.path`. The host keeps its layout, title, and page nav. The host authenticates the actor. Admin still authorizes Accessible on the host-supplied recording. Section enablement is not required.
+
+### Changed
+
+- Screen templates look up nested partials with `recording_studio_admin/screens/...` so they render from a host controller.
+
+### Upgrade notes
+
+- Include `RecordingStudioAdmin::InlineScreen` on the host action, call `return if recording_studio_admin_inline_screen(...)`, and render `render_recording_studio_admin_screen(@screen)` in the host template. A copied `screens/show` that still uses relative partials works only from `ScreensController`. Point those copies at `recording_studio_admin/screens/...`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2310).
+
 ## 2.30.0 - 2026-12-18
 
 ### Changed
@@ -854,7 +868,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.30.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.31.0...HEAD
+[2.31.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.30.0...v2.31.0
 [2.30.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.29.0...v2.30.0
 [2.29.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.28.0...v2.29.0
 [2.28.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.27.1...v2.28.0

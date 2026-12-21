@@ -4,7 +4,8 @@ module RecordingStudioAdmin
   module Resolvers
     class ScreenResolver
       def self.call(key:, context:, resolve_widgets: true, resolve_summary: true, resolve_chart: true,
-                    resolve_table: true, resolve_table_rows: true, resolve_table_count: true)
+                    resolve_table: true, resolve_table_rows: true, resolve_table_count: true,
+                    require_enabled: true)
         new(
           key,
           context,
@@ -13,7 +14,8 @@ module RecordingStudioAdmin
           resolve_chart: resolve_chart,
           resolve_table: resolve_table,
           resolve_table_rows: resolve_table_rows,
-          resolve_table_count: resolve_table_count
+          resolve_table_count: resolve_table_count,
+          require_enabled: require_enabled
         ).call
       end
 
@@ -22,7 +24,8 @@ module RecordingStudioAdmin
       end
 
       def initialize(key, context, resolve_widgets: true, resolve_summary: true, resolve_chart: true,
-                     resolve_table: true, resolve_table_rows: true, resolve_table_count: true)
+                     resolve_table: true, resolve_table_rows: true, resolve_table_count: true,
+                     require_enabled: true)
         @key = key.to_s
         @context = context
         @resolve_widgets = resolve_widgets
@@ -31,6 +34,7 @@ module RecordingStudioAdmin
         @resolve_table = resolve_table
         @resolve_table_rows = resolve_table_rows
         @resolve_table_count = resolve_table_count
+        @require_enabled = require_enabled
       end
 
       def call
@@ -103,7 +107,9 @@ module RecordingStudioAdmin
         RecordingStudioAdmin::Authorization.authorize!(@context)
         RecordingStudioAdmin::BlastRadius.authorize!(definition, context: @context,
                                                                  label: "Screen #{definition.key.inspect}")
-        raise DefinitionNotFound, "Screen #{@key.inspect} is not enabled for this root" unless enabled?(definition)
+        if @require_enabled && !enabled?(definition)
+          raise DefinitionNotFound, "Screen #{@key.inspect} is not enabled for this root"
+        end
         raise DefinitionNotFound, "Screen #{@key.inspect} is not visible" unless visible?(definition)
 
         definition

@@ -57,7 +57,7 @@
           <% end %>
         <% end %>
 
-        <%= render "filter_fields", filters: inline_filters, wrapper_class: "min-w-48 md:min-w-64 flex-none" %>
+        <%= render "recording_studio_admin/screens/filter_fields", filters: inline_filters, wrapper_class: "min-w-48 md:min-w-64 flex-none" %>
       <% end %>
     <% end %>
 
@@ -88,7 +88,7 @@
           <% end %>
 
           <div class="grid gap-4">
-            <%= render "filter_fields", filters: modal_filters, wrapper_class: "" %>
+            <%= render "recording_studio_admin/screens/filter_fields", filters: modal_filters, wrapper_class: "" %>
           </div>
         <% end %>
       <% end %>

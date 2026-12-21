@@ -34,6 +34,12 @@
       ) %>
 
       <%= render FlatPack::Sidebar::Item::Component.new(
+        text: "Library stats",
+        href: main_app.library_stats_path,
+        icon: :folder
+      ) %>
+
+      <%= render FlatPack::Sidebar::Item::Component.new(
         text: "Install guide",
         href: main_app.docs_install_path,
         icon: :arrow_down_tray

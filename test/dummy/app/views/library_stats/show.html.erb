@@ -1,0 +1,18 @@
+<% content_for :title, "What's inside" %>
+
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-6">
+  <%= render FlatPack::PageTitle::Component.new(
+    title: "What's inside",
+    subtitle: "Folders and pages in this workspace.",
+    variant: :h1
+  ) do |page_title| %>
+    <% page_title.slot do %>
+      <%= render FlatPack::ButtonGroup::Component.new do |group| %>
+        <% group.button(render(FlatPack::Button::Component.new(text: "Home", href: root_path, style: :secondary))) %>
+        <% group.button(render(FlatPack::Button::Component.new(text: "Stats", href: library_stats_path, style: :primary))) %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render_recording_studio_admin_screen(@screen) %>
+</div>
