@@ -172,6 +172,30 @@ class HomeSearchControllerJsTest < Minitest::Test
     controller.preventSubmit(submit)
     if (!submit.prevented) throw new Error("submit was not cancelled")
 
+    const beforeModal = replacements.length
+    controller.typeValue = "all"
+    typeSelect.value = "all"
+    controller.element.closest = (selector) => {
+      if (String(selector).includes("dialog") || String(selector).includes("flat-pack--modal")) {
+        return { id: "admin-menu" }
+      }
+      return null
+    }
+    input.value = "guide"
+    controller.filter({ type: "input" })
+    if (replacements.length !== beforeModal) {
+      throw new Error(`modal wrote the url ${replacements.at(-1)}`)
+    }
+    const modalRanked = list.children.filter((item) => !item.hidden).map((item) => item.dataset.key)
+    if (modalRanked.join(",") !== "guide") throw new Error(`modal filter ${modalRanked.join(",")}`)
+
+    controller.element.closest = () => null
+    input.value = "install"
+    controller.filter({ type: "input" })
+    if (replacements.at(-1) !== "/admin?anchor_url=http%3A%2F%2Fexample.test%2F&q=install") {
+      throw new Error(`page url after modal ${replacements.at(-1)}`)
+    }
+
     console.log("filtered-without-request")
   JS
 end

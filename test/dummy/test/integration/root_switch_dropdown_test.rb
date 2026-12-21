@@ -33,6 +33,12 @@ class RootSwitchDropdownTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "What's working"
     refute_includes response.body, "Next steps"
     assert_includes response.body, workspace.name
+    assert_select "#admin-menu[data-controller*='flat-pack--navigable']"
+    assert_select "turbo-frame#admin-menu-screen[src='/admin']"
+    assert_select "#admin-menu-frame"
+    assert_select "turbo-frame#admin-home[src='/admin'][target=_top]"
+    assert_select "button[data-modal-id=admin-menu]", text: "Admin menu"
+    assert_select "button[data-modal-id=admin-menu-frame]", text: "Framed menu"
   end
 
   test "home page shows admin-root view for admin roots" do
@@ -57,6 +63,9 @@ class RootSwitchDropdownTest < ActionDispatch::IntegrationTest
     refute_includes response.body, ">Stats<"
     refute_includes response.body, "Workspace Home"
     refute_includes response.body, ">Admin section dashboard<"
+    assert_select "turbo-frame#admin-menu-screen[src='/admin']"
+    assert_select "turbo-frame#admin-home[src='/admin'][target=_top]"
+    assert_select "button[data-modal-id=admin-menu]", text: "Admin menu"
   end
 
   test "root switch page renders with the host sidebar" do

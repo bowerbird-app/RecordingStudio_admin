@@ -293,7 +293,9 @@ class UpgradeNotesTest < Minitest::Test
 
     assert_includes version, 'VERSION = "2.31.0"'
     assert_includes home, 'turbo_frame_tag "admin-home", target: "_top"'
-    assert_includes home, 'data-turbo-frame="admin-home"'
+    assert_includes home, 'data-turbo-frame="<%= search_frame %>"'
+    assert_includes File.read(File.join(ROOT, "app/controllers/recording_studio_admin/home_controller.rb")),
+                    'HOME_FRAME_ID = "admin-home"'
     assert_includes notes, 'target="_top"'
     assert_includes notes, "data-turbo-frame"
     assert_includes notes, "admin-home"

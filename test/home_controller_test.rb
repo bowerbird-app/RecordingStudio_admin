@@ -132,6 +132,33 @@ class HomeControllerTest < Minitest::Test
     assert(visible.all? { |row| row.data.fetch(:type) == "link" })
   end
 
+  def test_frame_detection_keeps_the_full_page_unless_flatpack_accepts_a_screen_frame
+    controller = build_controller(params: ActionController::Parameters.new)
+    controller.define_singleton_method(:requested_turbo_frame_id) { "admin-home" }
+
+    assert_nil controller.admin_home_navigable_modal_id
+    assert_equal "admin-home", controller.admin_home_search_frame
+
+    controller.define_singleton_method(:requested_turbo_frame_id) { "  " }
+    assert_nil controller.admin_home_navigable_modal_id
+
+    controller.define_singleton_method(:requested_turbo_frame_id) { "admin-menu-screen" }
+    if defined?(FlatPack::Modal::Component)
+      assert_equal "admin-menu", controller.admin_home_navigable_modal_id
+      assert_equal FlatPack::Modal::Component.screen_frame_id("admin-menu"), controller.admin_home_search_frame
+    else
+      assert_nil controller.admin_home_navigable_modal_id
+      assert_equal "admin-home", controller.admin_home_search_frame
+    end
+
+    controller.define_singleton_method(:requested_turbo_frame_id) { "9menu-screen" }
+    assert_nil controller.admin_home_navigable_modal_id
+
+    controller.define_singleton_method(:requested_turbo_frame_id) { "sidebar" }
+    assert_nil controller.admin_home_navigable_modal_id
+    assert_equal "admin-home", controller.admin_home_search_frame
+  end
+
   def test_show_type_filter_can_keep_only_links
     controller = build_controller(params: ActionController::Parameters.new(q: "guide", type: "links"))
     items = [
