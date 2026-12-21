@@ -43,6 +43,7 @@ Rails.application.routes.draw do
   get "docs/methods", to: "docs#methods", as: :docs_methods
   get "docs/helpers", to: "docs#helpers", as: :docs_helpers
   get "docs/blast_radius", to: "docs#blast_radius", as: :docs_blast_radius
+  get "library/stats", to: "library_stats#show", as: :library_stats
 
   # Defines the root path route ("/")
   root "home#index"

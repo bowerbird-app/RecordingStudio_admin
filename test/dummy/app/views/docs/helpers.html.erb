@@ -111,4 +111,25 @@
       render_recording_studio_chart_widget(widget)
     CODE
   ) %>
+
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Inline screens",
+    subtitle: "Render a registered screen on a host page. Keep the host title, layout, and URL.",
+  ) %>
+
+  <%= render FlatPack::CodeBlock::Component.new(
+    language: :ruby,
+      code: <<~CODE
+      include RecordingStudioAdmin::InlineScreen
+
+      def show
+        return if recording_studio_admin_inline_screen(
+          AdminScreens::WorkspaceStats,
+          access_recording: current_root_recording
+        )
+      end
+
+      render_recording_studio_admin_screen(@screen)
+    CODE
+  ) %>
 </div>

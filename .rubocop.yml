@@ -32,6 +32,8 @@ Metrics/ClassLength:
 
 Metrics/ModuleLength:
   Exclude:
+    - 'app/controllers/recording_studio_admin/inline_screen.rb'
+    - 'app/controllers/recording_studio_admin/screen_request_helpers.rb'
     - 'app/helpers/recording_studio_admin/geo_chart_helper.rb'
     - 'lib/recording_studio_admin.rb'
     - 'lib/recording_studio_admin/admin_activity_logs_support.rb'

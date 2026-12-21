@@ -174,7 +174,8 @@ module RecordingStudioAdmin
     def resolve_sections(context:) = Resolvers::SectionsResolver.call(context: context)
 
     def resolve_screen(key:, context:, resolve_widgets: true, resolve_summary: true, resolve_chart: true,
-                       resolve_table: true, resolve_table_rows: true, resolve_table_count: true)
+                       resolve_table: true, resolve_table_rows: true, resolve_table_count: true,
+                       require_enabled: true)
       Resolvers::ScreenResolver.call(
         key: key,
         context: context,
@@ -183,7 +184,8 @@ module RecordingStudioAdmin
         resolve_chart: resolve_chart,
         resolve_table: resolve_table,
         resolve_table_rows: resolve_table_rows,
-        resolve_table_count: resolve_table_count
+        resolve_table_count: resolve_table_count,
+        require_enabled: require_enabled
       )
     end
 

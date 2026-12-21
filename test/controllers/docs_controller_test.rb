@@ -198,6 +198,8 @@ class DocsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "preserve_anchor_url"
     assert_includes response.body, "page_nav_anchor_url"
     assert_includes response.body, "widget_link_url"
+    assert_includes response.body, "RecordingStudioAdmin::InlineScreen"
+    assert_includes response.body, "render_recording_studio_admin_screen"
   end
 
   test "blast radius page renders successfully" do

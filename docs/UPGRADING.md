@@ -1,5 +1,32 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.31.0
+
+Admin `2.31.0` lets a host or addon render a registered screen on a user-facing page.
+
+Include `RecordingStudioAdmin::InlineScreen` on the controller that already authenticates the actor. Pass a screen class or registered key. Optional `actor:` and `access_recording:` override the current actor and the recording Accessible checks. The concern does not run `/admin` mount authentication. It still calls `RecordingStudioAdmin.resolve_screen`, so Accessible, blast radius, and `visible_if` apply. Section enablement does not.
+
+```ruby
+class Embeds::StatsController < ApplicationController
+  include RecordingStudioAdmin::InlineScreen
+
+  def show
+    return if recording_studio_admin_inline_screen(
+      EmbedStatsScreen,
+      access_recording: @embed.recording
+    )
+  end
+end
+```
+
+```erb
+<%= render_recording_studio_admin_screen(@screen) %>
+```
+
+That helper renders widgets, filters, chart, and table only. It does not set the page title or page nav. Filter, chart, table, and table-count Turbo frames request `request.path` with the `Turbo-Frame` header. Widgets resolve in the first response so they do not fetch `/admin` widget URLs.
+
+A copied `app/views/recording_studio_admin/screens/show.html.erb` that still uses relative partials such as `render "filters"` works only from `ScreensController`. Point those copies at `recording_studio_admin/screens/filters` and the other `recording_studio_admin/screens/...` partials. There is no compatibility shim.
+
 ## Upgrading to 2.30.0
 
 Admin `2.30.0` renders the screen filter bar with `FlatPack::OverflowRow::Component`.

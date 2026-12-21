@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.31.0` lets a host or addon render a registered screen on its own URL with `RecordingStudioAdmin::InlineScreen` and `render_recording_studio_admin_screen`. The host keeps its layout, title, and page nav. Turbo frames stay on `request.path`. The host authenticates. Accessible still runs on the host-supplied recording. A copied `screens/show` that still uses relative partials works only from `ScreensController`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2310).
+
 Admin `2.30.0` puts the screen filter bar in one `FlatPack::OverflowRow`. Inline filters and the Filters button stay on a single row that scrolls sideways. The scrollbar stays hidden, and a fade marks the trailing edge when more is off-screen. Inline fields use `min-w-48` below `md` and `md:min-w-64` from there up. No host action is needed. A copied `screens/_filters` keeps wrapping until it uses OverflowRow. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2300).
 
 Admin `2.29.0` lays screen widgets out in a Flatpack carousel. Compact widgets stay in one row and card widgets stay in a second. A phone shows one widget, a tablet shows two, and a desktop shows three, with the next widget peeking in. The row bleeds to the page padding. Indicators and the counter stay off. Previous and next show when a row has more than three widgets. Section pages still use the grid. A copied `screens/show` keeps the three-column grid until it uses the carousel. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2290).
@@ -242,6 +244,27 @@ context.admin_section_path("root")
 context.admin_sections_path
 ```
 
+6. Render a screen on a host or addon page when the URL is not `/admin`. Include `RecordingStudioAdmin::InlineScreen`. The host authenticates the actor and supplies the recording Accessible should check. Call `return if recording_studio_admin_inline_screen(...)` so Turbo frame requests render only the frame. Render the body with `render_recording_studio_admin_screen(@screen)` so the host keeps its title and page nav:
+
+```ruby
+class Embeds::StatsController < ApplicationController
+  include RecordingStudioAdmin::InlineScreen
+
+  def show
+    return if recording_studio_admin_inline_screen(
+      EmbedStatsScreen,
+      access_recording: @embed.recording
+    )
+  end
+end
+```
+
+```erb
+<%= render_recording_studio_admin_screen(@screen) %>
+```
+
+`recording_studio_admin_inline_screen` accepts a screen class or a registered key. Optional `actor:` and `access_recording:` override the current actor and the Accessible recording. Filter, chart, table, and table-count frames stay on `request.path`. Widgets render in the first response.
+
 Resources register admin actions that can be linked from screen tables while keeping authorization tied to the owning admin section. Read actions use the configured admin role by default; non-GET or destructive actions require `:admin` by default, and GET links that back a later mutation should declare `required_role: :admin`. The host app owns the controller, route, view, params, and tests for the mutation itself:
 
 ```ruby
@@ -469,6 +492,8 @@ The runtime flow is:
 4. FlatPack-based views render those result objects.
 
 This means host apps own the query logic and admin information architecture in Ruby, while the engine owns routing, authorization checks, resolver orchestration, and rendering.
+
+A host or addon page can reuse that same screen definition without the `/admin` mount. `RecordingStudioAdmin::InlineScreen` builds context from the host actor and recording, handles Turbo frames on `request.path`, and `render_recording_studio_admin_screen` draws the body inside the host template.
 
 ## Access, enablement, and section ownership
 
