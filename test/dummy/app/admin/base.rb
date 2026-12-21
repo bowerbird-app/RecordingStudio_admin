@@ -57,6 +57,7 @@ module AdminScreens
 
         safe_query = query.compact
         path = context.admin_screen_path(screen_key)
+        return if path.blank?
         return path if safe_query.empty?
 
         "#{path}?#{safe_query.to_query}"

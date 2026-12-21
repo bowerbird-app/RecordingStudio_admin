@@ -20,7 +20,7 @@ class InlineScreenTest < Minitest::Test
       controller.recording_studio_admin_inline_screen("workspace_stats")
     end
 
-    refute handled
+    assert_nil handled
     assert_same resolved_screen, controller.instance_variable_get(:@screen)
     assert_equal "workspace_stats", @resolve_kwargs.fetch(:key)
     assert_equal false, @resolve_kwargs.fetch(:require_enabled)
@@ -66,7 +66,7 @@ class InlineScreenTest < Minitest::Test
       controller.recording_studio_admin_inline_screen("workspace_stats")
     end
 
-    assert handled
+    assert_equal :frame, handled
     assert_equal "recording_studio_admin/screens/table_frame", controller.rendered_partial
     assert_same resolved_screen, controller.rendered_locals.fetch(:screen)
   end
@@ -79,7 +79,7 @@ class InlineScreenTest < Minitest::Test
       controller.recording_studio_admin_inline_screen("workspace_stats")
     end
 
-    assert handled
+    assert_equal :frame, handled
     assert_equal "recording_studio_admin/screens/chart_frame", controller.rendered_partial
     assert_same resolved_screen, controller.rendered_locals.fetch(:screen)
   end
@@ -92,7 +92,7 @@ class InlineScreenTest < Minitest::Test
       controller.recording_studio_admin_inline_screen("workspace_stats")
     end
 
-    assert handled
+    assert_equal :frame, handled
     assert_equal "recording_studio_admin/screens/filters", controller.rendered_partial
     assert_same resolved_screen, controller.rendered_locals.fetch(:screen)
   end
@@ -105,12 +105,38 @@ class InlineScreenTest < Minitest::Test
       controller.recording_studio_admin_inline_screen("workspace_stats")
     end
 
-    assert handled
+    assert_equal :frame, handled
     assert_equal "recording_studio_admin/screens/table_count", controller.rendered_partial
     assert_same resolved_screen, controller.rendered_locals.fetch(:screen)
   end
 
-  def test_xhr_request_renders_the_table_frame
+  def test_foreign_turbo_frame_leaves_the_full_host_page
+    controller = build_host_controller(turbo_frame: "host-main")
+    resolved_screen = Object.new
+
+    handled = with_singleton_stub(RecordingStudioAdmin, :resolve_screen, ->(**) { resolved_screen }) do
+      controller.recording_studio_admin_inline_screen("workspace_stats")
+    end
+
+    assert_nil handled
+    assert_same resolved_screen, controller.instance_variable_get(:@screen)
+    assert_nil controller.rendered_partial
+  end
+
+  def test_turbo_frame_query_param_renders_the_matching_frame
+    controller = build_host_controller
+    controller.define_singleton_method(:params) { ActionController::Parameters.new(turbo_frame: "screen-chart") }
+    resolved_screen = Object.new
+
+    handled = with_singleton_stub(RecordingStudioAdmin, :resolve_screen, ->(**) { resolved_screen }) do
+      controller.recording_studio_admin_inline_screen("workspace_stats")
+    end
+
+    assert_equal :frame, handled
+    assert_equal "recording_studio_admin/screens/chart_frame", controller.rendered_partial
+  end
+
+  def test_xhr_request_without_a_screen_frame_leaves_the_full_host_page
     controller = build_host_controller(xhr: true)
     resolved_screen = Object.new
 
@@ -118,8 +144,9 @@ class InlineScreenTest < Minitest::Test
       controller.recording_studio_admin_inline_screen("workspace_stats")
     end
 
-    assert handled
-    assert_equal "recording_studio_admin/screens/table_frame", controller.rendered_partial
+    assert_nil handled
+    assert_same resolved_screen, controller.instance_variable_get(:@screen)
+    assert_nil controller.rendered_partial
   end
 
   def test_region_paths_stay_on_the_host_request_path
@@ -177,8 +204,23 @@ class InlineScreenTest < Minitest::Test
 
     assert_same actor, context.current_actor
     assert_same recording, context.access_recording
+    assert_equal "/library/stats", context.admin_screen_path("workspace_stats")
+    assert_nil context.admin_screen_path("item_types")
   ensure
     RecordingStudioAdmin.configuration.access_recording_resolver = original_resolver
+  end
+
+  def test_inline_admin_screen_path_keeps_host_query_and_ignores_engine_screen_path
+    controller = build_host_controller(path: "/library/stats", query_string: "group_by=week")
+    controller.define_singleton_method(:screen_path) { |key| "/admin/screens/#{key}" }
+
+    with_singleton_stub(RecordingStudioAdmin, :resolve_screen, ->(**) { Object.new }) do
+      controller.recording_studio_admin_inline_screen("workspace_stats")
+    end
+    context = controller.recording_studio_admin_context
+
+    assert_equal "/library/stats", context.admin_screen_path("workspace_stats")
+    assert_nil context.admin_screen_path("users")
   end
 
   private
@@ -197,7 +239,9 @@ class InlineScreenTest < Minitest::Test
       controller.set_request! request
       controller.set_response! ActionDispatch::TestResponse.new
       controller.response.request = controller.request
-      controller.define_singleton_method(:params) { ActionController::Parameters.new({}) }
+      controller.define_singleton_method(:params) do
+      @inline_screen_test_params ||= ActionController::Parameters.new({})
+    end
       controller.singleton_class.attr_reader :rendered_partial, :rendered_locals
       controller.define_singleton_method(:render) do |partial:, locals:|
         @rendered_partial = partial

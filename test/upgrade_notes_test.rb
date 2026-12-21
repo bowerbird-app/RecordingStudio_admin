@@ -10,7 +10,10 @@ class UpgradeNotesTest < Minitest::Test
     changelog = File.read(File.join(ROOT, "CHANGELOG.md"))
     readme = File.read(File.join(ROOT, "README.md"))
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
-    concern = File.read(File.join(ROOT, "app/controllers/recording_studio_admin/inline_screen.rb"))
+    concern = [
+      File.read(File.join(ROOT, "app/controllers/recording_studio_admin/inline_screen.rb")),
+      File.read(File.join(ROOT, "app/controllers/recording_studio_admin/inline_screen_frames.rb"))
+    ].join
     helper = File.read(File.join(ROOT, "app/helpers/recording_studio_admin/inline_screen_helper.rb"))
     body = File.read(File.join(ROOT, "app/views/recording_studio_admin/screens/_body.html.erb"))
     filters = File.read(File.join(ROOT, "app/views/recording_studio_admin/screens/_filters.html.erb"))
@@ -1361,9 +1364,11 @@ class UpgradeNotesTest < Minitest::Test
     controller = File.read(
       File.join(ROOT, "app/controllers/recording_studio_admin/application_controller.rb")
     )
-    screen_request_helpers = File.read(
-      File.join(ROOT, "app/controllers/recording_studio_admin/screen_request_helpers.rb")
-    )
+    screen_request_helpers = [
+      File.read(File.join(ROOT, "app/controllers/recording_studio_admin/screen_request_helpers.rb")),
+      File.read(File.join(ROOT, "app/controllers/recording_studio_admin/screen_export_helpers.rb")),
+      File.read(File.join(ROOT, "app/controllers/recording_studio_admin/screen_export_token_helpers.rb"))
+    ].join
     initializer = File.read(
       File.join(ROOT, "lib/generators/recording_studio_admin/install/templates/recording_studio_admin_initializer.rb")
     )

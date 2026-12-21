@@ -168,12 +168,15 @@ module RecordingStudioAdmin
       query[RecordingScope.param_key(definition, :recordable_type)] = recordable_type if recordable_type
       query.compact!
       path = admin_screen_path(key)
+      return if path.blank?
       return path if query.empty?
 
       "#{path}?#{query.to_query}"
     end
 
     def admin_screen_path(key)
+      return inline_admin_screen_path(key) if inline_admin_screen?
+
       return routes.screen_path(key) if routes.respond_to?(:screen_path)
       return routes.recording_studio_admin.screen_path(key) if routes.respond_to?(:recording_studio_admin)
 
@@ -297,6 +300,18 @@ module RecordingStudioAdmin
 
     def resolve_callable(callable)
       Callable.resolve(callable, self)
+    end
+
+    def inline_admin_screen?
+      controller.respond_to?(:recording_studio_admin_inline_screen?, true) &&
+        controller.recording_studio_admin_inline_screen?
+    end
+
+    def inline_admin_screen_path(key)
+      current_key = controller.instance_variable_get(:@recording_studio_admin_inline_screen_key)
+      return unless current_key.to_s == key.to_s
+
+      controller.request.path
     end
 
     def default_mount_path

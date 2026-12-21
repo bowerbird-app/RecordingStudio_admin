@@ -42,7 +42,11 @@ class ApplicationControllerSecurityTest < Minitest::Test
 
   def test_engine_controller_has_fail_closed_authentication_hook
     source = File.read(File.join(ROOT, "app/controllers/recording_studio_admin/application_controller.rb"))
-    helpers = File.read(File.join(ROOT, "app/controllers/recording_studio_admin/screen_request_helpers.rb"))
+    helpers = [
+      File.read(File.join(ROOT, "app/controllers/recording_studio_admin/screen_request_helpers.rb")),
+      File.read(File.join(ROOT, "app/controllers/recording_studio_admin/screen_export_helpers.rb")),
+      File.read(File.join(ROOT, "app/controllers/recording_studio_admin/screen_export_token_helpers.rb"))
+    ].join
 
     assert_includes source, "recording_studio_layout"
     assert_includes source, "RecordingStudioAdmin.configuration.layout_for(recording_studio_admin_surface)"

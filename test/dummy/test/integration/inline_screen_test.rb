@@ -34,6 +34,8 @@ class InlineScreenTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'action="/library/stats"'
     assert_includes response.body, "Total items"
     assert_select "turbo-frame[id^='recording-studio-admin-widget-screen-']", count: 0
+    assert_select "[href^='/admin/screens']", count: 0
+    refute_match(%r{href=["']/admin/screens}, response.body)
 
     get "/admin"
 
@@ -80,12 +82,19 @@ class InlineScreenTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'action="/library/stats"'
     refute_includes response.body, "What&#39;s inside"
 
+    get library_stats_path, headers: { "Turbo-Frame" => "host-main" }
+
+    assert_response :success
+    assert_includes response.body, "What&#39;s inside"
+    assert_includes response.body, 'id="screen-filters"'
+    refute_includes response.body, '<turbo-frame id="screen-table">'
+    assert_select "h1", text: "What's inside"
+
     get library_stats_path, headers: { "X-Requested-With" => "XMLHttpRequest" }
 
     assert_response :success
-    assert_includes response.body, '<turbo-frame id="screen-table">'
-    assert_includes response.body, "Inline Analytics"
-    refute_includes response.body, "What&#39;s inside"
+    assert_includes response.body, "What&#39;s inside"
+    assert_select "h1", text: "What's inside"
   end
 
   test "a signed-in user without workspace access cannot open the host screen" do
