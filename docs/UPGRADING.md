@@ -1,5 +1,28 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.32.0
+
+Admin `2.32.0` can open the admin menu inside a Flatpack modal. `GET /admin` and `GET /admin/sections` stay full pages.
+
+A navigable modal uses `navigable: true` and `src: "/admin"`. Flatpack requests Turbo-Frame `<id>-screen`. That response is `FlatPack::Modal::Screen` with no page heading or page nav. A plain modal loads `<turbo-frame id="admin-home" src="/admin" target="_top">`. Use one `admin-home` frame on the page. Search stays in whichever frame is open. A row sets `data-turbo-frame="_top"`, so choosing one leaves the modal. Typing in the menu still updates `?q=` and `type=` on the full page. Inside a dialog it does not change the address of the page underneath.
+
+Pin the dialog so filtering does not move it:
+
+```erb
+<%= render FlatPack::Modal::Component.new(
+  id: "admin-menu",
+  title: "Admin",
+  size: :lg,
+  align: :start,
+  body_height_mode: :fixed,
+  body_height: "min(65vh, 36rem)",
+  navigable: true,
+  src: "/admin"
+) %>
+```
+
+`body_height_mode: :fixed` is what holds the height. The list scrolls inside it. No host action is required if the menu stays a full page. There is no compatibility shim.
+
 ## Upgrading to 2.31.0
 
 Admin `2.31.0` lets a host or addon render a registered screen on a user-facing page.

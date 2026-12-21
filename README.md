@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.32.0` can open the admin menu inside a Flatpack modal. `GET /admin` and `GET /admin/sections` stay full pages. A navigable modal (`navigable: true`, `src: "/admin"`) receives `FlatPack::Modal::Screen`. A plain `admin-home` frame with `target="_top"` still extracts the menu. Choosing a row leaves the modal. Search inside a dialog does not change the page underneath. Use `align: :start`, `body_height_mode: :fixed`, and `body_height: "min(65vh, 36rem)"` so the dialog stays put while the list filters. No host action is required to keep the full page. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2320).
+
 Admin `2.31.0` lets a host or addon render a registered screen on its own URL with `RecordingStudioAdmin::InlineScreen` and `render_recording_studio_admin_screen`. The host keeps its layout, title, and page nav. Turbo frames stay on `request.path`. The host authenticates. Accessible still runs on the host-supplied recording. A copied `screens/show` that still uses relative partials works only from `ScreensController`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2310).
 
 Admin `2.30.0` puts the screen filter bar in one `FlatPack::OverflowRow`. Inline filters and the Filters button stay on a single row that scrolls sideways. The scrollbar stays hidden, and a fade marks the trailing edge when more is off-screen. Inline fields use `min-w-48` below `md` and `md:min-w-64` from there up. No host action is needed. A copied `screens/_filters` keeps wrapping until it uses OverflowRow. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2300).
