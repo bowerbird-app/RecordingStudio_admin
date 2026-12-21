@@ -964,7 +964,7 @@ translation happens at the render site. There is no dependency on
 
 ### Admin menu in a modal
 
-`GET /admin` and `GET /admin/sections` stay full pages. The same menu can open inside a FlatPack modal. Searching there filters the list in place and does not change the address of the page underneath. Choosing a row leaves the modal and opens that screen.
+`GET /admin` and `GET /admin/sections` stay full pages. The same menu can open inside a FlatPack modal. Searching there filters the list in place and does not change the address of the page underneath. Choosing a row leaves the modal and opens that screen. Give the modal a fixed body height and top alignment so the dialog stays put while the list gets shorter. The body scrolls inside that height.
 
 One navigable modal per menu. FlatPack loads `src` into a frame named `<id>-screen` and expects `FlatPack::Modal::Screen` back. The admin home does that when the request asks for that frame.
 
@@ -975,6 +975,9 @@ One navigable modal per menu. FlatPack loads `src` into a frame named `<id>-scre
   id: "admin-menu",
   title: "Admin",
   size: :lg,
+  align: :start,
+  body_height_mode: :fixed,
+  body_height: "min(65vh, 36rem)",
   navigable: true,
   src: "/admin"
 ) %>
@@ -985,7 +988,14 @@ A plain modal can load the `admin-home` frame instead. Put `target: "_top"` on t
 ```erb
 <%= render FlatPack::Button::Component.new(text: "Framed menu", data: { modal_id: "admin-menu-frame" }) %>
 
-<%= render FlatPack::Modal::Component.new(id: "admin-menu-frame", title: "Admin", size: :lg) do |modal| %>
+<%= render FlatPack::Modal::Component.new(
+  id: "admin-menu-frame",
+  title: "Admin",
+  size: :lg,
+  align: :start,
+  body_height_mode: :fixed,
+  body_height: "min(65vh, 36rem)"
+) do |modal| %>
   <% modal.body do %>
     <%= turbo_frame_tag "admin-home", src: "/admin", target: "_top", loading: :lazy %>
   <% end %>

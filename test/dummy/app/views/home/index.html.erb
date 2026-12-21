@@ -33,11 +33,21 @@
   id: "admin-menu",
   title: "Admin",
   size: :lg,
+  align: :start,
+  body_height_mode: :fixed,
+  body_height: "min(65vh, 36rem)",
   navigable: true,
   src: "/admin"
 ) %>
 
-<%= render FlatPack::Modal::Component.new(id: "admin-menu-frame", title: "Admin", size: :lg) do |modal| %>
+<%= render FlatPack::Modal::Component.new(
+  id: "admin-menu-frame",
+  title: "Admin",
+  size: :lg,
+  align: :start,
+  body_height_mode: :fixed,
+  body_height: "min(65vh, 36rem)"
+) do |modal| %>
   <% modal.body do %>
     <%= turbo_frame_tag "admin-home", src: "/admin", target: "_top", loading: :lazy %>
   <% end %>
