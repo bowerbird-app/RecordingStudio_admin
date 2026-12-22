@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 module RecordingStudioAdmin
-  VERSION = "3.0.0"
+  VERSION = "2.33.0"
 end
