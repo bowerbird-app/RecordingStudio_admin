@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.34.0 - 2026-12-22
+
+### Added
+
+- `RecordingStudioAdmin.screen_path` and `RecordingStudioAdmin.section_path` build admin screen and section paths without a request, controller, or `Context`. They return `nil` when Admin is not mounted, or when the key is blank or unregistered.
+
+### Upgrade notes
+
+- No host action is required. Jobs and sibling gems can call the new helpers instead of hardcoding `/admin/screens/...`. `Context#admin_screen_path` and `Context#admin_section_path` stay the same. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2340).
+
 ## 2.33.1 - 2026-12-22
 
 ### Changed
@@ -904,7 +914,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.33.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.34.0...HEAD
+[2.34.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.33.1...v2.34.0
 [2.33.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.33.0...v2.33.1
 [2.33.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.32.0...v2.33.0
 [2.32.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.31.0...v2.32.0

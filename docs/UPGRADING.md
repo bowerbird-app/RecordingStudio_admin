@@ -1,5 +1,13 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.34.0
+
+Admin `2.34.0` adds `RecordingStudioAdmin.screen_path` and `RecordingStudioAdmin.section_path`. Jobs and sibling gems can build admin click-through links without a request, controller, or `Context`.
+
+Pass a registered screen or section key as a symbol or string. Query keys with `nil` values are omitted. Pass `surface:` to pick a named mount. With no `surface:`, the helpers use the registered mount that matches `default_mount_path`, or the only registered mount. They return `nil` when Admin is not mounted, the key is blank or unregistered, `surface:` names an unregistered mount, or several mounts exist and none matches `default_mount_path`.
+
+No host action is required. `Context#admin_screen_path` and `Context#admin_section_path` stay the same. There is no compatibility shim.
+
 ## Upgrading to 2.33.1
 
 Admin `2.33.1` opens the admin home **Menu** button in a navigable FlatPack modal. The modal id is `admin-menu`. It loads `src: "/admin/menu"`.
