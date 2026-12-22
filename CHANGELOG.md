@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 - 2026-12-22
 
 ### Added
 
@@ -12,7 +12,7 @@
 
 ### Upgrade notes
 
-- Add `AdminHomeWidget`, turn Ordering on for the admin root, and run the Orderable and Trashable migrations. Point menu modals at `/admin/menu`. See [docs/UPGRADING.md](docs/UPGRADING.md#unreleased).
+- Add `AdminHomeWidget`, turn Ordering on for the admin root, and run the Orderable and Trashable migrations. Point menu modals at `/admin/menu`. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-300).
 
 ## 2.32.0 - 2026-12-21
 
@@ -894,7 +894,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.32.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.32.0...v3.0.0
 [2.32.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.31.0...v2.32.0
 [2.31.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.30.0...v2.31.0
 [2.30.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.29.0...v2.30.0
