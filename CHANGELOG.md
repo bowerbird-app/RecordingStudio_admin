@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.34.1 - 2026-12-22
+
+### Changed
+
+- The Actor column on the Admin activity logs screen shows the actor's name or email when the actor record is still present. It batch-loads the current page of actors. Missing actors, unknown types, and incompatible ids still fall back to `Type #id`.
+
+### Upgrade notes
+
+- No host action is required unless you copied the Admin activity logs screen. A copied screen keeps `User #<id>` until it uses the gem Actor column. `actor_label` still accepts a log with no context. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2341).
+
 ## 2.34.0 - 2026-12-22
 
 ### Added
@@ -914,7 +924,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.34.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.34.1...HEAD
+[2.34.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.34.0...v2.34.1
 [2.34.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.33.1...v2.34.0
 [2.33.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.33.0...v2.33.1
 [2.33.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.32.0...v2.33.0

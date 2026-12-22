@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.34.1` shows the actor's name or email on the Admin activity logs Actor column. A missing actor still shows `Type #id`. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2341).
+
 Admin `2.34.0` adds `RecordingStudioAdmin.screen_path` and `RecordingStudioAdmin.section_path` so jobs and sibling gems can build admin links without a request. They return `nil` when Admin is not mounted. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2340).
 
 Admin `2.33.1` opens the admin home **Menu** button in a navigable FlatPack modal (`id: "admin-menu"`, `src: "/admin/menu"`). `GET /admin/menu` and `GET /admin/sections` stay full pages. A copied `home/show` keeps the Menu link until that copy uses the modal. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2331).
