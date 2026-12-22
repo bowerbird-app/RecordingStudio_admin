@@ -346,6 +346,8 @@ class AdminSafetyBehaviorTest < Minitest::Test
     assert_equal "User", RecordingStudioAdmin::AdminActivityLogsScreen.actor_label(typed)
     assert_equal "User #4", RecordingStudioAdmin::AdminActivityLogsScreen.actor_label(identified)
     assert_equal "Page #9", RecordingStudioAdmin::AdminActivityLogsScreen.record_label(identified)
+    assert_equal "System", RecordingStudioAdmin::AdminActivityLogsScreen.actor_label(blank, context: allowed_context)
+    assert_equal "User", RecordingStudioAdmin::AdminActivityLogsScreen.actor_label(typed, actors: {})
     assert_equal "people.remove", RecordingStudioAdmin::AdminActivityLogsScreen.action_label(identified)
     assert_equal :warning, RecordingStudioAdmin::AdminActivityLogsScreen.outcome_badge_style("validation_failed")
     assert_equal :default, RecordingStudioAdmin::AdminActivityLogsScreen.outcome_badge_style("queued")
@@ -366,6 +368,81 @@ class AdminSafetyBehaviorTest < Minitest::Test
   ensure
     Object.send(:remove_const, :AdminAuditLog) if Object.const_defined?(:AdminAuditLog)
     Object.const_set(:AdminAuditLog, original) if had_model
+  end
+
+  def test_activity_log_actor_label_uses_the_actor_display_name
+    ada = actor_record("1", display_name: "Ada Lovelace")
+    grace = actor_record("2", full_name: "Grace Hopper")
+    alan = actor_record("3", name: "Alan Turing")
+    katherine = actor_record("4", email: "katherine@example.com")
+    unnamed = actor_record("5")
+
+    with_actor_model("ActorLabelPerson", [ada, grace, alan, katherine, unnamed]) do
+      assert_equal "Ada Lovelace", actor_label_for("ActorLabelPerson", "1")
+      assert_equal "Grace Hopper", actor_label_for("ActorLabelPerson", "2")
+      assert_equal "Alan Turing", actor_label_for("ActorLabelPerson", "3")
+      assert_equal "katherine@example.com", actor_label_for("ActorLabelPerson", "4")
+      assert_equal "ActorLabelPerson #5", actor_label_for("ActorLabelPerson", "5")
+    end
+  end
+
+  def test_activity_log_actor_label_prefers_recording_studio_user_display_name
+    actor = actor_record("9", email: "pat@example.com", profile: true)
+    with_recording_studio_user_display_name("Pat Named") do
+      with_actor_model("User", [actor]) do
+        assert_equal "Pat Named", actor_label_for("User", "9")
+      end
+    end
+
+    with_recording_studio_user_display_name("User") do
+      with_actor_model("User", [actor]) do
+        assert_equal "pat@example.com", actor_label_for("User", "9")
+      end
+    end
+  end
+
+  def test_activity_log_actor_labels_batch_load_each_actor_type_once
+    first = actor_record("1", name: "Ada Lovelace")
+    second = actor_record("2", name: "Grace Hopper")
+    queries = []
+    rows = [
+      log_row("ActorLabelPerson", "1", "Page", "9"),
+      log_row("ActorLabelPerson", "2", "Page", "10"),
+      log_row("ActorLabelPerson", "1", "Page", "11")
+    ]
+    context = allowed_context
+    context.table_result = table_result_for(rows)
+
+    with_actor_model("ActorLabelPerson", [first, second], queries: queries) do
+      labels = rows.map { |row| RecordingStudioAdmin::AdminActivityLogsScreen.actor_label(row, context: context) }
+
+      assert_equal ["Ada Lovelace", "Grace Hopper", "Ada Lovelace"], labels
+      assert_equal 1, queries.size
+    end
+  end
+
+  def test_activity_log_actor_label_falls_back_when_the_actor_is_missing
+    with_actor_model("ActorLabelPerson", []) do
+      missing = log_row("ActorLabelPerson", "404", "Page", "9")
+      unknown = log_row("MissingActorType", "7", "Page", "9")
+      invalid = log_row("not a class", "7", "Page", "9")
+
+      assert_equal "ActorLabelPerson #404", RecordingStudioAdmin::AdminActivityLogsScreen.actor_label(missing)
+      assert_equal "MissingActorType #7", RecordingStudioAdmin::AdminActivityLogsScreen.actor_label(unknown)
+      assert_equal "not a class #7", RecordingStudioAdmin::AdminActivityLogsScreen.actor_label(invalid)
+    end
+  end
+
+  def test_activity_log_actor_label_falls_back_for_incompatible_primary_keys
+    queries = []
+    actor = actor_record("1", name: "Ada Lovelace")
+
+    with_actor_model("ActorLabelPerson", [actor], queries: queries, primary_key_type: :uuid) do
+      log = log_row("ActorLabelPerson", "1", "Page", "9")
+
+      assert_equal "ActorLabelPerson #1", RecordingStudioAdmin::AdminActivityLogsScreen.actor_label(log)
+      assert_empty queries
+    end
   end
 
   private
@@ -536,6 +613,61 @@ class AdminSafetyBehaviorTest < Minitest::Test
     Struct.new(:actor_type, :actor_id, :record_type, :record_id, :resource_key, :action_key).new(
       actor_type, actor_id, record_type, record_id, "people", "remove"
     )
+  end
+
+  def actor_label_for(actor_type, actor_id)
+    RecordingStudioAdmin::AdminActivityLogsScreen.actor_label(log_row(actor_type, actor_id, "Page", "9"))
+  end
+
+  def actor_record(id, display_name: nil, full_name: nil, name: nil, email: nil, profile: false)
+    record = Object.new
+    record.define_singleton_method(:id) { id }
+    record.define_singleton_method(:display_name) { display_name } if display_name
+    record.define_singleton_method(:full_name) { full_name } if full_name
+    record.define_singleton_method(:name) { name } if name
+    record.define_singleton_method(:email) { email } if email
+    record.define_singleton_method(:profile) { true } if profile
+    record
+  end
+
+  def table_result_for(rows)
+    RecordingStudioAdmin::Results::TableResult.new(
+      rows, rows.size, 1, 25, 1, "occurred_at", "desc", :pages, false, false
+    )
+  end
+
+  def with_actor_model(type_name, records, queries: nil, primary_key_type: :string)
+    had_constant = Object.const_defined?(type_name)
+    original = Object.send(:remove_const, type_name) if had_constant
+    records_by_id = records.to_h { |record| [record.id.to_s, record] }
+    attribute_type = Struct.new(:type).new(primary_key_type)
+    klass = Class.new(ActiveRecord::Base)
+    klass.define_singleton_method(:name) { type_name }
+    klass.define_singleton_method(:primary_key) { "id" }
+    klass.define_singleton_method(:type_for_attribute) { |_name| attribute_type }
+    klass.define_singleton_method(:reflect_on_association) { |_name| nil }
+    klass.define_singleton_method(:where) do |conditions|
+      queries << conditions if queries
+      ids = Array(conditions.values.first).map(&:to_s)
+      ids.filter_map { |id| records_by_id[id] }
+    end
+    Object.const_set(type_name, klass)
+    yield
+  ensure
+    Object.send(:remove_const, type_name) if Object.const_defined?(type_name)
+    Object.const_set(type_name, original) if had_constant
+  end
+
+  def with_recording_studio_user_display_name(display_name)
+    had_constant = Object.const_defined?(:RecordingStudioUser)
+    original = Object.send(:remove_const, :RecordingStudioUser) if had_constant
+    stub = Module.new
+    stub.define_singleton_method(:display_name_for) { |_actor| display_name }
+    Object.const_set(:RecordingStudioUser, stub)
+    yield
+  ensure
+    Object.send(:remove_const, :RecordingStudioUser) if Object.const_defined?(:RecordingStudioUser)
+    Object.const_set(:RecordingStudioUser, original) if had_constant
   end
 
   class StatementInvalidRelation

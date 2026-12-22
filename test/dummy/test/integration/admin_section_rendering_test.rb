@@ -392,6 +392,32 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
     RecordingStudioAdmin.configuration.async_widgets.enabled = original_async_enabled
   end
 
+  test "admin activity logs actor column shows the actor email" do
+    sign_in_admin_user
+    actor = User.find_by!(email: "admin-section-rendering@example.com")
+
+    AdminAuditLog.delete_all
+    AdminAuditLog.create!(
+      event_id: "event-named-actor",
+      resource_key: "users",
+      action_key: "update",
+      outcome: "performed",
+      actor_type: "User",
+      actor_id: actor.id,
+      record_type: "Page",
+      record_id: "88",
+      request_id: "req-named-actor",
+      occurred_at: 10.minutes.ago,
+      metadata: {}
+    )
+
+    get "/admin/screens/admin_activity_logs/table", params: { anchor_url: root_url }
+
+    assert_response :success
+    assert_includes response.body, actor.email
+    refute_includes response.body, "User ##{actor.id}"
+  end
+
   test "date range apply uses one auto-submit path and FlatPack preset_name" do
     sign_in_admin_user
 
