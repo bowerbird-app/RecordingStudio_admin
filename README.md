@@ -11,7 +11,7 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
-`GET /admin` is the admin home. It shows saved widgets in order. `GET /admin/menu` is the searchable menu, and `GET /admin/sections` still opens that menu. Menu modals load `src: "/admin/menu"`. Menu stays in the top nav. People who can edit the admin root open Manage widgets from the overflow menu, then add, reorder, and remove widgets. Hosts add an `AdminHomeWidget` recordable, turn Ordering on for the admin root, and run the Orderable and Trashable migrations. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2330).
+`GET /admin` is the admin home. It shows saved widgets in order. `GET /admin/menu` is the searchable menu, and `GET /admin/sections` still opens that menu. Menu modals load `src: "/admin/menu"`. Menu stays in the top nav and opens that menu in a modal. People who can edit the admin root open Manage widgets from the overflow menu, then add, reorder, and remove widgets. Hosts add an `AdminHomeWidget` recordable, turn Ordering on for the admin root, and run the Orderable and Trashable migrations. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2330).
 
 Admin `2.32.0` can open the admin menu inside a Flatpack modal. `GET /admin` and `GET /admin/sections` stay full pages. A navigable modal (`navigable: true`, `src: "/admin"`) receives `FlatPack::Modal::Screen`. A plain `admin-home` frame with `target="_top"` still extracts the menu. Choosing a row leaves the modal. Search inside a dialog does not change the page underneath. Use `align: :start`, `body_height_mode: :fixed`, and `body_height: "min(65vh, 36rem)"` so the dialog stays put while the list filters. No host action is required to keep the full page. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2320).
 
@@ -968,7 +968,7 @@ translation happens at the render site. There is no dependency on
 
 ### Admin menu in a modal
 
-`GET /admin/menu` and `GET /admin/sections` stay full pages. The same menu can open inside a FlatPack modal. Searching there filters the list in place and does not change the address of the page underneath. Choosing a row leaves the modal and opens that screen. Give the modal a fixed body height and top alignment so the dialog stays put while the list gets shorter. The body scrolls inside that height.
+`GET /admin/menu` and `GET /admin/sections` stay full pages. The same menu can open inside a FlatPack modal. The admin home **Menu** button opens that modal. Searching there filters the list in place and does not change the address of the page underneath. Choosing a row leaves the modal and opens that screen. Give the modal a fixed body height and top alignment so the dialog stays put while the list gets shorter. The body scrolls inside that height.
 
 One navigable modal per menu. FlatPack loads `src` into a frame named `<id>-screen` and expects `FlatPack::Modal::Screen` back. The menu does that when the request asks for that frame. `GET /admin` is the widget home, so a menu modal uses `src: "/admin/menu"`.
 
@@ -1006,7 +1006,7 @@ A plain modal can load the `admin-home` frame instead. Put `target: "_top"` on t
 <% end %>
 ```
 
-The dummy home has both: **Admin menu** and **Framed menu**, next to the full admin pages in the sidebar.
+The dummy home has both: **Admin menu** and **Framed menu**, next to the full admin pages in the sidebar. The mounted admin home uses the same navigable modal from **Menu**.
 
 ## Generators
 

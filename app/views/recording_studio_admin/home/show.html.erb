@@ -8,9 +8,9 @@
 <% recording_studio_page_nav_right do %>
   <%= render FlatPack::Button::Component.new(
         text: t("recording_studio.admin.home.menu"),
-        href: preserve_anchor_url(menu_path),
         style: :default,
-        size: :md
+        size: :md,
+        data: { modal_id: "admin-menu" }
       ) %>
 <% end %>
 <% if @home_widgets.editable? && @home_widgets.ready? %>
@@ -34,6 +34,17 @@
   <% end %>
 
   <%= render "recording_studio_admin/home/widgets_frame" %>
+
+  <%= render FlatPack::Modal::Component.new(
+        id: "admin-menu",
+        title: t("recording_studio.admin.home.title"),
+        size: :lg,
+        align: :start,
+        body_height_mode: :fixed,
+        body_height: "min(65vh, 36rem)",
+        navigable: true,
+        src: preserve_anchor_url(menu_path)
+      ) %>
 
   <% if @home_widgets.editable? && @home_widgets.ready? %>
     <%= render FlatPack::Modal::Component.new(

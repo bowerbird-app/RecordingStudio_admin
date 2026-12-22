@@ -23,7 +23,7 @@ class AdminHomeWidgetsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Nothing on the home yet."
     assert_includes response.body, "The numbers you keep an eye on."
-    assert_select "a[href='/admin/menu']", text: "Menu"
+    assert_select "button[data-modal-id=admin-menu]", text: "Menu"
     assert_select ".fp-button-group-menu__row.fp-button-group--overflow-only"
     assert_select ".fp-button-group__overflow .fp-menu-row[data-modal-id='manage-home-widgets']", text: "Manage widgets"
     assert_select ".fp-button-group-menu__panel .fp-menu-row[data-modal-id='manage-home-widgets']", text: "Manage widgets"
@@ -58,8 +58,11 @@ class AdminHomeWidgetsTest < ActionDispatch::IntegrationTest
     get "/admin"
 
     assert_response :success
-    assert_select "a[href='/admin/menu']", text: "Menu"
+    assert_select "button[data-modal-id=admin-menu]", text: "Menu"
+    assert_select "#admin-menu[data-controller*='flat-pack--navigable'][align=start]"
+    assert_select "turbo-frame#admin-menu-screen[src='/admin/menu']"
     refute_includes response.body, "Manage widgets"
+    refute_select "#manage-home-widgets"
     assert_select ".fp-button-group__overflow", count: 0
 
     get "/admin/menu"
@@ -184,7 +187,7 @@ class AdminHomeWidgetsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Saved widgets are not set up"
-    assert_select "a[href='/admin/menu']", text: "Menu"
+    assert_select "button[data-modal-id=admin-menu]", text: "Menu"
     refute_includes response.body, "Manage widgets"
     assert_select ".fp-button-group__overflow", count: 0
   ensure
