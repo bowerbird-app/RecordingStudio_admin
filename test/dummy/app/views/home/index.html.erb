@@ -37,7 +37,7 @@
   body_height_mode: :fixed,
   body_height: "min(65vh, 36rem)",
   navigable: true,
-  src: "/admin"
+  src: "/admin/menu"
 ) %>
 
 <%= render FlatPack::Modal::Component.new(
@@ -49,6 +49,6 @@
   body_height: "min(65vh, 36rem)"
 ) do |modal| %>
   <% modal.body do %>
-    <%= turbo_frame_tag "admin-home", src: "/admin", target: "_top", loading: :lazy %>
+    <%= turbo_frame_tag "admin-home", src: "/admin/menu", target: "_top", loading: :lazy %>
   <% end %>
 <% end %>

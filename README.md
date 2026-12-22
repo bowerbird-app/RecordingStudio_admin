@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+`GET /admin` is the admin home. It shows saved widgets in order. `GET /admin/menu` is the searchable menu, and `GET /admin/sections` still opens that menu. Menu modals load `src: "/admin/menu"`. People who can edit the admin root can add, reorder, and remove widgets. Hosts add an `AdminHomeWidget` recordable, turn Ordering on for the admin root, and run the Orderable and Trashable migrations. See [docs/UPGRADING.md](docs/UPGRADING.md#unreleased).
+
 Admin `2.32.0` can open the admin menu inside a Flatpack modal. `GET /admin` and `GET /admin/sections` stay full pages. A navigable modal (`navigable: true`, `src: "/admin"`) receives `FlatPack::Modal::Screen`. A plain `admin-home` frame with `target="_top"` still extracts the menu. Choosing a row leaves the modal. Search inside a dialog does not change the page underneath. Use `align: :start`, `body_height_mode: :fixed`, and `body_height: "min(65vh, 36rem)"` so the dialog stays put while the list filters. No host action is required to keep the full page. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2320).
 
 Admin `2.31.0` lets a host or addon render a registered screen on its own URL with `RecordingStudioAdmin::InlineScreen` and `render_recording_studio_admin_screen`. The host keeps its layout, title, and page nav. Turbo frames stay on `request.path`. The host authenticates. Accessible still runs on the host-supplied recording. A copied `screens/show` that still uses relative partials works only from `ScreensController`. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2310).
@@ -456,7 +458,7 @@ The engine exposes explicit routes only:
 /admin/screens/:key
 ```
 
-`GET /admin` and `GET /admin/sections` both render the admin home. Typing filters the rows on the page. `?q=` and `type=` still filter on the server. A section is `GET /admin/sections/:key`. There is no surface home section. A section that used to open at the mount root, including one named `root`, stays on that list. A missing or disabled section still returns `404 Not Found` or `403 Forbidden` depending on the failure path.
+`GET /admin` renders the admin home. Saved widgets sit in a three-column grid. Compact widgets come first, then larger cards. Each widget loads in its own frame from the section or screen that owns it. `GET /admin/menu` and `GET /admin/sections` render the searchable menu. Typing filters the rows on the page. `?q=` and `type=` still filter on the server. A section is `GET /admin/sections/:key`. There is no surface home section. A section that used to open at the mount root, including one named `root`, stays on that list. A missing or disabled section still returns `404 Not Found` or `403 Forbidden` depending on the failure path.
 
 Page nav back and close keep the caller's anchor. When that anchor is missing, they fall back to the mount path, which is the search page.
 
@@ -966,9 +968,9 @@ translation happens at the render site. There is no dependency on
 
 ### Admin menu in a modal
 
-`GET /admin` and `GET /admin/sections` stay full pages. The same menu can open inside a FlatPack modal. Searching there filters the list in place and does not change the address of the page underneath. Choosing a row leaves the modal and opens that screen. Give the modal a fixed body height and top alignment so the dialog stays put while the list gets shorter. The body scrolls inside that height.
+`GET /admin/menu` and `GET /admin/sections` stay full pages. The same menu can open inside a FlatPack modal. Searching there filters the list in place and does not change the address of the page underneath. Choosing a row leaves the modal and opens that screen. Give the modal a fixed body height and top alignment so the dialog stays put while the list gets shorter. The body scrolls inside that height.
 
-One navigable modal per menu. FlatPack loads `src` into a frame named `<id>-screen` and expects `FlatPack::Modal::Screen` back. The admin home does that when the request asks for that frame.
+One navigable modal per menu. FlatPack loads `src` into a frame named `<id>-screen` and expects `FlatPack::Modal::Screen` back. The menu does that when the request asks for that frame. `GET /admin` is the widget home, so a menu modal uses `src: "/admin/menu"`.
 
 ```erb
 <%= render FlatPack::Button::Component.new(text: "Admin menu", data: { modal_id: "admin-menu" }) %>
@@ -981,7 +983,7 @@ One navigable modal per menu. FlatPack loads `src` into a frame named `<id>-scre
   body_height_mode: :fixed,
   body_height: "min(65vh, 36rem)",
   navigable: true,
-  src: "/admin"
+  src: "/admin/menu"
 ) %>
 ```
 
@@ -999,7 +1001,7 @@ A plain modal can load the `admin-home` frame instead. Put `target: "_top"` on t
   body_height: "min(65vh, 36rem)"
 ) do |modal| %>
   <% modal.body do %>
-    <%= turbo_frame_tag "admin-home", src: "/admin", target: "_top", loading: :lazy %>
+    <%= turbo_frame_tag "admin-home", src: "/admin/menu", target: "_top", loading: :lazy %>
   <% end %>
 <% end %>
 ```

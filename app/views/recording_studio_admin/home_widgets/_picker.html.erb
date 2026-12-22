@@ -1,0 +1,60 @@
+<%= render FlatPack::Stack::Component.new(
+      gap: :md,
+      data: {
+        controller: "recording-studio-admin--widget-picker",
+        action: "input->recording-studio-admin--widget-picker#filter"
+      }
+    ) do %>
+  <%= render FlatPack::Search::Component.new(
+        name: "widget_query",
+        max_width: :none,
+        placeholder: t("recording_studio.admin.home.widget_search_placeholder"),
+        aria: { label: t("recording_studio.admin.home.widget_search_label") }
+      ) %>
+
+  <% @home_widgets.picker_groups.each do |group| %>
+    <%= render FlatPack::Stack::Component.new(
+          gap: :sm,
+          data: { recording_studio_admin__widget_picker_target: "group" }
+        ) do %>
+      <%= render FlatPack::Heading::Component.new(text: group.fetch(:title), level: :h3, size: :sm) %>
+      <%= render FlatPack::List::Component.new do %>
+        <% group.fetch(:widgets).each do |widget| %>
+          <% added = @home_widgets.added?(widget) %>
+          <% detail = [widget.description, (widget.view_variant.to_s == "compact" ? t("recording_studio.admin.home.compact_widget") : nil)].compact.join(" · ").presence %>
+          <%= render FlatPack::List::Item.new(
+                title: widget.title,
+                subtitle: detail,
+                data: {
+                  recording_studio_admin__widget_picker_target: "item",
+                  search_text: [group.fetch(:title), widget.title, widget.description, detail].compact.join(" ")
+                },
+                trailing: render(FlatPack::Button::Component.new(
+                  text: (added ? t("recording_studio.admin.home.added") : t("recording_studio.admin.home.add")),
+                  url: home_widgets_path,
+                  method: :post,
+                  params: {
+                    widget_key: widget.key,
+                    section_key: widget.section_key,
+                    screen_key: widget.screen_key,
+                    source: widget.source,
+                    view_variant: widget.view_variant,
+                    params: widget.params
+                  },
+                  style: :ghost,
+                  size: :sm,
+                  disabled: added
+                ))
+              ) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render FlatPack::Text::Component.new(
+        text: t("recording_studio.admin.home.empty_widget_search"),
+        style: :muted,
+        hidden: true,
+        data: { recording_studio_admin__widget_picker_target: "empty" }
+      ) %>
+<% end %>

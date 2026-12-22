@@ -2,6 +2,7 @@
 
 require "recording_studio_admin/version"
 require "recording_studio_logs"
+require "recording_studio_orderable"
 require "recording_studio_admin/errors"
 require "recording_studio_admin/surface"
 require "recording_studio_admin/configuration"
@@ -56,6 +57,7 @@ require "recording_studio_admin/resolvers/section_resolver"
 require "recording_studio_admin/resolvers/screen_resolver"
 require "recording_studio_admin/resolvers/resource_resolver"
 require "recording_studio_admin/resolvers/widget_resolver"
+require "recording_studio_admin/home_widgets"
 require "recording_studio_admin/routing" if defined?(Rails)
 require "recording_studio_admin/engine" if defined?(Rails)
 

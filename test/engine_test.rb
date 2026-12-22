@@ -17,7 +17,8 @@ class EngineTest < Minitest::Test
     content = File.read(File.join(ROOT, "config/routes.rb"))
 
     assert_includes content, 'root "home#show"'
-    assert_includes content, 'get "sections", to: "home#show", as: :sections'
+    assert_includes content, 'get "menu", to: "menu#show", as: :menu'
+    assert_includes content, 'get "sections", to: "menu#show", as: :sections'
     assert_includes content, 'get "sections/:key"'
     assert_includes content, 'get "screens/:key"'
     refute_includes content, "resources/:key"

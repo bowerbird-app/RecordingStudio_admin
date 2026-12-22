@@ -1,0 +1,21 @@
+<% title = t("recording_studio.admin.home.add_widget") %>
+<% if home_widgets_modal_screen? %>
+  <%= render FlatPack::Modal::Screen.new(
+        modal_id: RecordingStudioAdmin::HomeWidgets::MODAL_ID,
+        title: title
+      ) do %>
+    <%= render "recording_studio_admin/home_widgets/picker" %>
+  <% end %>
+<% else %>
+  <% recording_studio_admin_page_heading(
+       title: title,
+       anchor: page_nav_anchor_url(default: home_widgets_path)
+     ) %>
+  <%= render layout: "recording_studio_admin/shared/page_shell" do %>
+    <% unless recording_studio_admin_default_layout? %>
+      <%= render "recording_studio_admin/shared/page_nav" %>
+      <%= render FlatPack::PageTitle::Component.new(title: title) %>
+    <% end %>
+    <%= render "recording_studio_admin/home_widgets/picker" %>
+  <% end %>
+<% end %>

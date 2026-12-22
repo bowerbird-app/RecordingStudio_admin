@@ -1,119 +1,46 @@
-<% home_title = t("recording_studio.admin.home.title", default: "Admin home") %>
-<% home_subtitle = t("recording_studio.admin.home.subtitle", default: "Find a shortcut, or open a section.") %>
-<% search_frame = admin_home_search_frame %>
-<% navigable_modal_id = admin_home_navigable_modal_id %>
-<% menu = capture do %>
-  <% status_text = if @search_query.present? && @home_search.visible_count.zero?
-       t("recording_studio.admin.home.empty_search", default: "Nothing matches that search.")
-     else
-       t("recording_studio.admin.home.results_count", count: @home_search.visible_count)
-     end %>
-  <% type_labels = {
-       "all" => t("recording_studio.admin.home.filter_all", default: "All"),
-       "sections" => t("recording_studio.admin.home.filter_sections", default: "Sections"),
-       "screens" => t("recording_studio.admin.home.filter_screens", default: "Screens"),
-       "links" => t("recording_studio.admin.home.filter_links", default: "Links")
-     } %>
-
-  <div
-    class="space-y-4"
-    data-controller="recording-studio-admin--home-search"
-    data-recording-studio-admin--home-search-type-value="<%= @search_type %>"
-    data-recording-studio-admin--home-search-results-one-value="<%= t("recording_studio.admin.home.results_count", count: 1) %>"
-    data-recording-studio-admin--home-search-results-other-value="<%= t("recording_studio.admin.home.results_count", count: "%{count}") %>"
-    data-recording-studio-admin--home-search-empty-search-value="<%= t("recording_studio.admin.home.empty_search", default: "Nothing matches that search.") %>"
-    data-action="input->recording-studio-admin--home-search#filter search->recording-studio-admin--home-search#filter submit->recording-studio-admin--home-search#preventSubmit"
-  >
-    <form action="<%= request.path %>" method="get" data-turbo-frame="<%= search_frame %>">
-      <% if params[:anchor_url].present? %>
-        <%= hidden_field_tag :anchor_url, params[:anchor_url] %>
-      <% end %>
-
-      <%= render FlatPack::Search::Component.new(
-        name: "q",
-        value: @search_query,
-        max_width: :none,
-        placeholder: t("recording_studio.admin.home.search_placeholder", default: "Search sections, screens, and links"),
-        aria: { label: t("recording_studio.admin.home.search_label", default: "Search") }
-      ) do |search| %>
-        <% search.with_trailing do %>
-          <%= select_tag(
-            "type",
-            options_for_select(type_labels.map { |type_name, label| [label, type_name] }, @search_type),
-            aria: { label: t("recording_studio.admin.home.filter_label", default: "Filter") },
-            data: {
-              recording_studio_admin__home_search_target: "type",
-              action: "change->recording-studio-admin--home-search#selectType"
-            }
-          ) %>
-        <% end %>
-      <% end %>
-    </form>
-
-    <%= render FlatPack::Text::Component.new(
-      text: status_text,
-      as: :p,
-      size: :sm,
-      style: :muted,
-      class: "sr-only",
-      aria: { live: "polite", atomic: "true" },
-      data: { recording_studio_admin__home_search_target: "status" }
-    ) %>
-
-    <% list_options = {
-         divider: true,
-         class: "w-full",
-         data: { recording_studio_admin__home_search_target: "results" }
-       } %>
-    <% list_options[:hidden] = true if @home_search.list_hidden? %>
-    <%= render FlatPack::List::Component.new(**list_options) do %>
-      <% @home_search.rows.each do |row| %>
-        <%= render "recording_studio_admin/home/row",
-                   item: row.item,
-                   type: row.type,
-                   subtitle: row.subtitle,
-                   hidden: row.hidden,
-                   data: row.data %>
-      <% end %>
-    <% end %>
-
-    <% empty_search_options = {
-         text: t("recording_studio.admin.home.empty_search", default: "Nothing matches that search."),
-         size: :sm,
-         style: :muted,
-         data: { recording_studio_admin__home_search_target: "emptySearch" }
-       } %>
-    <% empty_search_options[:hidden] = true if @home_search.empty_search_hidden? %>
-    <%= render FlatPack::Text::Component.new(**empty_search_options) %>
-
-    <% empty_sections_options = {
-         text: t("recording_studio.admin.home.empty_sections", default: "No sections yet."),
-         size: :sm,
-         style: :muted,
-         data: { recording_studio_admin__home_search_target: "emptySections" }
-       } %>
-    <% empty_sections_options[:hidden] = true if @home_search.empty_sections_hidden? %>
-    <%= render FlatPack::Text::Component.new(**empty_sections_options) %>
-  </div>
-<% end %>
-<% if navigable_modal_id %>
-  <%= render FlatPack::Modal::Screen.new(modal_id: navigable_modal_id, title: home_title) do %>
-    <%= menu %>
-  <% end %>
-<% else %>
-  <% recording_studio_admin_page_heading(
-       title: home_title,
-       anchor: page_nav_anchor_url(default: RecordingStudioAdmin.configuration.default_mount_path),
-       subtitle: home_subtitle
+<% home_title = t("recording_studio.admin.home.title") %>
+<% home_subtitle = t("recording_studio.admin.home.widgets_subtitle") %>
+<% recording_studio_admin_page_heading(
+     title: home_title,
+     anchor: page_nav_anchor_url(default: RecordingStudioAdmin.configuration.default_mount_path),
+     subtitle: home_subtitle
+   ) %>
+<% register_page_nav(
+     t("recording_studio.admin.home.menu"),
+     preserve_anchor_url(menu_path),
+     role: :secondary
+   ) %>
+<% if @home_widgets.editable? && @home_widgets.ready? %>
+  <% register_page_nav(
+       t("recording_studio.admin.home.manage_widgets"),
+       home_widgets_path,
+       role: :primary,
+       data: {
+         controller: "recording-studio-admin--home-widget-modal",
+         action: "click->recording-studio-admin--home-widget-modal#keep",
+         modal_id: RecordingStudioAdmin::HomeWidgets::MODAL_ID,
+         modal_title: t("recording_studio.admin.home.manage_widgets")
+       }
      ) %>
-  <%= render layout: "recording_studio_admin/shared/page_shell" do %>
-    <% unless recording_studio_admin_default_layout? %>
-      <%= render "recording_studio_admin/shared/page_nav" %>
-      <%= render FlatPack::PageTitle::Component.new(title: home_title, subtitle: home_subtitle) %>
-    <% end %>
+<% end %>
+<%= render layout: "recording_studio_admin/shared/page_shell" do %>
+  <% unless recording_studio_admin_default_layout? %>
+    <%= render "recording_studio_admin/shared/page_nav" %>
+    <%= render FlatPack::PageTitle::Component.new(title: home_title, subtitle: home_subtitle) %>
+  <% end %>
 
-    <%= turbo_frame_tag "admin-home", target: "_top" do %>
-      <%= menu %>
-    <% end %>
+  <%= render "recording_studio_admin/home/widgets_frame" %>
+
+  <% if @home_widgets.editable? && @home_widgets.ready? %>
+    <%= render FlatPack::Modal::Component.new(
+          id: RecordingStudioAdmin::HomeWidgets::MODAL_ID,
+          title: t("recording_studio.admin.home.manage_widgets"),
+          size: :lg,
+          align: :start,
+          body_height_mode: :fixed,
+          body_height: "min(65vh, 36rem)",
+          navigable: true,
+          src: home_widgets_path
+        ) %>
   <% end %>
 <% end %>

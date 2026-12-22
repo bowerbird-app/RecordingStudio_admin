@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Added
+
+- `GET /admin` is an admin home of saved widgets. Widgets load in a three-column grid, compact widgets first. Manage widgets opens a two-step dialog to add, reorder, and remove them. Order is stored with Recording Studio Orderable on the admin root. Each saved row keeps the widget usage, including variant and params.
+
+### Changed
+
+- The searchable admin menu moves to `GET /admin/menu`. `GET /admin/sections` still opens that menu. Menu modals use `src: "/admin/menu"`. The top of the admin home links to Menu. Manage widgets is shown to people who can edit the admin root.
+
+### Upgrade notes
+
+- Add `AdminHomeWidget`, turn Ordering on for the admin root, and run the Orderable and Trashable migrations. Point menu modals at `/admin/menu`. See [docs/UPGRADING.md](docs/UPGRADING.md#unreleased).
+
 ## 2.32.0 - 2026-12-21
 
 ### Added

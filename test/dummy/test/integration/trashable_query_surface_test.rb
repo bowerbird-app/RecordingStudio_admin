@@ -27,14 +27,25 @@ class TrashableQuerySurfaceTest < ActionDispatch::IntegrationTest
     refute_includes tags, "recording_studio_trashable/live_search_controller"
     refute_includes tags, 'modulepreload" href="/recording_studio_trashable/'
 
-    caps = RecordingStudio.registered_capabilities
-    refute caps.key?(:trashable), "query-only must not register :trashable capability"
-    refute caps.key?("trashable")
+    engine_source = File.read(RecordingStudioAdmin::Engine.root.join("lib/recording_studio_admin/engine.rb"))
+    gem_source = File.read(RecordingStudioAdmin::Engine.root.join("lib/recording_studio_admin.rb"))
+    assert_includes engine_source, 'require "recording_studio_trashable/query"'
+    refute_includes engine_source, "recording_studio/trashable/capabilities"
+    refute_includes gem_source, "recording_studio_trashable"
 
+    # Removing a home widget loads the Trashable capability on demand. That must
+    # not boot the Trashable engine. A test earlier in this process may already
+    # have loaded the capability, so the boot files are the check that matters.
     recording = RecordingStudio::Recording
-    refute recording.instance_methods.include?(:recording_studio_trashable_trash!)
-    refute recording.instance_methods.include?(:recording_studio_trashable_restore!)
-    refute recording.instance_methods.include?(:recording_studio_trashable_purge!)
+    if recording.instance_methods.include?(:recording_studio_trashable_trash!)
+      refute defined?(RecordingStudioTrashable::Engine)
+    else
+      caps = RecordingStudio.registered_capabilities
+      refute caps.key?(:trashable), "query-only boot must not register :trashable"
+      refute caps.key?("trashable")
+      refute recording.instance_methods.include?(:recording_studio_trashable_restore!)
+      refute recording.instance_methods.include?(:recording_studio_trashable_purge!)
+    end
 
     refute defined?(RecordingStudioTrashable::CopyHelper)
 

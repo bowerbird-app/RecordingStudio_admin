@@ -16,6 +16,7 @@ module RecordingStudioAdmin
 
       def copy_model
         template "app/models/admin_root.rb", "app/models/admin_root.rb"
+        template "app/models/admin_home_widget.rb", "app/models/admin_home_widget.rb"
         template "app/models/admin_audit_log.rb", "app/models/admin_audit_log.rb"
       end
 
@@ -37,6 +38,7 @@ module RecordingStudioAdmin
 
       def copy_migration
         migration_template "db/migrate/create_admin_roots.rb", "db/migrate/create_admin_roots.rb"
+        migration_template "db/migrate/create_admin_home_widgets.rb", "db/migrate/create_admin_home_widgets.rb"
         migration_template "db/migrate/create_admin_audit_logs.rb", "db/migrate/create_admin_audit_logs.rb"
       end
 

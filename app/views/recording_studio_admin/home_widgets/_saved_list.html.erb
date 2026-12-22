@@ -1,0 +1,44 @@
+<% reset_stack = local_assigns.fetch(:reset_stack, false) %>
+<%= render FlatPack::Stack::Component.new(
+      gap: :md,
+      data: (reset_stack ? { controller: "recording-studio-admin--home-widget-screen" } : {})
+    ) do %>
+  <%= render FlatPack::Button::Component.new(
+        text: t("recording_studio.admin.home.add_widget"),
+        href: new_home_widget_path,
+        style: :primary,
+        data: { fp_nav: "push" }
+      ) %>
+
+  <% if @home_widgets.saved.empty? %>
+    <%= render FlatPack::Text::Component.new(
+          text: t("recording_studio.admin.home.empty_widgets"),
+          style: :muted
+        ) %>
+  <% else %>
+    <%= render FlatPack::List::Component.new(
+          orderable: true,
+          orderable_url: order_home_widgets_path,
+          orderable_method: :patch,
+          orderable_response: :turbo_stream
+        ) do %>
+      <% @home_widgets.saved.each do |entry| %>
+        <% widget = entry.fetch(:available) %>
+        <% recording = entry.fetch(:recording) %>
+        <%= render FlatPack::List::Item.new(
+              title: widget.title,
+              subtitle: (widget.view_variant.to_s == "compact" ? t("recording_studio.admin.home.compact_widget") : nil),
+              icon: "bars-3",
+              data: { id: recording.id },
+              trailing: render(FlatPack::Button::Component.new(
+                text: t("recording_studio.admin.home.remove_widget"),
+                url: home_widget_path(recording.id),
+                method: :delete,
+                style: :ghost,
+                size: :sm
+              ))
+            ) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

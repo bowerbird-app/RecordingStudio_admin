@@ -155,6 +155,33 @@ begin
     record.name = "Admin section"
   end
   find_or_record_child.call(admin_section, admin_root_recording, admin_root_recording, actor: user)
+
+  [
+    {
+      surface_key: "admin",
+      widget_key: "widgets.api_requests.api_activity",
+      section_key: "root",
+      screen_key: nil,
+      source: "section_widget",
+      view_variant: "compact",
+      params: { "preset_key" => "this_week" }
+    },
+    {
+      surface_key: "admin",
+      widget_key: "widgets.api_requests.api_activity",
+      section_key: "root",
+      screen_key: nil,
+      source: "section_widget",
+      view_variant: nil,
+      params: { "preset_key" => "this_week" }
+    }
+  ].each do |attributes|
+    recordable = AdminHomeWidget.find_by(attributes) || AdminHomeWidget.create!(attributes)
+    recording = find_or_record_child.call(recordable, admin_root_recording, admin_root_recording, actor: user)
+    next if recording.recording_studio_orderable_position.present?
+
+    admin_root_recording.recording_studio_orderable_append!(recording, actor: user)
+  end
 ensure
   Current.actor = previous_actor
 end
