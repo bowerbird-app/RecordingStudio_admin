@@ -154,6 +154,23 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
     refute_select "turbo-frame#9menu-screen"
   end
 
+  test "admin home Menu opens the menu in a navigable modal" do
+    sign_in_admin_user
+
+    get "/admin"
+
+    assert_response :success
+    assert_select "button[data-modal-id=admin-menu]", text: "Menu"
+    refute_select "a[href='/admin/menu']", text: "Menu"
+    assert_select "#admin-menu[data-controller*='flat-pack--navigable'][align=start]"
+    assert_select "turbo-frame#admin-menu-screen[src='/admin/menu']"
+    assert_select "#admin-menu .flat-pack-modal__body[style]" do |bodies|
+      style = bodies.first["style"].to_s
+      assert_includes style, "--flatpack-modal-body-height: min(65vh, 36rem)"
+      assert_includes style, "height: var(--flatpack-modal-body-height)"
+    end
+  end
+
   test "an unauthorized actor cannot open the admin home" do
     sign_in_user_without_admin_access
 
