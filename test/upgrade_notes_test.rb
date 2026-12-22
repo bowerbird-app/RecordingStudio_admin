@@ -5,6 +5,42 @@ require "test_helper"
 class UpgradeNotesTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
 
+  def test_docs_cover_the_3_0_0_admin_home_widgets
+    upgrading = File.read(File.join(ROOT, "docs/UPGRADING.md"))
+    changelog = File.read(File.join(ROOT, "CHANGELOG.md"))
+    readme = File.read(File.join(ROOT, "README.md"))
+    version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
+    home = File.read(File.join(ROOT, "app/views/recording_studio_admin/home/show.html.erb"))
+    menu = File.read(File.join(ROOT, "app/views/recording_studio_admin/menu/show.html.erb"))
+    routes = File.read(File.join(ROOT, "config/routes.rb"))
+    notes = upgrading.split("## Upgrading to 3.0.0", 2).last.split("## Upgrading to 2.32.0", 2).first
+    release_notes = changelog.split("## 2.32.0", 2).first
+
+    assert_includes version, 'VERSION = "3.0.0"'
+    assert_includes home, "recording_studio_admin/home/widgets_frame"
+    assert_includes home, "manage_widgets"
+    assert_includes menu, 'turbo_frame_tag "admin-home", target: "_top"'
+    assert_includes routes, 'get "menu", to: "menu#show"'
+    assert_includes notes, "`GET /admin` is the admin home"
+    assert_includes notes, "`GET /admin/menu`"
+    assert_includes notes, "AdminHomeWidget"
+    assert_includes notes, "There is no compatibility shim."
+    assert_includes readme, "docs/UPGRADING.md#upgrading-to-300"
+    assert_includes readme, "AdminHomeWidget"
+    assert_includes release_notes, "## 3.0.0 - 2026-12-22"
+    assert_includes release_notes, "### Added"
+    assert_includes release_notes, "### Changed"
+    assert_includes release_notes, "### Upgrade notes"
+    assert_includes release_notes, "docs/UPGRADING.md#upgrading-to-300"
+    refute_includes changelog, "## Unreleased"
+    refute_includes changelog, "docs/UPGRADING.md#unreleased"
+    refute_includes upgrading, "## Unreleased"
+    refute_includes readme, "docs/UPGRADING.md#unreleased"
+    assert_includes changelog, "compare/v2.32.0...v3.0.0"
+    assert_includes changelog, "compare/v3.0.0...HEAD"
+    assert changelog.index("## 3.0.0") < changelog.index("## 2.32.0")
+  end
+
   def test_docs_cover_the_2_32_0_admin_menu_modal
     upgrading = File.read(File.join(ROOT, "docs/UPGRADING.md"))
     changelog = File.read(File.join(ROOT, "CHANGELOG.md"))
@@ -16,7 +52,7 @@ class UpgradeNotesTest < Minitest::Test
     notes = upgrading.split("## Upgrading to 2.32.0", 2).last.split("## Upgrading to 2.31.0", 2).first
     release_notes = changelog.split("## 2.31.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes home, "FlatPack::Modal::Screen"
     assert_includes home, 'turbo_frame_tag "admin-home", target: "_top"'
     assert_includes row, 'turbo_frame: "_top"'
@@ -34,7 +70,7 @@ class UpgradeNotesTest < Minitest::Test
     assert_includes release_notes, "### Upgrade notes"
     assert_includes release_notes, "docs/UPGRADING.md#upgrading-to-2320"
     assert_includes changelog, "compare/v2.31.0...v2.32.0"
-    assert_includes changelog, "compare/v2.32.0...HEAD"
+    assert_includes changelog, "compare/v3.0.0...HEAD"
     assert changelog.index("## 2.32.0") < changelog.index("## 2.31.0")
   end
 
@@ -53,7 +89,7 @@ class UpgradeNotesTest < Minitest::Test
     notes = upgrading.split("## Upgrading to 2.31.0", 2).last.split("## Upgrading to 2.30.0", 2).first
     release_notes = changelog.split("## 2.30.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes concern, "module InlineScreen"
     assert_includes concern, "def recording_studio_admin_inline_screen"
     assert_includes concern, "require_enabled: false"
@@ -74,7 +110,7 @@ class UpgradeNotesTest < Minitest::Test
     assert_includes release_notes, "### Upgrade notes"
     assert_includes release_notes, "docs/UPGRADING.md#upgrading-to-2310"
     assert_includes changelog, "compare/v2.30.0...v2.31.0"
-    assert_includes changelog, "compare/v2.32.0...HEAD"
+    assert_includes changelog, "compare/v3.0.0...HEAD"
     assert changelog.index("## 2.31.0") < changelog.index("## 2.30.0")
   end
 
@@ -87,7 +123,7 @@ class UpgradeNotesTest < Minitest::Test
     notes = upgrading.split("## Upgrading to 2.30.0", 2).last.split("## Upgrading to 2.29.0", 2).first
     release_notes = changelog.split("## 2.29.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes filters, "FlatPack::OverflowRow::Component"
     assert_includes filters, "flex w-max shrink-0 flex-nowrap items-end self-end gap-[var(--overflow-row-gap)]"
     assert_includes filters, 'wrapper_class: "min-w-48 md:min-w-64 flex-none"'
@@ -109,7 +145,7 @@ class UpgradeNotesTest < Minitest::Test
     assert_includes release_notes, "### Upgrade notes"
     assert_includes release_notes, "docs/UPGRADING.md#upgrading-to-2300"
     assert_includes changelog, "compare/v2.29.0...v2.30.0"
-    assert_includes changelog, "compare/v2.32.0...HEAD"
+    assert_includes changelog, "compare/v3.0.0...HEAD"
     assert changelog.index("## 2.30.0") < changelog.index("## 2.29.0")
   end
 
@@ -124,7 +160,7 @@ class UpgradeNotesTest < Minitest::Test
     notes = upgrading.split("## Upgrading to 2.29.0", 2).last.split("## Upgrading to 2.28.0", 2).first
     release_notes = changelog.split("## 2.28.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes screen, "recording_studio_screen_widget_carousel"
     assert_includes screen, "with_item"
     assert_includes screen, "variant: :compact"
@@ -152,7 +188,7 @@ class UpgradeNotesTest < Minitest::Test
     assert_includes release_notes, "### Upgrade notes"
     assert_includes release_notes, "docs/UPGRADING.md#upgrading-to-2290"
     assert_includes changelog, "compare/v2.28.0...v2.29.0"
-    assert_includes changelog, "compare/v2.32.0...HEAD"
+    assert_includes changelog, "compare/v3.0.0...HEAD"
     assert changelog.index("## 2.29.0") < changelog.index("## 2.28.0")
   end
 
@@ -171,7 +207,7 @@ class UpgradeNotesTest < Minitest::Test
     notes = upgrading.split("## Upgrading to 2.28.0", 2).last.split("## Upgrading to 2.27.1", 2).first
     release_notes = changelog.split("## 2.27.1", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'flat_pack", ">= 0.5.10"'
     assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
     assert_includes dummy_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
@@ -203,7 +239,7 @@ class UpgradeNotesTest < Minitest::Test
     assert_includes release_notes, "### Upgrade notes"
     assert_includes release_notes, "docs/UPGRADING.md#upgrading-to-2280"
     assert_includes changelog, "compare/v2.27.1...v2.28.0"
-    assert_includes changelog, "compare/v2.32.0...HEAD"
+    assert_includes changelog, "compare/v3.0.0...HEAD"
     assert changelog.index("## 2.28.0") < changelog.index("## 2.27.1")
   end
 
@@ -219,7 +255,7 @@ class UpgradeNotesTest < Minitest::Test
     notes = upgrading.split("## Upgrading to 2.27.1", 2).last.split("## Upgrading to 2.27.0", 2).first
     release_notes = changelog.split("## 2.27.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes partial, "primary: { style: :ghost, size: :md }"
     assert_includes partial, "secondary: { style: :ghost, size: :md }"
     assert_includes partial, "destructive: { style: :ghost, size: :md }"
@@ -243,7 +279,7 @@ class UpgradeNotesTest < Minitest::Test
     assert_includes release_notes, "### Upgrade notes"
     assert_includes release_notes, "docs/UPGRADING.md#upgrading-to-2271"
     assert_includes changelog, "compare/v2.27.0...v2.27.1"
-    assert_includes changelog, "compare/v2.32.0...HEAD"
+    assert_includes changelog, "compare/v3.0.0...HEAD"
     assert changelog.index("## 2.27.1") < changelog.index("## 2.27.0")
   end
 
@@ -259,7 +295,7 @@ class UpgradeNotesTest < Minitest::Test
     notes = upgrading.split("## Upgrading to 2.27.0", 2).last.split("## Upgrading to 2.26.0", 2).first
     release_notes = changelog.split("## 2.26.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes home, 'data-controller="recording-studio-admin--home-search"'
     assert_includes home, "recording_studio.admin.home.search_label"
     assert_includes home, "recording_studio.admin.home.results_count"
@@ -294,7 +330,7 @@ class UpgradeNotesTest < Minitest::Test
     release_notes = changelog.split("## 2.25.1", 2).first
     narrow = catalog.split("def self.narrow").last.split("def self.within_definitions").first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes within_filter, "within_column"
     assert_includes within_filter, "options[:column]"
     assert_includes screen_scope, "column must be a Symbol or String"
@@ -324,7 +360,7 @@ class UpgradeNotesTest < Minitest::Test
     notes = upgrading.split("## Upgrading to 2.25.1", 2).last.split("## Upgrading to 2.25.0", 2).first
     release_notes = changelog.split("## 2.25.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes home, 'turbo_frame_tag "admin-home", target: "_top"'
     assert_includes home, 'data-turbo-frame="<%= search_frame %>"'
     assert_includes File.read(File.join(ROOT, "app/controllers/recording_studio_admin/menu_controller.rb")),
@@ -358,7 +394,7 @@ class UpgradeNotesTest < Minitest::Test
     notes = upgrading.split("## Upgrading to 2.25.0", 2).last.split("## Upgrading to 2.24.0", 2).first
     release_notes = changelog.split("## 2.24.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes section_source, "def self.screen_render_variant"
     assert_includes screen, "screen_render_variant"
     assert_includes screen, "variant: :card"
@@ -392,7 +428,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.25.0", 2).last.split("## Upgrading to 2.24.0", 2).first
     release_notes = changelog.split("## 2.24.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes section_definition, "def access_avatars"
     assert_includes show, "@section.access_avatars"
     assert_includes jobs, "access_avatars false"
@@ -418,7 +454,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.25.0", 2).last.split("## Upgrading to 2.24.0", 2).first
     release_notes = changelog.split("## 2.24.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes filter_definition, "options[:skip_if]"
     assert_includes section, "skip_if:"
     assert_includes section, "filter_value"
@@ -448,7 +484,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.24.0", 2).last.split("## Upgrading to 2.23.0", 2).first
     release_notes = changelog.split("## 2.23.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'flat_pack", ">= 0.5.10"'
     assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
     assert_includes dummy_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
@@ -483,7 +519,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.23.0", 2).last.split("## Upgrading to 2.22.0", 2).first
     release_notes = changelog.split("## 2.22.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes routes, 'root "home#show"'
     assert_includes routes, 'get "sections", to: "menu#show", as: :sections'
     refute_includes routes, "sections#index"
@@ -517,7 +553,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.22.0", 2).last.split("## Upgrading to 2.21.1", 2).first
     release_notes = changelog.split("## 2.21.1", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes presenter, "def unit_prefix"
     assert_includes presenter, "def with_unit_prefix"
     assert_includes widget, "presenter.full_metric_value"
@@ -549,7 +585,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.21.1", 2).last.split("## Upgrading to 2.21.0", 2).first
     release_notes = changelog.split("## 2.21.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes widget, 'icon: "arrow-up-right"'
     assert_includes widget, "icon_only: true"
     assert_includes widget, "style: :ghost"
@@ -580,7 +616,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.21.0", 2).last.split("## Upgrading to 2.20.1", 2).first
     release_notes = changelog.split("## 2.20.1", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes routes, 'root "home#show"'
     assert_includes routes, 'get "sections", to: "menu#show", as: :sections'
     refute_includes routes, 'root "sections#show"'
@@ -611,7 +647,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.20.0", 2).last.split("## Upgrading to 2.19.1", 2).first
     release_notes = changelog.split("## 2.19.1", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'flat_pack", ">= 0.5.10"'
     refute_includes gemspec, 'flat_pack", "~> 0.2"'
     assert_includes section, "v7.8.0"
@@ -649,7 +685,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.20.1", 2).last.split("## Upgrading to 2.20.0", 2).first
     release_notes = changelog.split("## 2.20.0", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes section, "FlatPack::Heading"
     assert_includes section, "FlatPack::Text"
     assert_includes section, "level: :h3"
@@ -685,7 +721,7 @@ class UpgradeNotesTest < Minitest::Test
     release_notes = changelog.split("## 2.19.0").first
     migrations = Dir[File.join(ROOT, "test/dummy/db/migrate/*")].join("\n")
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'recording_studio", ">= 7.0.0", "< 8.0"'
     assert_includes gemspec, 'recording_studio_accessible", ">= 0.43.1", "< 2.0"'
     assert_includes gemspec, 'recording_studio_logs", ">= 0.4.1", "< 2.0"'
@@ -752,7 +788,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.19.0", 2).last.split("## Upgrading to 2.18.0", 2).first
     release_notes = changelog.split("## 2.18.0").first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes select_filter, "options[:default]"
     assert_includes select_filter, "param_absent?"
     assert_includes section, "default: \"open\""
@@ -775,7 +811,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.18.0", 2).last.split("## Upgrading to 2.17.0", 2).first
     release_notes = changelog.split("## 2.17.0").first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'recording_studio", ">= 7.0.0", "< 8.0"'
     assert_includes gemspec, 'recording_studio_accessible", ">= 0.43.1", "< 2.0"'
     assert_includes gemspec, 'recording_studio_logs", ">= 0.4.1", "< 2.0"'
@@ -804,7 +840,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.17.0", 2).last.split("## Upgrading to 2.16.0", 2).first
     release_notes = changelog.split("## 2.16.0").first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes configuration, "audit_filtered_attributes"
     assert_includes initializer, "config.audit_filtered_attributes"
     assert_includes controller, "protect_from_forgery with: :exception"
@@ -834,7 +870,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.16.0", 2).last.split("## Upgrading to 2.15.0", 2).first
     release_notes = changelog.split("## 2.15.0").first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'recording_studio", ">= 7.0.0", "< 8.0"'
     assert_includes gemspec, 'recording_studio_accessible", ">= 0.43.1", "< 2.0"'
     assert_includes gemspec, 'recording_studio_trashable", ">= 0.16.1", "< 2.0"'
@@ -889,7 +925,7 @@ class UpgradeNotesTest < Minitest::Test
     section = upgrading.split("## Upgrading to 2.15.0", 2).last.split("## Upgrading to 2.14.0", 2).first
     release_notes = changelog.split("## 2.14.0").first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'recording_studio_accessible", ">= 0.43.1", "< 2.0"'
     assert_includes gemfile, 'gem "recording_studio_accessible", "~> 0.58", ' \
                              'github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.58.0"'
@@ -928,7 +964,7 @@ class UpgradeNotesTest < Minitest::Test
     release_notes = changelog.split("## 2.13.1").first
     section = upgrading.split("## Upgrading to 2.14.0", 2).last.split("## Upgrading to 2.13.1", 2).first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'recording_studio", ">= 7.0.0", "< 8.0"'
     assert_includes gemspec, 'recording_studio_trashable", ">= 0.16.1", "< 2.0"'
     assert_includes gemspec, 'recording_studio_accessible", ">= 0.43.1", "< 2.0"'
@@ -967,7 +1003,7 @@ class UpgradeNotesTest < Minitest::Test
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
     release_notes = changelog.split("## 2.13.0").first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes upgrading, "## Upgrading to 2.13.1"
     assert_includes upgrading, "Are you sure?"
     section = upgrading.split("## Upgrading to 2.13.1", 2).last.split("## Upgrading to 2.13.0", 2).first
@@ -989,7 +1025,7 @@ class UpgradeNotesTest < Minitest::Test
     filter_fields = File.read(File.join(ROOT, "app/views/recording_studio_admin/screens/_filter_fields.html.erb"))
     release_notes = changelog.split("## 2.12.1").first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes upgrading, "## Upgrading to 2.13.0"
     assert_includes upgrading, "blank_label:"
     assert_includes upgrading, "humanize_options: false"
@@ -1014,7 +1050,7 @@ class UpgradeNotesTest < Minitest::Test
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
     release_notes = changelog.split("## 2.12.0").first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes upgrading, "## Upgrading to 2.12.1"
     assert_includes upgrading, "chart_options: { grid: { show: true } }"
     assert_includes upgrading, "grid.show"
@@ -1037,7 +1073,7 @@ class UpgradeNotesTest < Minitest::Test
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
     release_notes = changelog.split("## 2.11.0").first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes upgrading, "## Upgrading to 2.12.0"
     assert_includes upgrading, "scopeable recordable_types:"
     assert_includes upgrading, "scoped_recordings"
@@ -1068,7 +1104,7 @@ class UpgradeNotesTest < Minitest::Test
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
     release_notes = changelog.split("## 2.10.0").first
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes upgrading, "## Upgrading to 2.11.0"
     assert_includes upgrading, "DateAxisLabels.call"
     assert_includes upgrading, "Exact label strings"
@@ -1093,7 +1129,7 @@ class UpgradeNotesTest < Minitest::Test
     readme = File.read(File.join(ROOT, "README.md"))
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
 
     assert_includes upgrading, "## Upgrading to 2.10.0"
     assert_includes upgrading, "allowed_values"
@@ -1160,7 +1196,7 @@ class UpgradeNotesTest < Minitest::Test
     gemspec = File.read(File.join(ROOT, "recording_studio_admin.gemspec"))
     gemfile = File.read(File.join(ROOT, "Gemfile"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'view_component", ">= 4.14", "< 5"'
     assert_includes gemfile, 'gem "recording_studio_trashable", "~> 1.3", ' \
                              'github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.3.0"'
@@ -1188,7 +1224,7 @@ class UpgradeNotesTest < Minitest::Test
       File.join(ROOT, "app/controllers/recording_studio_admin/application_controller.rb")
     )
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes period, "LAST_4_WEEKS_LOOKBACK_DAYS = 27"
     assert_includes controller, "def current_root_recording"
 
@@ -1225,7 +1261,7 @@ class UpgradeNotesTest < Minitest::Test
       File.join(ROOT, "app/javascript/recording_studio_admin/controllers/screen_filters_controller.js")
     )
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'flat_pack", ">= 0.5.10"'
     assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
     assert_includes dummy_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
@@ -1263,7 +1299,7 @@ class UpgradeNotesTest < Minitest::Test
     initializer = File.read(File.join(ROOT, "test/dummy/config/initializers/recording_studio.rb"))
     seeds = File.read(File.join(ROOT, "test/dummy/db/seeds.rb"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes resolver, "actor: @context.current_actor"
     assert_includes audit, "attributes[:actor] = @context.current_actor unless attributes.key?(:actor)"
     assert_includes initializer, "config.authorize_write"
@@ -1298,7 +1334,7 @@ class UpgradeNotesTest < Minitest::Test
       Dir[File.join(ROOT, "lib/generators/**/*.{rb,erb}")]
     ).map { |path| File.read(path) }.join
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'flat_pack", ">= 0.5.10"'
     assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
     assert_includes dummy_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
@@ -1351,7 +1387,7 @@ class UpgradeNotesTest < Minitest::Test
       Dir[File.join(ROOT, "lib/generators/**/*.{rb,erb}")]
     ).map { |path| File.read(path) }.join
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'recording_studio", ">= 7.0.0", "< 8.0"'
     assert_includes gemspec, 'flat_pack", ">= 0.5.10"'
     assert_includes gemspec, 'view_component", ">= 4.14", "< 5"'
@@ -1417,7 +1453,7 @@ class UpgradeNotesTest < Minitest::Test
       File.join(ROOT, "app/views/recording_studio_admin/home/show.html.erb")
     )
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemfile, 'gem "recording_studio_logs", "~> 0.9", ' \
                              'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.9.0"'
     assert_includes gemfile, 'gem "recording_studio_metrics", "~> 0.10", ' \
@@ -1458,7 +1494,7 @@ class UpgradeNotesTest < Minitest::Test
     upgrading = File.read(File.join(ROOT, "docs/UPGRADING.md"))
     readme = File.read(File.join(ROOT, "README.md"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'flat_pack", ">= 0.5.10"'
     assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
     assert_includes dummy_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
@@ -1484,7 +1520,7 @@ class UpgradeNotesTest < Minitest::Test
     upgrading = File.read(File.join(ROOT, "docs/UPGRADING.md"))
     readme = File.read(File.join(ROOT, "README.md"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes changelog, "## 2.7.3"
     assert_includes changelog, "docs/UPGRADING.md#upgrading-to-273"
     assert_includes upgrading, "## Upgrading to 2.7.3"
@@ -1502,7 +1538,7 @@ class UpgradeNotesTest < Minitest::Test
     gemfile = File.read(File.join(ROOT, "Gemfile"))
     dummy_gemfile = File.read(File.join(ROOT, "test/dummy/Gemfile"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'recording_studio", ">= 7.0.0", "< 8.0"'
     refute_includes gemspec, 'recording_studio", "~> 6.3'
     assert_includes gemfile, 'gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"'
@@ -1552,7 +1588,7 @@ class UpgradeNotesTest < Minitest::Test
     readme = File.read(File.join(ROOT, "README.md"))
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes upgrading, "## Upgrading to 2.7.1"
     assert_includes upgrading, "min-h-28"
     assert_includes upgrading, "plotOptions.radialBar.dataLabels.value.show"
@@ -1574,7 +1610,7 @@ class UpgradeNotesTest < Minitest::Test
     gemfile = File.read(File.join(ROOT, "Gemfile"))
     dummy_gemfile = File.read(File.join(ROOT, "test/dummy/Gemfile"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemfile, 'gem "recording_studio_logs", "~> 0.9", ' \
                              'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.9.0"'
     assert_includes gemfile, 'gem "recording_studio_metrics", "~> 0.10", ' \
@@ -1620,7 +1656,7 @@ class UpgradeNotesTest < Minitest::Test
     dummy_gemfile = File.read(File.join(ROOT, "test/dummy/Gemfile"))
     registration = File.read(File.join(ROOT, "lib/recording_studio_admin/logs_registration.rb"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, '"recording_studio_logs", ">= 0.4.1", "< 2.0"'
     assert_includes gemfile, 'gem "recording_studio_logs", "~> 0.9", ' \
                              'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.9.0"'
@@ -1666,7 +1702,7 @@ class UpgradeNotesTest < Minitest::Test
     screen = File.read(File.join(ROOT, "lib/recording_studio_admin/admin_activity_logs_screen.rb"))
     section = File.read(File.join(ROOT, "lib/recording_studio_admin/admin_activity_logs_section.rb"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     refute_includes screen, 'widget "widgets.admin_activity_logs.activity_overview"'
     assert_includes screen, "filter_presentation :modal, inline_count: 2"
     assert_includes section, 'widget "widgets.admin_activity_logs.activity_overview"'
@@ -1692,7 +1728,7 @@ class UpgradeNotesTest < Minitest::Test
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
     support = File.read(File.join(ROOT, "lib/recording_studio_admin/admin_activity_logs_support.rb"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes support, "def date_series(relation, field: :created_at, bucket: :day)"
     assert_includes support, "MAX_DATE_SERIES_BUCKETS = 1_000"
 
@@ -1720,7 +1756,7 @@ class UpgradeNotesTest < Minitest::Test
     dummy_gemfile = File.read(File.join(ROOT, "test/dummy/Gemfile"))
     views = Dir[File.join(ROOT, "app/views/**/*.erb")].map { |path| File.read(path) }.join
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'flat_pack", ">= 0.5.10"'
     assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
     assert_includes dummy_gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.5.10"'
@@ -1752,7 +1788,7 @@ class UpgradeNotesTest < Minitest::Test
     gemfile = File.read(File.join(ROOT, "Gemfile"))
     resolver = File.read(File.join(ROOT, "lib/recording_studio_admin/section_recording_resolver.rb"))
 
-    assert_includes version, 'VERSION = "2.32.0"'
+    assert_includes version, 'VERSION = "3.0.0"'
     assert_includes gemspec, 'recording_studio_trashable", ">= 0.16.1", "< 2.0"'
     assert_includes gemfile, 'gem "recording_studio_trashable", "~> 1.3", ' \
                              'github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.3.0"'
