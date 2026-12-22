@@ -250,6 +250,16 @@ context.admin_section_path("root")
 context.admin_sections_path
 ```
 
+Background jobs and sibling gems can build the same links without a request, controller, or `Context`:
+
+```ruby
+RecordingStudioAdmin.screen_path(:ai_calls, run_status: "failed")
+RecordingStudioAdmin.section_path("webhooks")
+RecordingStudioAdmin.screen_path("ai_calls", surface: :stats)
+```
+
+`screen_path` and `section_path` return a path for a registered screen or section. They return `nil` when the key is blank or unregistered, when Admin is not mounted, when `surface:` names an unregistered mount, or when several mounts exist and none matches `default_mount_path`. Query keys with `nil` values are omitted.
+
 6. Render a screen on a host or addon page when the URL is not `/admin`. Include `RecordingStudioAdmin::InlineScreen`. The host authenticates the actor and supplies the recording Accessible should check. Call `return if recording_studio_admin_inline_screen(...)` so Turbo frame requests render only the frame. Render the body with `render_recording_studio_admin_screen(@screen)` so the host keeps its title and page nav:
 
 ```ruby

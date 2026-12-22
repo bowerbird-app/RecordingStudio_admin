@@ -83,6 +83,14 @@ module RecordingStudioAdmin
     def section_for(key) = registry.section_for(key)
     def sections = registry.sections.dup
 
+    def screen_path(key, surface: nil, **query)
+      admin_item_path("screens", key, surface: surface, query: query) { registry.screen_for(key) }
+    end
+
+    def section_path(key, surface: nil, **query)
+      admin_item_path("sections", key, surface: surface, query: query) { registry.section_for(key) }
+    end
+
     def register_resource(klass) = registry.register_resource(klass)
     def resource_for(key) = registry.resource_for(key)
     def resources = registry.resources.dup
@@ -224,6 +232,46 @@ module RecordingStudioAdmin
     def resolve_widget(key:, context:) = Resolvers::WidgetResolver.call(key: key, context: context)
 
     private
+
+    def admin_item_path(kind, key, surface:, query:)
+      return if key.blank?
+      return unless yield
+
+      resolved_surface = path_surface(surface)
+      return unless resolved_surface
+
+      path = join_mount_path(resolved_surface.path, kind, key)
+      compacted_query = query.compact
+      return path if compacted_query.empty?
+
+      "#{path}?#{compacted_query.to_query}"
+    end
+
+    def path_surface(surface_name)
+      registered = configuration.surfaces
+      return registered[surface_name.to_s] unless surface_name.nil?
+
+      default_path = normalized_mount_path(configuration.default_mount_path)
+      matched = registered.values.find do |registered_surface|
+        normalized_mount_path(registered_surface.path) == default_path
+      end
+      return matched if matched
+      return registered.values.first if registered.one?
+
+      nil
+    end
+
+    def join_mount_path(mount_path, kind, key)
+      normalized = normalized_mount_path(mount_path)
+      return "/#{kind}/#{key}" if normalized == "/"
+
+      "#{normalized}/#{kind}/#{key}"
+    end
+
+    def normalized_mount_path(path)
+      normalized = path.to_s.chomp("/")
+      normalized.empty? ? "/" : normalized
+    end
 
     def resolve_configured_admin_sections(recording:, recordable:, context:)
       resolver = configuration.admin_sections_resolver
