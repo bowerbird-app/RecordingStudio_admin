@@ -1,6 +1,6 @@
 # Upgrading RecordingStudioAdmin
 
-## Upgrading to 3.0.0
+## Upgrading to 2.33.0
 
 `GET /admin` is the admin home. It shows the widgets saved for that admin, in the order you set. `GET /admin/menu` is the searchable menu that used to live at `GET /admin`. `GET /admin/sections` still opens that menu. Menu stays in the top nav. Manage widgets sits in the overflow menu for people who can edit the admin root.
 
