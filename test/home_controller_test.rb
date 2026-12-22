@@ -8,7 +8,7 @@ require File.join(
   "app/helpers/recording_studio/layout_helper"
 )
 require File.expand_path("../app/controllers/recording_studio_admin/application_controller", __dir__)
-require File.expand_path("../app/controllers/recording_studio_admin/home_controller", __dir__)
+require File.expand_path("../app/controllers/recording_studio_admin/menu_controller", __dir__)
 
 class HomeControllerTest < Minitest::Test
   ResolvedSection = Struct.new(:key, :title, :subtitle, :icon, :url, keyword_init: true)
@@ -182,7 +182,7 @@ class HomeControllerTest < Minitest::Test
   private
 
   def build_controller(params:)
-    RecordingStudioAdmin::HomeController.new.tap do |controller|
+    RecordingStudioAdmin::MenuController.new.tap do |controller|
       controller.set_request! ActionDispatch::TestRequest.create
       controller.set_response! ActionDispatch::TestResponse.new
       controller.define_singleton_method(:params) { params }

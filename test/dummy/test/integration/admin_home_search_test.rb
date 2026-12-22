@@ -38,7 +38,7 @@ class AdminHomeSearchTest < ActionDispatch::IntegrationTest
   test "an allowed actor gets every accessible item embedded and the server query still filters" do
     sign_in_admin("admin-home-search-allowed@example.com")
 
-    get "/admin", params: { anchor_url: root_url }
+    get "/admin/menu", params: { anchor_url: root_url }
 
     assert_response :success
     assert_select "form[method=get][data-turbo-frame=admin-home] input[name='q'][aria-label='Search']"
@@ -80,7 +80,7 @@ class AdminHomeSearchTest < ActionDispatch::IntegrationTest
     grant_admin_access_for_test!(recording: workspace_root, actor: user)
     switch_to_workspace_root!(workspace_root)
 
-    get "/stats"
+    get "/stats/menu"
 
     assert_response :success
     assert_select "li[data-key='stats'][data-type='section']:not([hidden])"

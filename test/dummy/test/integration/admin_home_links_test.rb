@@ -10,7 +10,7 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
   test "admin home frame breaks out while search and filters stay in the frame" do
     sign_in_admin_user
 
-    get "/admin", params: { anchor_url: root_url }
+    get "/admin/menu", params: { anchor_url: root_url }
 
     assert_response :success
     assert_select "turbo-frame#admin-home[target=?]", "_top"
@@ -32,7 +32,7 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
       links.each { |link| assert_equal "_top", link["data-turbo-frame"] }
     end
 
-    get "/admin", params: { q: "install", type: "links", anchor_url: "http://www.example.com/" }
+    get "/admin/menu", params: { q: "install", type: "links", anchor_url: "http://www.example.com/" }
 
     assert_response :success
     assert_select "turbo-frame#admin-home[target=?]", "_top"
@@ -46,7 +46,7 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
   test "admin home lists registered links and leaves a hidden link off the page" do
     sign_in_admin_user
 
-    get "/admin", params: { anchor_url: root_url }
+    get "/admin/menu", params: { anchor_url: root_url }
 
     assert_response :success
     assert_includes response.body, "Admin home"
@@ -66,7 +66,7 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
   test "a search query includes a matching link in the links group" do
     sign_in_admin_user
 
-    get "/admin", params: { q: "install", anchor_url: root_url }
+    get "/admin/menu", params: { q: "install", anchor_url: root_url }
 
     assert_response :success
     assert_includes response.body, "Install guide"
@@ -103,7 +103,7 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
   test "a plain admin-home frame keeps the full page response" do
     sign_in_admin_user
 
-    get "/admin", headers: { "Turbo-Frame" => "admin-home" }, params: { anchor_url: root_url }
+    get "/admin/menu", headers: { "Turbo-Frame" => "admin-home" }, params: { anchor_url: root_url }
 
     assert_response :success
     assert_includes response.body, "flat-pack-page-nav"
@@ -117,7 +117,7 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
   test "a navigable modal frame renders the menu without the page shell" do
     sign_in_admin_user
 
-    get "/admin", headers: { "Turbo-Frame" => "admin-menu-screen" }, params: { q: "install", anchor_url: root_url }
+    get "/admin/menu", headers: { "Turbo-Frame" => "admin-menu-screen" }, params: { q: "install", anchor_url: root_url }
 
     assert_response :success
     refute_includes response.body, "flat-pack-page-nav"
@@ -146,7 +146,7 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
   test "a navigable frame id flatpack would reject keeps the full page" do
     sign_in_admin_user
 
-    get "/admin", headers: { "Turbo-Frame" => "9menu-screen" }
+    get "/admin/menu", headers: { "Turbo-Frame" => "9menu-screen" }
 
     assert_response :success
     assert_select "turbo-frame#admin-home[target=?]", "_top"

@@ -224,7 +224,7 @@ class AdminSectionRenderingTest < ActionDispatch::IntegrationTest
   test "admin home renders the sections search page" do
     sign_in_admin_user
 
-    get "/admin", params: { anchor_url: root_url }
+    get "/admin/menu", params: { anchor_url: root_url }
 
     assert_response :success
     assert_includes response.body, "Admin home"

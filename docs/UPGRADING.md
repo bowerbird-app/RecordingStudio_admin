@@ -1,5 +1,23 @@
 # Upgrading RecordingStudioAdmin
 
+## Unreleased
+
+`GET /admin` is the admin home. It shows the widgets saved for that admin, in the order you set. `GET /admin/menu` is the searchable menu that used to live at `GET /admin`. `GET /admin/sections` still opens that menu. Menu stays in the top nav. Manage widgets sits in the overflow menu for people who can edit the admin root.
+
+A navigable menu modal now loads `src: "/admin/menu"`. A plain menu frame loads `<turbo-frame id="admin-home" src="/admin/menu" target="_top">`. `src: "/admin"` opens the widget home, not the menu.
+
+Saving a widget needs a host recordable and Ordering on the admin root:
+
+1. Add `recording_studio_orderable` (`>= 0.12.4`) and run `bin/rails generate recording_studio_orderable:install` and `bin/rails generate recording_studio_orderable:migrations`.
+2. Run the Trashable migrations if `recording_studio_recordings` does not yet have `trash_root` and `purge_at`. Removing a widget trashes it.
+3. Add an `AdminHomeWidget` recordable (`root: false`, `allowed_parent_types: ["AdminRoot"]`) and register it in `config.recordable_types`. The admin root generator writes the model and table.
+4. On `AdminRoot`, add `include RecordingStudio::Capabilities::Orderable.to(allows: ["AdminHomeWidget"])`.
+5. Migrate. Until Ordering is on and the position column exists, the home explains that saved widgets are not set up. It can still show `config.default_home_widgets` when nothing is saved.
+
+Each saved row stores the widget usage (`surface_key`, `widget_key`, `section_key`, `screen_key`, `source`, `view_variant`, `params`), not only `widget_key`. One widget can be saved more than once with a different variant or preset. People with Accessible `:edit` on the admin root can add, reorder, and remove. `:view` can open the home and the menu.
+
+There is no compatibility shim. A copied menu that still requests `src: "/admin"` will show the widget home inside the dialog.
+
 ## Upgrading to 2.32.0
 
 Admin `2.32.0` can open the admin menu inside a Flatpack modal. `GET /admin` and `GET /admin/sections` stay full pages.

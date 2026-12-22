@@ -1,0 +1,8 @@
+<%= turbo_stream.update RecordingStudioAdmin::HomeWidgets.screen_frame_id do %>
+  <div data-fp-screen="true" data-title="<%= t("recording_studio.admin.home.manage_widgets") %>">
+    <%= render "recording_studio_admin/home_widgets/saved_list", reset_stack: true %>
+  </div>
+<% end %>
+<%= turbo_stream.replace RecordingStudioAdmin::HomeWidgets::FRAME_ID do %>
+  <%= render "recording_studio_admin/home/widgets_frame" %>
+<% end %>

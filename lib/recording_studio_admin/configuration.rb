@@ -28,7 +28,8 @@ module RecordingStudioAdmin
                   :current_root_recording_resolver, :admin_action_auditor, :audit_filtered_attributes,
                   :required_access_role,
                   :default_mount_path, :max_page, :max_scoped_recordings, :within_search_threshold,
-                  :logs_retention, :audit_log_model
+                  :logs_retention, :audit_log_model,
+                  :home_widget_recordable, :default_home_widgets
     attr_reader :surfaces, :async_widgets, :layout
 
     def initialize
@@ -127,6 +128,8 @@ module RecordingStudioAdmin
     def assign_logs_defaults
       @logs_retention = :indefinite
       @audit_log_model = "AdminAuditLog"
+      @home_widget_recordable = "AdminHomeWidget"
+      @default_home_widgets = []
     end
 
     def merge_surfaces!(value)

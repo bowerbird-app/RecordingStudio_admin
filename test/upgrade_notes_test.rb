@@ -10,8 +10,8 @@ class UpgradeNotesTest < Minitest::Test
     changelog = File.read(File.join(ROOT, "CHANGELOG.md"))
     readme = File.read(File.join(ROOT, "README.md"))
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
-    home = File.read(File.join(ROOT, "app/views/recording_studio_admin/home/show.html.erb"))
-    row = File.read(File.join(ROOT, "app/views/recording_studio_admin/home/_row.html.erb"))
+    home = File.read(File.join(ROOT, "app/views/recording_studio_admin/menu/show.html.erb"))
+    row = File.read(File.join(ROOT, "app/views/recording_studio_admin/menu/_row.html.erb"))
     search = File.read(File.join(ROOT, "app/javascript/recording_studio_admin/controllers/home_search_controller.js"))
     notes = upgrading.split("## Upgrading to 2.32.0", 2).last.split("## Upgrading to 2.31.0", 2).first
     release_notes = changelog.split("## 2.31.0", 2).first
@@ -164,7 +164,7 @@ class UpgradeNotesTest < Minitest::Test
     gemspec = File.read(File.join(ROOT, "recording_studio_admin.gemspec"))
     gemfile = File.read(File.join(ROOT, "Gemfile"))
     dummy_gemfile = File.read(File.join(ROOT, "test/dummy/Gemfile"))
-    home = File.read(File.join(ROOT, "app/views/recording_studio_admin/home/show.html.erb"))
+    home = File.read(File.join(ROOT, "app/views/recording_studio_admin/menu/show.html.erb"))
     controller = File.read(
       File.join(ROOT, "app/javascript/recording_studio_admin/controllers/home_search_controller.js")
     )
@@ -252,7 +252,7 @@ class UpgradeNotesTest < Minitest::Test
     changelog = File.read(File.join(ROOT, "CHANGELOG.md"))
     readme = File.read(File.join(ROOT, "README.md"))
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
-    home = File.read(File.join(ROOT, "app/views/recording_studio_admin/home/show.html.erb"))
+    home = File.read(File.join(ROOT, "app/views/recording_studio_admin/menu/show.html.erb"))
     controller = File.read(
       File.join(ROOT, "app/javascript/recording_studio_admin/controllers/home_search_controller.js")
     )
@@ -320,14 +320,14 @@ class UpgradeNotesTest < Minitest::Test
     changelog = File.read(File.join(ROOT, "CHANGELOG.md"))
     readme = File.read(File.join(ROOT, "README.md"))
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
-    home = File.read(File.join(ROOT, "app/views/recording_studio_admin/home/show.html.erb"))
+    home = File.read(File.join(ROOT, "app/views/recording_studio_admin/menu/show.html.erb"))
     notes = upgrading.split("## Upgrading to 2.25.1", 2).last.split("## Upgrading to 2.25.0", 2).first
     release_notes = changelog.split("## 2.25.0", 2).first
 
     assert_includes version, 'VERSION = "2.32.0"'
     assert_includes home, 'turbo_frame_tag "admin-home", target: "_top"'
     assert_includes home, 'data-turbo-frame="<%= search_frame %>"'
-    assert_includes File.read(File.join(ROOT, "app/controllers/recording_studio_admin/home_controller.rb")),
+    assert_includes File.read(File.join(ROOT, "app/controllers/recording_studio_admin/menu_controller.rb")),
                     'HOME_FRAME_ID = "admin-home"'
     assert_includes notes, 'target="_top"'
     assert_includes notes, "data-turbo-frame"
@@ -477,7 +477,7 @@ class UpgradeNotesTest < Minitest::Test
     readme = File.read(File.join(ROOT, "README.md"))
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
     routes = File.read(File.join(ROOT, "config/routes.rb"))
-    home = File.read(File.join(ROOT, "app/controllers/recording_studio_admin/home_controller.rb"))
+    home = File.read(File.join(ROOT, "app/controllers/recording_studio_admin/menu_controller.rb"))
     sections = File.read(File.join(ROOT, "app/controllers/recording_studio_admin/sections_controller.rb"))
     locale = File.read(File.join(ROOT, "config/locales/en.yml"))
     section = upgrading.split("## Upgrading to 2.23.0", 2).last.split("## Upgrading to 2.22.0", 2).first
@@ -485,7 +485,7 @@ class UpgradeNotesTest < Minitest::Test
 
     assert_includes version, 'VERSION = "2.32.0"'
     assert_includes routes, 'root "home#show"'
-    assert_includes routes, 'get "sections", to: "home#show", as: :sections'
+    assert_includes routes, 'get "sections", to: "menu#show", as: :sections'
     refute_includes routes, "sections#index"
     assert_includes home, "include: %i[sections screens links]"
     refute_includes sections, "def index"
@@ -582,7 +582,7 @@ class UpgradeNotesTest < Minitest::Test
 
     assert_includes version, 'VERSION = "2.32.0"'
     assert_includes routes, 'root "home#show"'
-    assert_includes routes, 'get "sections", to: "home#show", as: :sections'
+    assert_includes routes, 'get "sections", to: "menu#show", as: :sections'
     refute_includes routes, 'root "sections#show"'
     refute_includes surface, "root_section"
     refute_includes context, "root_admin_section_key"
@@ -641,10 +641,10 @@ class UpgradeNotesTest < Minitest::Test
     readme = File.read(File.join(ROOT, "README.md"))
     version = File.read(File.join(ROOT, "lib/recording_studio_admin/version.rb"))
     home_show = File.read(
-      File.join(ROOT, "app/views/recording_studio_admin/home/show.html.erb")
+      File.join(ROOT, "app/views/recording_studio_admin/menu/show.html.erb")
     )
     home_row = File.read(
-      File.join(ROOT, "app/views/recording_studio_admin/home/_row.html.erb")
+      File.join(ROOT, "app/views/recording_studio_admin/menu/_row.html.erb")
     )
     section = upgrading.split("## Upgrading to 2.20.1", 2).last.split("## Upgrading to 2.20.0", 2).first
     release_notes = changelog.split("## 2.20.0", 2).first

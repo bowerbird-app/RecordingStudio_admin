@@ -3,7 +3,13 @@
 RecordingStudioAdmin::Engine.routes.draw do
   root "home#show"
 
-  get "sections", to: "home#show", as: :sections
+  get "menu", to: "menu#show", as: :menu
+  get "sections", to: "menu#show", as: :sections
+  get "home_widgets", to: "home_widgets#index", as: :home_widgets
+  get "home_widgets/new", to: "home_widgets#new", as: :new_home_widget
+  post "home_widgets", to: "home_widgets#create"
+  patch "home_widgets", to: "home_widgets#update", as: :order_home_widgets
+  delete "home_widgets/:id", to: "home_widgets#destroy", as: :home_widget
   get "sections/:key", to: "sections#show", as: :section
   get "sections/:section_key/widgets/:widget_key", to: "section_widgets#show", as: :section_widget,
                                                    constraints: { widget_key: %r{[^/]+(?:\.[^/]+)*} }, format: false

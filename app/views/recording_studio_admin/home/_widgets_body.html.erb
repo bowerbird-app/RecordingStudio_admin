@@ -1,0 +1,56 @@
+<% widgets = @home_widgets.renderables %>
+<%= render FlatPack::Stack::Component.new(gap: :md) do %>
+  <% unless @home_widgets.ready? %>
+    <%= render FlatPack::Alert::Component.new(
+          title: t("recording_studio.admin.home.upgrade_title"),
+          description: t("recording_studio.admin.home.upgrade_description"),
+          style: :warning
+        ) %>
+  <% end %>
+
+  <% if widgets.empty? %>
+    <%= render FlatPack::Stack::Component.new(gap: :sm) do %>
+      <%= render FlatPack::Text::Component.new(
+            text: t("recording_studio.admin.home.empty_widgets"),
+            style: :muted
+          ) %>
+      <% if @home_widgets.editable? && @home_widgets.ready? %>
+        <%= render FlatPack::Button::Component.new(
+              text: t("recording_studio.admin.home.manage_widgets"),
+              style: :primary,
+              data: {
+                modal_id: RecordingStudioAdmin::HomeWidgets::MODAL_ID,
+                modal_title: t("recording_studio.admin.home.manage_widgets")
+              }
+            ) %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <% compact_widgets, card_widgets = widgets.partition { |entry| entry.widget.view_variant == :compact } %>
+    <% if RecordingStudioAdmin.configuration.async_widgets.enabled %>
+      <div data-controller="recording-studio-admin--async-widgets"
+           data-recording-studio-admin--async-widgets-max-concurrent-value="<%= RecordingStudioAdmin.configuration.async_widgets.max_concurrent_requests %>"
+           data-recording-studio-admin--async-widgets-retry-count-value="<%= RecordingStudioAdmin.configuration.async_widgets.retry_count %>">
+    <% end %>
+
+    <% if compact_widgets.any? %>
+      <%= render FlatPack::Grid::Component.new(cols: 3, gap: :md, class: "my-4") do %>
+        <% compact_widgets.each do |entry| %>
+          <%= render "recording_studio_admin/home/widget_entry", entry: entry %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if card_widgets.any? %>
+      <%= render FlatPack::Grid::Component.new(cols: 3, gap: :md, class: (compact_widgets.any? ? "my-4" : "my-8")) do %>
+        <% card_widgets.each do |entry| %>
+          <%= render "recording_studio_admin/home/widget_entry", entry: entry %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if RecordingStudioAdmin.configuration.async_widgets.enabled %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

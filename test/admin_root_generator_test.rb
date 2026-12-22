@@ -48,6 +48,9 @@ class AdminRootGeneratorTest < Minitest::Test
     assert_includes template, "include RecordingStudioAdmin::AllowsAdminSections"
     assert_includes template, "recording_studio_recordable label: \"Admin\", root: true, shared: false"
     assert_includes template, "RecordingStudio.enable_capability(:accessible, on: self)"
+    assert_includes template, 'include RecordingStudio::Capabilities::Orderable.to(allows: ["AdminHomeWidget"])'
+    assert_includes generator_source, 'template "app/models/admin_home_widget.rb"'
+    assert_includes generator_source, "create_admin_home_widgets.rb"
     refute_includes template, "AllowsAccessibleChildren"
     refute_includes template, "recording_studio_accessible_children"
     assert_includes template, "recording_studio_admin_sections do"

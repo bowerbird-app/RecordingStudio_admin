@@ -27,6 +27,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "recording_studio", ">= 7.0.0", "< 8.0"
   spec.add_dependency "recording_studio_accessible", ">= 0.43.1", "< 2.0"
   spec.add_dependency "recording_studio_logs", ">= 0.4.1", "< 2.0"
+  spec.add_dependency "recording_studio_orderable", ">= 0.12.4", "< 1.0"
   spec.add_dependency "recording_studio_trashable", ">= 0.16.1", "< 2.0"
   spec.add_dependency "view_component", ">= 4.14", "< 5"
 end

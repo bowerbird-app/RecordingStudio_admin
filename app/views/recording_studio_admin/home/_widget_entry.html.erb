@@ -1,0 +1,5 @@
+<% if RecordingStudioAdmin.configuration.async_widgets.enabled %>
+  <%= render_recording_studio_async_widget_frame(entry.widget, parent: entry.parent, parent_key: entry.parent_key) %>
+<% else %>
+  <%= render_recording_studio_widget(entry.widget) %>
+<% end %>

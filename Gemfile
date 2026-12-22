@@ -12,6 +12,7 @@ gem "recording_studio_logs", "~> 0.9", github: "bowerbird-app/RecordingStudio_lo
 # Trashable's gemspec still lists metrics; pin the git source for Bundler resolution.
 gem "recording_studio_metrics", "~> 0.10", github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.10.0",
                                            require: false
+gem "recording_studio_orderable", "~> 0.12", github: "bowerbird-app/RecordingStudio_orderable", tag: "v0.12.4"
 gem "recording_studio_trashable", "~> 1.3", github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.3.0",
                                             require: false
 gem "view_component", "~> 4.20"

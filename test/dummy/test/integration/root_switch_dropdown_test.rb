@@ -34,9 +34,9 @@ class RootSwitchDropdownTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Next steps"
     assert_includes response.body, workspace.name
     assert_select "#admin-menu[data-controller*='flat-pack--navigable'][align=start]"
-    assert_select "turbo-frame#admin-menu-screen[src='/admin']"
+    assert_select "turbo-frame#admin-menu-screen[src='/admin/menu']"
     assert_select "#admin-menu-frame[align=start]"
-    assert_select "turbo-frame#admin-home[src='/admin'][target=_top]"
+    assert_select "turbo-frame#admin-home[src='/admin/menu'][target=_top]"
     assert_admin_menu_modal_body_height "#admin-menu"
     assert_admin_menu_modal_body_height "#admin-menu-frame"
     assert_select "button[data-modal-id=admin-menu]", text: "Admin menu"
@@ -65,8 +65,8 @@ class RootSwitchDropdownTest < ActionDispatch::IntegrationTest
     refute_includes response.body, ">Stats<"
     refute_includes response.body, "Workspace Home"
     refute_includes response.body, ">Admin section dashboard<"
-    assert_select "turbo-frame#admin-menu-screen[src='/admin']"
-    assert_select "turbo-frame#admin-home[src='/admin'][target=_top]"
+    assert_select "turbo-frame#admin-menu-screen[src='/admin/menu']"
+    assert_select "turbo-frame#admin-home[src='/admin/menu'][target=_top]"
     assert_select "button[data-modal-id=admin-menu]", text: "Admin menu"
   end
 

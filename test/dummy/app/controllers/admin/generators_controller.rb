@@ -31,6 +31,7 @@ class Admin::GeneratorsController < Admin::BaseController
         ],
         generated_files: [
           "app/models/admin_root.rb",
+          "app/models/admin_home_widget.rb",
           "app/models/admin_audit_log.rb",
           "app/controllers/admin/base_controller.rb",
           "app/controllers/admin/root_controller.rb",
@@ -38,6 +39,7 @@ class Admin::GeneratorsController < Admin::BaseController
           "app/views/layouts/admin.html.erb",
           "app/javascript/controllers/admin/root_search_controller.js",
           "db/migrate/create_admin_roots.rb",
+          "db/migrate/create_admin_home_widgets.rb",
           "db/migrate/create_admin_audit_logs.rb"
         ],
         outputs: [
