@@ -23,11 +23,13 @@ class AdminHomeWidgetsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Nothing on the home yet."
     assert_includes response.body, "The numbers you keep an eye on."
-    assert_includes response.body, ">Menu<"
-    assert_includes response.body, 'href="/admin/menu"'
-    assert_includes response.body, "Manage widgets"
+    assert_select "a[href='/admin/menu']", text: "Menu"
+    assert_select ".fp-button-group-menu__row.fp-button-group--overflow-only"
+    assert_select ".fp-button-group__overflow .fp-menu-row[data-modal-id='manage-home-widgets']", text: "Manage widgets"
+    assert_select ".fp-button-group-menu__panel .fp-menu-row[data-modal-id='manage-home-widgets']", text: "Manage widgets"
+    assert_select ".fp-button-group-menu__row > a", text: "Menu", count: 0
     assert_select "#manage-home-widgets[data-flat-pack--navigable-src-value='/admin/home_widgets']"
-    assert_select "a[data-modal-id='manage-home-widgets'][data-controller='recording-studio-admin--home-widget-modal']"
+    assert_select ".fp-button-group__overflow [data-modal-id='manage-home-widgets'][data-controller='recording-studio-admin--home-widget-modal']"
   end
 
   test "manage widgets screens list the saved widgets and mark them added in the picker" do
@@ -56,8 +58,9 @@ class AdminHomeWidgetsTest < ActionDispatch::IntegrationTest
     get "/admin"
 
     assert_response :success
-    assert_includes response.body, ">Menu<"
+    assert_select "a[href='/admin/menu']", text: "Menu"
     refute_includes response.body, "Manage widgets"
+    assert_select ".fp-button-group__overflow", count: 0
 
     get "/admin/menu"
 
@@ -181,7 +184,9 @@ class AdminHomeWidgetsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Saved widgets are not set up"
+    assert_select "a[href='/admin/menu']", text: "Menu"
     refute_includes response.body, "Manage widgets"
+    assert_select ".fp-button-group__overflow", count: 0
   ensure
     RecordingStudioAdmin::HomeWidgets::Query.define_method(:ready?, original) if original
   end

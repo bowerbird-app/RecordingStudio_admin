@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-`GET /admin` is the admin home. It shows the widgets saved for that admin, in the order you set. `GET /admin/menu` is the searchable menu that used to live at `GET /admin`. `GET /admin/sections` still opens that menu.
+`GET /admin` is the admin home. It shows the widgets saved for that admin, in the order you set. `GET /admin/menu` is the searchable menu that used to live at `GET /admin`. `GET /admin/sections` still opens that menu. Menu stays in the top nav. Manage widgets sits in the overflow menu for people who can edit the admin root.
 
 A navigable menu modal now loads `src: "/admin/menu"`. A plain menu frame loads `<turbo-frame id="admin-home" src="/admin/menu" target="_top">`. `src: "/admin"` opens the widget home, not the menu.
 

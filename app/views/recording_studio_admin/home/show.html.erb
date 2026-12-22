@@ -5,16 +5,20 @@
      anchor: page_nav_anchor_url(default: RecordingStudioAdmin.configuration.default_mount_path),
      subtitle: home_subtitle
    ) %>
-<% register_page_nav(
-     t("recording_studio.admin.home.menu"),
-     preserve_anchor_url(menu_path),
-     role: :secondary
-   ) %>
+<% recording_studio_page_nav_right do %>
+  <%= render FlatPack::Button::Component.new(
+        text: t("recording_studio.admin.home.menu"),
+        href: preserve_anchor_url(menu_path),
+        style: :ghost,
+        size: :sm
+      ) %>
+<% end %>
 <% if @home_widgets.editable? && @home_widgets.ready? %>
   <% register_page_nav(
        t("recording_studio.admin.home.manage_widgets"),
        home_widgets_path,
        role: :primary,
+       overflow: true,
        data: {
          controller: "recording-studio-admin--home-widget-modal",
          action: "click->recording-studio-admin--home-widget-modal#keep",

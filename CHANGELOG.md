@@ -8,7 +8,7 @@
 
 ### Changed
 
-- The searchable admin menu moves to `GET /admin/menu`. `GET /admin/sections` still opens that menu. Menu modals use `src: "/admin/menu"`. The top of the admin home links to Menu. Manage widgets is shown to people who can edit the admin root.
+- The searchable admin menu moves to `GET /admin/menu`. `GET /admin/sections` still opens that menu. Menu modals use `src: "/admin/menu"`. Menu stays in the top nav. Manage widgets sits in the overflow menu for people who can edit the admin root.
 
 ### Upgrade notes
 
