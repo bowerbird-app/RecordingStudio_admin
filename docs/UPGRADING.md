@@ -1,5 +1,13 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.33.1
+
+Admin `2.33.1` opens the admin home **Menu** button in a navigable FlatPack modal. The modal id is `admin-menu`. It loads `src: "/admin/menu"`.
+
+`GET /admin/menu` and `GET /admin/sections` stay full pages. Search inside the modal does not change the `/admin` address. Choosing a row leaves the modal and opens that page.
+
+No host action is needed unless you copied `app/views/recording_studio_admin/home/show.html.erb`. A copied home keeps the Menu link until that copy uses the navigable modal. There is no compatibility shim.
+
 ## Upgrading to 2.33.0
 
 `GET /admin` is the admin home. It shows the widgets saved for that admin, in the order you set. `GET /admin/menu` is the searchable menu that used to live at `GET /admin`. `GET /admin/sections` still opens that menu. Menu stays in the top nav. Manage widgets sits in the overflow menu for people who can edit the admin root.
