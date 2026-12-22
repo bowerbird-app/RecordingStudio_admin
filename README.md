@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.33.1` opens the admin home **Menu** button in a navigable FlatPack modal (`id: "admin-menu"`, `src: "/admin/menu"`). `GET /admin/menu` and `GET /admin/sections` stay full pages. A copied `home/show` keeps the Menu link until that copy uses the modal. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2331).
+
 `GET /admin` is the admin home. It shows saved widgets in order. `GET /admin/menu` is the searchable menu, and `GET /admin/sections` still opens that menu. Menu modals load `src: "/admin/menu"`. Menu stays in the top nav and opens that menu in a modal. People who can edit the admin root open Manage widgets from the overflow menu, then add, reorder, and remove widgets. Hosts add an `AdminHomeWidget` recordable, turn Ordering on for the admin root, and run the Orderable and Trashable migrations. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2330).
 
 Admin `2.32.0` can open the admin menu inside a Flatpack modal. `GET /admin` and `GET /admin/sections` stay full pages. A navigable modal (`navigable: true`, `src: "/admin"`) receives `FlatPack::Modal::Screen`. A plain `admin-home` frame with `target="_top"` still extracts the menu. Choosing a row leaves the modal. Search inside a dialog does not change the page underneath. Use `align: :start`, `body_height_mode: :fixed`, and `body_height: "min(65vh, 36rem)"` so the dialog stays put while the list filters. No host action is required to keep the full page. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2320).

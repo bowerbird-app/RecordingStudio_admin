@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.33.1 - 2026-12-22
+
+### Changed
+
+- The **Menu** button on `GET /admin` opens `/admin/menu` in a navigable FlatPack modal (`id: "admin-menu"`). It no longer navigates to the full-page menu.
+
+### Upgrade notes
+
+- No host action is needed unless you copied `home/show`. A copied home keeps the Menu link until that copy opens the navigable modal. `GET /admin/menu` and `GET /admin/sections` stay full pages. There is no compatibility shim. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2331).
+
 ## 2.33.0 - 2026-12-22
 
 ### Added
@@ -894,7 +904,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.33.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.33.1...HEAD
+[2.33.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.33.0...v2.33.1
 [2.33.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.32.0...v2.33.0
 [2.32.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.31.0...v2.32.0
 [2.31.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.30.0...v2.31.0
