@@ -9,8 +9,8 @@
   <%= render FlatPack::Button::Component.new(
         text: t("recording_studio.admin.home.menu"),
         href: preserve_anchor_url(menu_path),
-        style: :ghost,
-        size: :sm
+        style: :default,
+        size: :md
       ) %>
 <% end %>
 <% if @home_widgets.editable? && @home_widgets.ready? %>
