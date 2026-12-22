@@ -1,5 +1,11 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.34.1
+
+Admin `2.34.1` shows the actor's name or email on the Admin activity logs Actor column. The screen batch-loads the current page of actors. When `RecordingStudioUser.display_name_for` is present it uses that name. Otherwise it tries `display_name`, `full_name`, `name`, and `email`. A missing actor, unknown type, or incompatible id still shows `Type #id`. A blank actor still shows `System`.
+
+No host action is required unless you copied the Admin activity logs screen. A copied screen keeps `User #<id>` until it uses the gem Actor column. `AdminActivityLogsScreen.actor_label` still accepts a log with no context. There is no compatibility shim.
+
 ## Upgrading to 2.34.0
 
 Admin `2.34.0` adds `RecordingStudioAdmin.screen_path` and `RecordingStudioAdmin.section_path`. Jobs and sibling gems can build admin click-through links without a request, controller, or `Context`.
