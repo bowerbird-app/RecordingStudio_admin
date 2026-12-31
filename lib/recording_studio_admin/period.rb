@@ -79,11 +79,14 @@ module RecordingStudioAdmin
       end
 
       def from_date_range(start_date:, end_date:, preset_key: nil, reference_date: current_date)
-        quick_preset_key = normalize_quick_preset_key(preset_key) || infer_quick_preset_key(
-          start_date,
-          end_date,
-          reference_date
-        )
+        # An explicit preset keeps its own label. Infer a quick preset only when
+        # the caller did not name one, so last_30_days on 31 Dec stays
+        # "Last 30 days" even though that window is also this month.
+        quick_preset_key = if preset_key
+                             normalize_quick_preset_key(preset_key)
+                           else
+                             infer_quick_preset_key(start_date, end_date, reference_date)
+                           end
         if quick_preset_key
           span_days = (end_date - start_date).to_i + 1
           return new(

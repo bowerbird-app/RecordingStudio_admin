@@ -34,9 +34,9 @@ class RootSwitchDropdownTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Next steps"
     assert_includes response.body, workspace.name
     assert_select "#admin-menu[data-controller*='flat-pack--navigable']"
-    assert_select "#admin-menu .items-start"
+    assert_select "#admin-menu .fp-modal-overlay-min.items-start"
     assert_select "turbo-frame#admin-menu-screen[src='/admin/menu']"
-    assert_select "#admin-menu-frame .items-start"
+    assert_select "#admin-menu-frame .fp-modal-overlay-min.items-start"
     assert_select "turbo-frame#admin-home[src='/admin/menu'][target=_top]"
     assert_admin_menu_modal_body_height "#admin-menu"
     assert_admin_menu_modal_body_height "#admin-menu-frame"

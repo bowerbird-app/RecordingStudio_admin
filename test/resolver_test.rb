@@ -1,11 +1,8 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require "active_support/testing/time_helpers"
 
 class ResolverTest < Minitest::Test
-  include ActiveSupport::Testing::TimeHelpers
-
   Row = Struct.new(:created_at, :status, :name)
   TestRecording = Struct.new(:parent_recording)
   TestRecordingWithRecordable = Struct.new(:recordable, :parent_recording)
@@ -595,67 +592,62 @@ class ResolverTest < Minitest::Test
   end
 
   def test_resolve_screen_returns_structured_result_without_html
-    # On the last day of a 31-day month, last_30_days starts on the 1st, so the
-    # period label infers "This month". Freeze a mid-month date so the default
-    # last_30_days window keeps its own label.
-    travel_to Time.utc(2026, 6, 15, 12, 0, 0) do
-      context = allowed_context(params: { sort: "name", direction: "asc" })
+    context = allowed_context(params: { sort: "name", direction: "asc" })
 
-      result = with_access_allowed { RecordingStudioAdmin.resolve_screen(key: "requests", context: context) }
+    result = with_access_allowed { RecordingStudioAdmin.resolve_screen(key: "requests", context: context) }
 
-      assert_equal "Requests", result.title
-      assert_equal 2, result.query_result.count
-      assert_equal 1, result.table.rows.size
-      assert_equal "name", result.table.result.sort
-      assert_equal :infinite, result.table.result.mode
-      assert_equal %i[name status], result.table.columns.map(&:key)
-      assert_equal %i[created_at name status], result.table.available_columns.map(&:key)
-      assert_equal %w[name status], result.table.selected_column_keys
-      assert_equal "admin.requests", result.table.export_key
-      assert_equal({ text: "Export requests" }, result.table.export_options)
-      assert_equal :modal, result.filter_presentation
-      assert_equal :day, context.filter_value(:group_by)
-      assert_equal 2, result.widgets.first.value
-      assert_equal :number, result.widgets.first.type
-      assert_equal "Total requests", result.summary.label
-      assert_equal 2, result.summary.value
-      assert_equal "+100%", result.summary.change
-      assert_equal :up, result.summary.change_good_when
-      assert_equal "Last 30 days", result.summary.period_label
-      assert result.summary.show_metric
-      assert result.summary.show_change
-      assert result.summary.show_period
+    assert_equal "Requests", result.title
+    assert_equal 2, result.query_result.count
+    assert_equal 1, result.table.rows.size
+    assert_equal "name", result.table.result.sort
+    assert_equal :infinite, result.table.result.mode
+    assert_equal %i[name status], result.table.columns.map(&:key)
+    assert_equal %i[created_at name status], result.table.available_columns.map(&:key)
+    assert_equal %w[name status], result.table.selected_column_keys
+    assert_equal "admin.requests", result.table.export_key
+    assert_equal({ text: "Export requests" }, result.table.export_options)
+    assert_equal :modal, result.filter_presentation
+    assert_equal :day, context.filter_value(:group_by)
+    assert_equal 2, result.widgets.first.value
+    assert_equal :number, result.widgets.first.type
+    assert_equal "Total requests", result.summary.label
+    assert_equal 2, result.summary.value
+    assert_equal "+100%", result.summary.change
+    assert_equal :up, result.summary.change_good_when
+    assert_equal "Last 30 days", result.summary.period_label
+    assert result.summary.show_metric
+    assert result.summary.show_change
+    assert result.summary.show_period
 
-      recent_statuses = result.widgets.find { |widget| widget.key == "widgets.requests.recent_statuses" }
-      assert_equal :list, recent_statuses.type
-      assert_equal({ divider: true, spacing: :dense, hover: true }, recent_statuses.list_options)
-      assert_equal "200 OK", recent_statuses.items.first[:text]
-      assert_equal :check, recent_statuses.items.first[:icon]
-      assert_equal "Healthy", recent_statuses.items.first[:trailing]
-      assert_equal "/admin/screens/requests", recent_statuses.items.first[:href]
-      assert_equal "500 Error", recent_statuses.items.second[:label]
-      assert_equal "#", recent_statuses.items.second[:href]
-      traffic_preview = result.widgets.find { |widget| widget.key == "widgets.requests.traffic_preview" }
-      assert_equal :chart, traffic_preview.type
-      assert_equal "Traffic details", traffic_preview.link_label
-      assert_equal :bar, traffic_preview.chart_type
-      assert_equal [{ name: "day", data: [{ x: "Last 7 days", y: 2 }] }], traffic_preview.series
-      assert_equal "Last 7 days", traffic_preview.metadata[:period_label]
-      assert_equal 2, traffic_preview.value
-      resolved_action = result.table.actions.first.resolve(result.table.rows.first, context)
-      assert_equal "Review a", resolved_action.text
-      assert_equal "#", resolved_action.url
-      assert_equal "eye", resolved_action.icon
-      assert_equal :delete, resolved_action.method
-      assert_equal "Delete a?", resolved_action.confirm
-      assert resolved_action.destructive
-      status_column = result.table.columns.find { |column| column.key == :status }
-      assert_equal :badge, status_column.display
-      assert_equal(
-        { text: "500", style: :danger, size: :sm },
-        status_column.display_options_for(result.table.rows.first, context, 500)
-      )
-    end
+    recent_statuses = result.widgets.find { |widget| widget.key == "widgets.requests.recent_statuses" }
+    assert_equal :list, recent_statuses.type
+    assert_equal({ divider: true, spacing: :dense, hover: true }, recent_statuses.list_options)
+    assert_equal "200 OK", recent_statuses.items.first[:text]
+    assert_equal :check, recent_statuses.items.first[:icon]
+    assert_equal "Healthy", recent_statuses.items.first[:trailing]
+    assert_equal "/admin/screens/requests", recent_statuses.items.first[:href]
+    assert_equal "500 Error", recent_statuses.items.second[:label]
+    assert_equal "#", recent_statuses.items.second[:href]
+    traffic_preview = result.widgets.find { |widget| widget.key == "widgets.requests.traffic_preview" }
+    assert_equal :chart, traffic_preview.type
+    assert_equal "Traffic details", traffic_preview.link_label
+    assert_equal :bar, traffic_preview.chart_type
+    assert_equal [{ name: "day", data: [{ x: "Last 7 days", y: 2 }] }], traffic_preview.series
+    assert_equal "Last 7 days", traffic_preview.metadata[:period_label]
+    assert_equal 2, traffic_preview.value
+    resolved_action = result.table.actions.first.resolve(result.table.rows.first, context)
+    assert_equal "Review a", resolved_action.text
+    assert_equal "#", resolved_action.url
+    assert_equal "eye", resolved_action.icon
+    assert_equal :delete, resolved_action.method
+    assert_equal "Delete a?", resolved_action.confirm
+    assert resolved_action.destructive
+    status_column = result.table.columns.find { |column| column.key == :status }
+    assert_equal :badge, status_column.display
+    assert_equal(
+      { text: "500", style: :danger, size: :sm },
+      status_column.display_options_for(result.table.rows.first, context, 500)
+    )
   end
 
   def test_table_only_resolution_can_skip_chart_and_exact_counts
