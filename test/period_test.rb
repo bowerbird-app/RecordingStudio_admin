@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "active_support/testing/time_helpers"
 
 class PeriodTest < Minitest::Test
+  include ActiveSupport::Testing::TimeHelpers
+
   def setup
     @reference_time = Time.utc(2026, 6, 15, 12, 0, 0)
     @reference_date = @reference_time.to_date
@@ -159,6 +162,33 @@ class PeriodTest < Minitest::Test
     assert_equal 14, period.amount
     assert_equal :day, period.unit
     assert_equal :last_14_days, period.preset_key
+  end
+
+  def test_from_date_range_keeps_explicit_last_30_days_label_on_31_dec
+    travel_to Time.utc(2026, 12, 31, 12, 0, 0) do
+      period = RecordingStudioAdmin::Period.from_date_range(
+        start_date: Date.new(2026, 12, 1),
+        end_date: Date.new(2026, 12, 31),
+        preset_key: :last_30_days,
+        reference_date: Date.current
+      )
+
+      assert_equal "Last 30 days", period.label
+      assert_equal :last_30_days, period.preset_key
+    end
+  end
+
+  def test_from_date_range_infers_this_month_on_31_dec_without_preset
+    travel_to Time.utc(2026, 12, 31, 12, 0, 0) do
+      period = RecordingStudioAdmin::Period.from_date_range(
+        start_date: Date.new(2026, 12, 1),
+        end_date: Date.new(2026, 12, 31),
+        reference_date: Date.current
+      )
+
+      assert_equal "This month", period.label
+      assert_equal :this_month, period.preset_key
+    end
   end
 
   def test_from_date_range_uses_week_units_for_complete_week_spans_ending_today

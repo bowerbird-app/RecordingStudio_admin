@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.35.0 - 2026-12-31
+
+### Changed
+
+- Development and dummy Gemfiles pin Recording Studio `v7.17.0` (`~> 7.8`), Flatpack `v0.5.42` (`~> 0.5`), Accessible `v0.71.0` (`~> 0.71`), Logs `v0.10.0` (`~> 0.10`), Metrics `v0.12.0` (`~> 0.12`), Orderable `v0.13.0` (`~> 0.12`), and Trashable `v1.4.0` (`~> 1.3`). The dummy also pins Exportable `v0.8.1` (`~> 0.8`), Root Switchable `v0.23.0` (`~> 0.23`), and Cache `v0.11.0` (`~> 0.11`). `view_component` stays `~> 4.20`. Gemspec ranges are unchanged, so runtime dependency floors do not change. These pins are development and test dependencies.
+- Security: lockfile-only dependency updates (root: `action_text-trix` 2.1.19 → 2.1.21, `crass` 1.0.8 → 1.0.10, `nokogiri` 1.19.7 → 1.20.0, `puma` 8.0.3 → 8.2.1, `rack` 3.2.8 → 3.2.9, `rdoc` 8.1.0 → 8.2.0, `simplecov` 1.1.1 → 1.3.3, `websocket-driver` 0.9.0 → 0.9.2; dummy: `bootsnap` 1.25.0 → 1.27.1, `kamal` 2.12.0 → 2.13.0, `nokogiri` 1.19.7 → 1.20.0, `puma` 8.0.4 → 8.2.1, `rdoc` 8.1.0 → 8.2.0, `simplecov` 1.3.2 → 1.3.3).
+
+### Upgrade notes
+
+- No host action is required. Gemspec floors stay the same. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2350).
+
 ## 2.34.1 - 2026-12-22
 
 ### Changed
@@ -924,7 +935,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-200). Summary:
 
 - **Template-era infrastructure**: `ApplicationController`, `HomeController`, legacy initializer, rename script, private-gem migration notes, RecordingStudio v3 update summary docs, template services (`BaseService`, `ExampleService`), and template hooks.
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.34.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.35.0...HEAD
+[2.35.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.34.1...v2.35.0
 [2.34.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.34.0...v2.34.1
 [2.34.0]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.33.1...v2.34.0
 [2.33.1]: https://github.com/bowerbird-app/RecordingStudio_admin/compare/v2.33.0...v2.33.1

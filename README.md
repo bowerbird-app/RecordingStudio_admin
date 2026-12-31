@@ -11,6 +11,8 @@ The old admin gem is not an implementation guide for this replacement.
 
 ## Upgrading
 
+Admin `2.35.0` bumps development and dummy git tags to Recording Studio `v7.17.0` (`~> 7.8`), Flatpack `v0.5.42` (`~> 0.5`), Accessible `v0.71.0` (`~> 0.71`), Logs `v0.10.0` (`~> 0.10`), Metrics `v0.12.0` (`~> 0.12`), Orderable `v0.13.0` (`~> 0.12`), and Trashable `v1.4.0` (`~> 1.3`). The dummy also pins Exportable `v0.8.1` (`~> 0.8`), Root Switchable `v0.23.0` (`~> 0.23`), and Cache `v0.11.0` (`~> 0.11`). Gemspec floors stay the same. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2350).
+
 Admin `2.34.1` shows the actor's name or email on the Admin activity logs Actor column. A missing actor still shows `Type #id`. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2341).
 
 Admin `2.34.0` adds `RecordingStudioAdmin.screen_path` and `RecordingStudioAdmin.section_path` so jobs and sibling gems can build admin links without a request. They return `nil` when Admin is not mounted. See [docs/UPGRADING.md](docs/UPGRADING.md#upgrading-to-2340).
@@ -352,24 +354,26 @@ Runtime (gemspec):
 
 Development Gemfile pins:
 
-- RecordingStudio `v7.8.0` (`~> 7.8`)
-- Accessible `v0.58.0` (`~> 0.58`)
-- Logs `v0.9.0` (`~> 0.9`)
-- Trashable `v1.3.0` (`~> 1.3`, `require: false`)
-- Metrics `v0.10.0` (`~> 0.10`, `require: false`)
-- Flatpack tag `v0.5.10` (`~> 0.2`)
+- RecordingStudio `v7.17.0` (`~> 7.8`)
+- Accessible `v0.71.0` (`~> 0.71`)
+- Logs `v0.10.0` (`~> 0.10`)
+- Orderable `v0.13.0` (`~> 0.12`)
+- Trashable `v1.4.0` (`~> 1.3`, `require: false`)
+- Metrics `v0.12.0` (`~> 0.12`, `require: false`)
+- Flatpack tag `v0.5.42` (`~> 0.5`)
 - `view_component` `~> 4.20`
 
 Dummy Gemfile pins:
 
-- RecordingStudio `v7.8.0` (`~> 7.8`)
-- Accessible `v0.58.0` (`~> 0.58`)
-- Exportable `v0.8.0` (`~> 0.8`)
-- Logs `v0.9.0` (`~> 0.9`)
-- Trashable `v1.3.0` (`~> 1.3`, `require: false`)
-- Metrics `v0.10.0` (`~> 0.10`)
-- Flatpack tag `v0.5.10` (`~> 0.2`)
-- Root Switchable `v0.17.0` (`~> 0.17`) with Cache `v0.8.0` (`~> 0.8`)
+- RecordingStudio `v7.17.0` (`~> 7.8`)
+- Accessible `v0.71.0` (`~> 0.71`)
+- Exportable `v0.8.1` (`~> 0.8`)
+- Logs `v0.10.0` (`~> 0.10`)
+- Orderable `v0.13.0` (`~> 0.12`)
+- Trashable `v1.4.0` (`~> 1.3`, `require: false`)
+- Metrics `v0.12.0` (`~> 0.12`)
+- Flatpack tag `v0.5.42` (`~> 0.5`)
+- Root Switchable `v0.23.0` (`~> 0.23`) with Cache `v0.11.0` (`~> 0.11`)
 - `view_component` `~> 4.20`
 - `simplecov` `~> 1.1`
 
@@ -1071,7 +1075,7 @@ The dummy app mounts `RecordingStudioAdmin::Engine` at `/admin`, registers a roo
 
 Seed data supports date filters, group-by charts, sorting, pagination, and summary widgets.
 
-The dummy pins RecordingStudio `v7.8.0` (`~> 7.8`), Flatpack `v0.5.10` (`~> 0.2`), Accessible `v0.58.0` (`~> 0.58`), Logs `v0.9.0` (`~> 0.9`), Metrics `v0.10.0` (`~> 0.10`), Trashable `v1.3.0` (`~> 1.3`), and Exportable `v0.8.0` (`~> 0.8`). Root switchable is `v0.17.0` (`~> 0.17`) with Cache `v0.8.0` (`~> 0.8`). Access `role` is a string (`view`, `edit`, `admin`). Seeds and tests grant through `RecordingStudioAccessible.bootstrap_owner_access!` and `grant_access`; they do not write `RecordingStudio::Access` rows directly.
+The dummy pins RecordingStudio `v7.17.0` (`~> 7.8`), Flatpack `v0.5.42` (`~> 0.5`), Accessible `v0.71.0` (`~> 0.71`), Logs `v0.10.0` (`~> 0.10`), Metrics `v0.12.0` (`~> 0.12`), Trashable `v1.4.0` (`~> 1.3`), Orderable `v0.13.0` (`~> 0.12`), and Exportable `v0.8.1` (`~> 0.8`). Root switchable is `v0.23.0` (`~> 0.23`) with Cache `v0.11.0` (`~> 0.11`). Access `role` is a string (`view`, `edit`, `admin`). Seeds and tests grant through `RecordingStudioAccessible.bootstrap_owner_access!` and `grant_access`; they do not write `RecordingStudio::Access` rows directly.
 
 ## Cloud Agent boot
 
