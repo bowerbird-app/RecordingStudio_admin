@@ -162,7 +162,8 @@ class AdminHomeLinksTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "button[data-modal-id=admin-menu]", text: "Menu"
     refute_select "a[href='/admin/menu']", text: "Menu"
-    assert_select "#admin-menu[data-controller*='flat-pack--navigable'][align=start]"
+    assert_select "#admin-menu[data-controller*='flat-pack--navigable']"
+    assert_select "#admin-menu .items-start"
     assert_select "turbo-frame#admin-menu-screen[src='/admin/menu']"
     assert_select "#admin-menu .flat-pack-modal__body[style]" do |bodies|
       style = bodies.first["style"].to_s

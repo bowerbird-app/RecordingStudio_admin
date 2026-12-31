@@ -59,7 +59,8 @@ class AdminHomeWidgetsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "button[data-modal-id=admin-menu]", text: "Menu"
-    assert_select "#admin-menu[data-controller*='flat-pack--navigable'][align=start]"
+    assert_select "#admin-menu[data-controller*='flat-pack--navigable']"
+    assert_select "#admin-menu .items-start"
     assert_select "turbo-frame#admin-menu-screen[src='/admin/menu']"
     refute_includes response.body, "Manage widgets"
     refute_select "#manage-home-widgets"

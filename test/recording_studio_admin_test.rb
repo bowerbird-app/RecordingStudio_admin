@@ -9,7 +9,7 @@ class RecordingStudioAdminTest < Minitest::Test
     load File.expand_path("../lib/recording_studio_admin/version.rb", __dir__)
     $VERBOSE = verbose
 
-    assert_equal "2.34.1", ::RecordingStudioAdmin::VERSION
+    assert_equal "2.35.0", ::RecordingStudioAdmin::VERSION
   end
 
   def test_gemspec_pins_recording_studio_logs
@@ -20,14 +20,14 @@ class RecordingStudioAdminTest < Minitest::Test
     gemfile = File.read(File.join(root, "Gemfile"))
     dummy_gemfile = File.read(File.join(root, "test/dummy/Gemfile"))
 
-    assert_includes gemfile, 'gem "recording_studio_logs", "~> 0.9", ' \
-                             'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.9.0"'
-    assert_includes gemfile, 'gem "recording_studio_metrics", "~> 0.10", ' \
-                             'github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.10.0"'
-    assert_includes dummy_gemfile, 'gem "recording_studio_logs", "~> 0.9", ' \
-                                   'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.9.0"'
-    assert_includes dummy_gemfile, 'gem "recording_studio_metrics", "~> 0.10", ' \
-                                   'github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.10.0"'
+    assert_includes gemfile, 'gem "recording_studio_logs", "~> 0.10", ' \
+                             'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.10.0"'
+    assert_includes gemfile, 'gem "recording_studio_metrics", "~> 0.12", ' \
+                             'github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.12.0"'
+    assert_includes dummy_gemfile, 'gem "recording_studio_logs", "~> 0.10", ' \
+                                   'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.10.0"'
+    assert_includes dummy_gemfile, 'gem "recording_studio_metrics", "~> 0.12", ' \
+                                   'github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.12.0"'
   end
 
   def test_lockfiles_match_the_current_release
@@ -45,7 +45,7 @@ class RecordingStudioAdminTest < Minitest::Test
     specs = lockfile.split(/^PLATFORMS$/, 2).first
 
     {
-      "puma" => "8.0.4",
+      "puma" => "8.2.1",
       "net-ssh" => "7.3.10",
       "brakeman" => "8.1.1"
     }.each do |gem_name, version|

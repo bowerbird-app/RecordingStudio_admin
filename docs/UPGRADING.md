@@ -1,5 +1,26 @@
 # Upgrading RecordingStudioAdmin
 
+## Upgrading to 2.35.0
+
+Admin `2.35.0` bumps development and dummy git tags. Gemspec floors and ceilings are unchanged. There is no engine change. Runtime dependency floors do not change.
+
+| Gem | Development tag | Dummy tag |
+| --- | --- | --- |
+| `recording_studio` | `v7.17.0` (`~> 7.8`) | `v7.17.0` (`~> 7.8`) |
+| `flat_pack` | `v0.5.42` (`~> 0.5`) | `v0.5.42` (`~> 0.5`) |
+| `recording_studio_accessible` | `v0.71.0` (`~> 0.71`) | `v0.71.0` (`~> 0.71`) |
+| `recording_studio_logs` | `v0.10.0` (`~> 0.10`) | `v0.10.0` (`~> 0.10`) |
+| `recording_studio_metrics` | `v0.12.0` (`~> 0.12`) | `v0.12.0` (`~> 0.12`) |
+| `recording_studio_orderable` | `v0.13.0` (`~> 0.12`) | `v0.13.0` (`~> 0.12`) |
+| `recording_studio_trashable` | `v1.4.0` (`~> 1.3`) | `v1.4.0` (`~> 1.3`) |
+| `recording_studio_exportable` |  | `v0.8.1` (`~> 0.8`) |
+| `recording_studio_root_switchable` |  | `v0.23.0` (`~> 0.23`) |
+| `recording_studio_cache` |  | `v0.11.0` (`~> 0.11`) |
+
+`view_component` stays `~> 4.20` in both Gemfiles. Dummy `simplecov` stays `~> 1.1`.
+
+No host action is required. There is no compatibility shim.
+
 ## Upgrading to 2.34.1
 
 Admin `2.34.1` shows the actor's name or email on the Admin activity logs Actor column. The screen batch-loads the current page of actors. When `RecordingStudioUser.display_name_for` is present it uses that name. Otherwise it tries `display_name`, `full_name`, `name`, and `email`. A missing actor, unknown type, or incompatible id still shows `Type #id`. A blank actor still shows `System`.
